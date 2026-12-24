@@ -1279,9 +1279,301 @@
  .df-split-right { height: auto; min-height: 280px; max-height: 460px; }
  }
 
+ 
+ /* === SMOOTHER RACE THEMES & SUBTLE WAR-TORN BARS === */
+ .theme-switcher {
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ background: rgba(12, 14, 19, 0.72);
+ border: 1px solid var(--border);
+ border-radius: 7px;
+ padding: 3px;
+ }
+ .theme-pill {
+ background: transparent;
+ color: var(--muted);
+ border: 1px solid transparent;
+ border-radius: 5px;
+ padding: 4px 8px;
+ font-size: 0.72rem;
+ font-weight: 700;
+ cursor: pointer;
+ line-height: 1.2;
+ transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+ }
+ .theme-pill:hover {
+ color: var(--text);
+ background: rgba(255, 255, 255, 0.06);
+ }
+ .theme-pill.active {
+ color: var(--accent);
+ background: rgba(201, 162, 75, 0.16);
+ border-color: rgba(201, 162, 75, 0.45);
+ }
+
+ body,
+ .sidebar,
+ .right-sidebar,
+ .panel,
+ .topbar,
+ .info-card,
+ .df-panel {
+ transition: background-color 0.28s ease, border-color 0.28s ease, color 0.22s ease;
+ }
+
+ /* Human: Calm Stone & Soft Mortar */
+ body[data-race="human"] {
+ --bg: #13161b;
+ --card: #1b2028;
+ --card-2: #161a21;
+ --border: #323a48;
+ --text: #e4e7ec;
+ --muted: #9aa3b2;
+ --accent: #cfa958;
+ --accent-hover: #dfbc6d;
+ background-color: var(--bg);
+ background-image: radial-gradient(circle at 20% 10%, rgba(120, 138, 168, 0.08), transparent 55%),
+ linear-gradient(180deg, #14181f 0%, #101318 100%);
+ }
+ body[data-race="human"] .sidebar,
+ body[data-race="human"] .right-sidebar {
+ background-color: #14181f;
+ background-image: none;
+ border-color: #2f3745;
+ }
+ body[data-race="human"] .panel,
+ body[data-race="human"] .topbar,
+ body[data-race="human"] .info-card,
+ body[data-race="human"] .df-panel {
+ background-color: #1b2028;
+ background-image: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(0,0,0,0.12) 100%);
+ border: 1px solid #353e4d;
+ box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+ }
+ body[data-race="human"] .topbar {
+ border-top: 2px solid #7d899c;
+ }
+
+ /* Elf: Warm Timber & Soft Forest Canopy */
+ body[data-race="elf"] {
+ --bg: #14120e;
+ --card: #1e1b15;
+ --card-2: #181510;
+ --border: #463c2d;
+ --text: #ebe4d8;
+ --muted: #aba08c;
+ --accent: #cca95c;
+ --accent-hover: #dec078;
+ --success: #7ec78c;
+ background-color: var(--bg);
+ background-image: radial-gradient(circle at 80% 12%, rgba(92, 148, 104, 0.09), transparent 55%),
+ linear-gradient(180deg, #171410 0%, #12100c 100%);
+ }
+ body[data-race="elf"] .sidebar,
+ body[data-race="elf"] .right-sidebar {
+ background-color: #171410;
+ background-image: none;
+ border-color: #42382a;
+ }
+ body[data-race="elf"] .panel,
+ body[data-race="elf"] .topbar,
+ body[data-race="elf"] .info-card,
+ body[data-race="elf"] .df-panel {
+ background-color: #1e1b15;
+ background-image: linear-gradient(180deg, rgba(126,199,140,0.03) 0%, rgba(0,0,0,0.14) 100%);
+ border: 1px solid #4d4232;
+ box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+ }
+ body[data-race="elf"] .topbar {
+ border-top: 2px solid #598f64;
+ }
+ body[data-race="elf"] .nav-btn.active {
+ background: rgba(89, 143, 100, 0.18);
+ border-color: #598f64;
+ }
+
+ /* Orc: Muted Iron & Soft Ember */
+ body[data-race="orc"] {
+ --bg: #141213;
+ --card: #1d191b;
+ --card-2: #171415;
+ --border: #473938;
+ --text: #e9e2e0;
+ --muted: #a69794;
+ --accent: #d47a4e;
+ --accent-hover: #e38e63;
+ --error: #e36b6b;
+ background-color: var(--bg);
+ background-image: radial-gradient(circle at 15% 15%, rgba(176, 86, 66, 0.08), transparent 55%),
+ linear-gradient(180deg, #171415 0%, #121011 100%);
+ }
+ body[data-race="orc"] .sidebar,
+ body[data-race="orc"] .right-sidebar {
+ background-color: #161314;
+ background-image: none;
+ border-color: #423534;
+ }
+ body[data-race="orc"] .panel,
+ body[data-race="orc"] .topbar,
+ body[data-race="orc"] .info-card,
+ body[data-race="orc"] .df-panel {
+ background-color: #1d191b;
+ background-image: linear-gradient(180deg, rgba(212,122,78,0.03) 0%, rgba(0,0,0,0.16) 100%);
+ border: 1px solid #4d3e3d;
+ box-shadow: 0 3px 12px rgba(0, 0, 0, 0.34);
+ }
+ body[data-race="orc"] .topbar {
+ border-top: 2px solid #9c5b4b;
+ }
+ body[data-race="orc"] .nav-btn.active {
+ background: rgba(156, 91, 75, 0.2);
+ border-color: #9c5b4b;
+ }
+
+ /* Soft, subtle war-torn bars (no harsh tiling or heavy clip-path) */
+ .army-bar-track,
+ .hp-bar-bg {
+ position: relative;
+ height: 15px !important;
+ border-radius: 5px !important;
+ border: 1px solid var(--border) !important;
+ background-color: rgba(10, 12, 16, 0.75);
+ background-image: none !important;
+ box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+ overflow: hidden;
+ clip-path: none !important;
+ }
+ .army-bar-track::after,
+ .hp-bar-bg::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background-image: repeating-linear-gradient(
+ 90deg,
+ transparent 0px,
+ transparent 26px,
+ rgba(0, 0, 0, 0.22) 26px,
+ rgba(0, 0, 0, 0.22) 27px
+ );
+ pointer-events: none;
+ z-index: 2;
+ }
+ .army-bar-fill,
+ .hp-bar-fill {
+ position: relative;
+ z-index: 1;
+ border-radius: 4px !important;
+ box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+ }
+
+ /* === v28: BLUE GLOWING XP BAR === */
+ .topbar-player-block {
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ width: fit-content;
+ max-width: 100%;
+ }
+ .topbar-xp-wrap {
+ display: flex;
+ flex-direction: column;
+ gap: 2px;
+ width: 100%;
+ }
+ .topbar-xp-track {
+ position: relative;
+ width: 100%;
+ height: 10px;
+ background: rgba(10, 14, 24, 0.85);
+ border: 1px solid #2b4570;
+ border-radius: 5px;
+ overflow: hidden;
+ box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
+ }
+ .topbar-xp-fill {
+ height: 100%;
+ background: linear-gradient(90deg, #1d5fd6, #4393ff, #6cc4ff);
+ border-radius: 4px;
+ transition: width 0.35s ease;
+ box-shadow: 0 0 8px rgba(67, 147, 255, 0.55);
+ }
+ @keyframes xpGlowBurst {
+ 0% {
+ box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7), 0 0 0 rgba(125, 211, 252, 0);
+ border-color: #2b4570;
+ }
+ 35% {
+ box-shadow: inset 0 0 8px rgba(186, 230, 253, 0.55), 0 0 18px rgba(96, 195, 255, 0.95);
+ border-color: #93ddff;
+ }
+ 100% {
+ box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7), 0 0 0 rgba(125, 211, 252, 0);
+ border-color: #2b4570;
+ }
+ }
+ .topbar-xp-track.xp-glow {
+ animation: xpGlowBurst 0.85s ease-out;
+ }
+ .topbar-xp-text {
+ font-size: 0.68rem;
+ color: #8bc4ff;
+ letter-spacing: 0.03em;
+ text-align: right;
+ line-height: 1.1;
+ }
+
+ /* === v28: ATTACK LOG === */
+ .atk-log-row {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 10px;
+ padding: 10px 12px;
+ background: var(--card-2);
+ border: 1px solid var(--border);
+ border-radius: 6px;
+ margin-bottom: 8px;
+ font-size: 0.88rem;
+ }
+ .atk-log-win { color: #7ee787; font-weight: 600; }
+ .atk-log-loss { color: #ff6b7a; font-weight: 600; }
+ .badge.hiding {
+ color: #93ddff;
+ border-color: #2b6cb0;
+ background: rgba(56, 189, 248, 0.14);
+ font-weight: 700;
+ }
+
+ /* === v28: PC SCREEN SCALING (NO ZOOM TOGGLE) === */
+ @media (min-width: 1280px) {
+ html { font-size: 16.5px; }
+ .sidebar { width: 215px; }
+ .right-sidebar { width: 280px; }
+ .main-area { max-width: 1120px; }
+ .df-grid-10 {
+ grid-template-columns: repeat(10, 48px);
+ grid-template-rows: repeat(10, 48px);
+ }
+ .df-cell { width: 48px; height: 48px; }
+ .df-split-right { height: 484px; }
+ }
+ @media (min-width: 1600px) {
+ html { font-size: 17.5px; }
+ .sidebar { width: 230px; }
+ .right-sidebar { width: 300px; }
+ .main-area { max-width: 1260px; }
+ .df-grid-10 {
+ grid-template-columns: repeat(10, 54px);
+ grid-template-rows: repeat(10, 54px);
+ }
+ .df-cell { width: 54px; height: 54px; }
+ .df-split-right { height: 544px; }
+ }
+
  </style>
 </head>
-<body>
+<body data-race="human">
 
  <!-- AUTH VIEW -->
  <div id="auth-view" class="auth-wrap">
@@ -1392,23 +1684,47 @@
  </svg>
  <span>PvP</span>
  </button>
+ <button type="button" class="nav-btn" data-tab="attacklog" onclick="switchTab('attacklog')">
+ <svg class="nav-icon" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <rect x="5" y="4" width="18" height="20" rx="2" fill="#1f2430" stroke="#c9a24b" stroke-width="1.4"/>
+ <path d="M9 9h10M9 13.5h10M9 18h6" stroke="#98a2b3" stroke-width="1.5" stroke-linecap="round"/>
+ <circle cx="19" cy="18.5" r="2.2" fill="#e06c75"/>
+ </svg>
+ <span>Attack Log</span>
+ </button>
+ <button type="button" class="nav-btn" data-tab="raiding" onclick="switchTab('raiding')">
+ <svg class="nav-icon" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <path d="M14 3l9 4v6c0 6-3.8 10.6-9 12-5.2-1.4-9-6-9-12V7l9-4z" fill="#3a1e22" stroke="#d47a4e" stroke-width="1.5" stroke-linejoin="round"/>
+ <path d="M14 8l2.5 5 4.5.8-3.4 3.2.9 4.5L14 19l-4.5 2.5.9-4.5L7 13.8l4.5-.8L14 8z" fill="#e5c07b"/>
+ </svg>
+ <span>Raiding</span>
+ </button>
  <div style="flex:1"></div>
  <button type="button" class="secondary" onclick="logout()">Log Out</button>
  </nav>
 
  <main class="main-area">
  <div class="topbar">
+ <div class="topbar-player-block">
  <div class="topbar-id">
  <img id="d-portrait" class="topbar-avatar" src="" alt="Hero Portrait" />
  <strong id="d-nickname" style="color:var(--accent);font-size:1.1rem"></strong>
  <span id="d-race" class="badge"></span>
  <span id="d-hero-level" class="badge hero-lv">Hero Lv. 1</span>
  </div>
+ <div class="topbar-xp-wrap" title="Hero XP Progress">
+ <div id="d-xp-track" class="topbar-xp-track">
+ <div id="d-xp-fill" class="topbar-xp-fill" style="width:0%"></div>
+ </div>
+ <div id="d-xp-text" class="topbar-xp-text">XP 0 / 25</div>
+ </div>
+ </div>
  <div class="topbar-stats">
  <div><span class="stat-label">CROWNS</span><span class="crown-val">👑 <span id="d-crowns">0</span></span></div>
  <div><span class="stat-label">TOTAL ARMY STR</span><span id="d-total-str">0</span></div>
  <div><span class="stat-label">TOTAL ARMY DEF</span><span id="d-total-def">0</span></div>
  </div>
+
  </div>
 
  <div id="dash-msg" class="msg" style="margin-bottom:10px"></div>
@@ -1529,9 +1845,41 @@
  <!-- TAB: PVP -->
  <section id="tab-pvp" class="hidden">
  <div class="panel">
- <h2>⚔️ Other Kingdoms (PvP)</h2>
- <p class="subtitle">Challenge rival kingdoms to raid their Crowns.</p>
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+ <h2 style="margin:0">⚔️ Other Kingdoms (PvP)</h2>
+ <span id="pvp-hiding-banner" class="badge hidden"></span>
+ </div>
+ <p class="subtitle">Raid rival kingdoms to steal up to <strong>50% Crowns</strong> and up to <strong>10% untrained citizens</strong> (max 10 citizens), scaled by your remaining HP. Defenders do not steal. After being attacked, a player enters <strong>Hiding</strong> for 5 minutes (attacking pulls you out of hiding).</p>
  <div id="pvp-list"></div>
+ </div>
+ </section>
+
+ <!-- TAB: ATTACK LOG -->
+ <section id="tab-attacklog" class="hidden">
+ <div class="panel">
+ <h2>📋 Attack Log</h2>
+ <p class="subtitle">Recent PvP raids involving your kingdom.</p>
+ <div id="attack-log-list"></div>
+ </div>
+ </section>
+
+ <!-- TAB: RAIDING -->
+ <section id="tab-raiding" class="hidden">
+ <div class="panel">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+ <h2 style="margin:0">🐉 Raiding Hub</h2>
+ <span id="raid-tab-timer" class="badge set">Rotation: --:--</span>
+ </div>
+ <p class="subtitle">Inspect all raid bosses by tier, open a live Supabase <strong>Raid Lobby</strong> to invite friends, or launch a <strong>Solo Test Raid</strong> locally to preview the turn-by-turn battle screen, HP bar, combat log, and scoreboard using your current Army + Hero stats.</p>
+ <div id="raiding-boss-list"></div>
+ </div>
+
+ <div class="panel">
+ <h2>📖 How Raiding Works</h2>
+ <div class="info-line"><span>1. Lobby &amp; Lock-In</span><strong>Leader opens raid &amp; invites friends</strong></div>
+ <div class="info-line"><span>2. Battle Replay</span><strong>Turn-by-turn party attacks vs. boss counterattacks</strong></div>
+ <div class="info-line"><span>3. Rotation</span><strong>1 active boss per tier, rotating every hour</strong></div>
+ <div class="info-line"><span>4. Solo Test Mode</span><strong>Local simulation only (does not alter Crowns or DB)</strong></div>
  </div>
  </section>
  </main>
@@ -1575,6 +1923,64 @@
  </p>
  </div>
  </aside>
+ </div>
+
+
+ <!-- TURN-BY-TURN PVP BATTLE WINDOW -->
+ <div id="pvp-battle-view" class="battle-wrap hidden">
+ <div class="panel">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+ <h1 id="pvp-battle-title" style="margin:0">⚔️ PvP RAID</h1>
+ <span id="pvp-battle-status" class="badge set">IN PROGRESS</span>
+ </div>
+ <div class="df-combat-cards">
+ <div class="df-combat-card">
+ <div class="df-combat-card-top">
+ <img id="pvp-atk-avatar" class="topbar-avatar" src="" alt="Attacker" />
+ <div>
+ <strong id="pvp-atk-name" style="color:var(--accent);font-size:1.05rem">You</strong>
+ <div id="pvp-atk-meta" class="muted">STR 0 · DEF 0</div>
+ </div>
+ </div>
+ <div class="hp-bar-bg">
+ <div id="pvp-atk-hp-bar" class="hp-bar-fill" style="width:100%"></div>
+ </div>
+ <div id="pvp-atk-hp-text" class="muted" style="font-weight:700">0 / 0 HP</div>
+ </div>
+ <div class="df-combat-card">
+ <div class="df-combat-card-top">
+ <img id="pvp-def-avatar" class="topbar-avatar" src="" alt="Defender" />
+ <div>
+ <strong id="pvp-def-name" style="color:var(--error);font-size:1.05rem">Opponent</strong>
+ <div id="pvp-def-meta" class="muted">STR 0 · DEF 0</div>
+ </div>
+ </div>
+ <div class="hp-bar-bg">
+ <div id="pvp-def-hp-bar" class="hp-bar-fill" style="width:100%"></div>
+ </div>
+ <div id="pvp-def-hp-text" class="muted" style="font-weight:700">0 / 0 HP</div>
+ </div>
+ </div>
+ </div>
+
+ <div class="panel">
+ <h2>Round-by-Round Action</h2>
+ <div class="outwar-cols">
+ <div>
+ <div class="muted" style="margin-bottom:6px">YOUR ATTACKS</div>
+ <div id="pvp-log-left" class="col-log"></div>
+ </div>
+ <div>
+ <div class="muted" style="margin-bottom:6px">DEFENDER COUNTERATTACKS</div>
+ <div id="pvp-log-right" class="col-log"></div>
+ </div>
+ </div>
+ <div id="pvp-battle-result" class="hidden" style="margin-top:18px;text-align:center">
+ <div id="pvp-battle-result-text" style="font-size:1.2rem;font-weight:700;margin-bottom:6px"></div>
+ <div id="pvp-battle-loot-text" class="muted" style="font-size:0.95rem;margin-bottom:14px"></div>
+ <button type="button" onclick="exitPvpBattleToTown()">Return to Town</button>
+ </div>
+ </div>
  </div>
 
  <!-- LOCKED RAID LOBBY -->
@@ -1683,6 +2089,8 @@
  let invitePollTimer = null;
  let battleReplayTimer = null;
  let worldBattleTimer = null;
+ let pvpBattleTimer = null;
+ let pvpTimerTick = null;
  let rotationTimer = null;
  let isMoving = false;
 
@@ -1730,7 +2138,19 @@
  try { localStorage.setItem("pr_portrait_" + playerId, portraitId); } catch (_) {}
  }
 
+ function applyRaceTheme(race) {
+ const rKey = ["human", "elf", "orc"].includes(race) ? race : "human";
+ if (document.body) document.body.setAttribute("data-race", rKey);
+ document.querySelectorAll("[data-race-pill]").forEach(btn => {
+ btn.classList.toggle("active", btn.dataset.racePill === rKey);
+ });
+ }
+ window.applyRaceTheme = applyRaceTheme;
+
+
+
  function renderRegPortraits(race) {
+ applyRaceTheme(race);
  const grid = document.getElementById("reg-portrait-grid");
  const hidden = document.getElementById("reg-portrait");
  if (!grid || !hidden) return;
@@ -1953,6 +2373,7 @@
  const appView = document.getElementById("app-view");
  const lobbyView = document.getElementById("lobby-view");
  const battleView = document.getElementById("battle-view");
+ const pvpBattleView = document.getElementById("pvp-battle-view");
  const stepName = document.getElementById("step-name");
  const stepRegister = document.getElementById("step-register");
  const stepLogin = document.getElementById("step-login");
@@ -1961,7 +2382,7 @@
  const lobbyMsg = document.getElementById("lobby-msg");
 
  function showOnlyView(view) {
- [authView, appView, lobbyView, battleView].forEach(v => v.classList.add("hidden"));
+ [authView, appView, lobbyView, battleView, pvpBattleView].forEach(v => v.classList.add("hidden"));
  view.classList.remove("hidden");
  }
 
@@ -1970,6 +2391,8 @@
  if (invitePollTimer) { clearInterval(invitePollTimer); invitePollTimer = null; }
  if (battleReplayTimer) { clearInterval(battleReplayTimer); battleReplayTimer = null; }
  if (worldBattleTimer) { clearInterval(worldBattleTimer); worldBattleTimer = null; }
+ if (pvpBattleTimer) { clearInterval(pvpBattleTimer); pvpBattleTimer = null; }
+ if (pvpTimerTick) { clearInterval(pvpTimerTick); pvpTimerTick = null; }
  if (rotationTimer) { clearInterval(rotationTimer); rotationTimer = null; }
  }
 
@@ -1984,6 +2407,8 @@
  document.getElementById("info-boss-timer").textContent = mmss;
  const badge = document.getElementById("rotation-timer-badge");
  if (badge) badge.textContent = `Boss Rotation: ${mmss}`;
+ const raidBadge = document.getElementById("raid-tab-timer");
+ if (raidBadge) raidBadge.textContent = `Rotation: ${mmss}`;
  };
  tick();
  rotationTimer = setInterval(tick, 1000);
@@ -1992,12 +2417,14 @@
  function switchTab(tab) {
  currentTab = tab;
  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
- ["home", "world", "armorer", "market", "quests", "pvp"].forEach(t => {
+ ["home", "world", "armorer", "market", "quests", "pvp", "attacklog", "raiding"].forEach(t => {
  document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
  });
  if (tab === "world" && window.DimForestRPG && window.DimForestRPG.renderMap10) window.DimForestRPG.renderMap10();
  if (tab === "home" && window.syncHomeAndBannerFromWorld) window.syncHomeAndBannerFromWorld();
  if (tab === "pvp" && currentPlayerId) loadOtherPlayers();
+ if (tab === "attacklog" && currentPlayerId) loadAttackLog();
+ if (tab === "raiding") renderRaidingTab();
  }
 
  function showAuthMsg(text, type = "error") {
@@ -2021,6 +2448,7 @@
  }
 
  function resetAuth() {
+ applyRaceTheme("human");
  currentRealName = "";
  stepName.reset(); stepRegister.reset(); stepLogin.reset();
  showAuthMsg("");
@@ -2371,6 +2799,15 @@
 
  const lvEl = document.getElementById("d-hero-level");
  if (lvEl) lvEl.textContent = `Hero Lv. ${snap.level}`;
+ const xpFill = document.getElementById("d-xp-fill");
+ const xpText = document.getElementById("d-xp-text");
+ if (xpFill && xpText) {
+ const curXp = snap.xp || 0;
+ const maxXp = Math.max(1, snap.xpToNext || 25);
+ const pct = Math.max(0, Math.min(100, Math.round((curXp / maxXp) * 100)));
+ xpFill.style.width = pct + "%";
+ xpText.textContent = `XP ${curXp} / ${maxXp}`;
+ }
 
  if (lastDashboard && lastDashboard.player) {
  const p = lastDashboard.player;
@@ -2400,6 +2837,7 @@
 
  document.getElementById("d-nickname").textContent = player.nickname;
  document.getElementById("d-race").textContent = player.race.toUpperCase();
+ applyRaceTheme(player.race);
  currentPortraitId = player.portrait || getSavedPortrait(currentPlayerId, player.race);
  savePortraitLocally(currentPlayerId, currentPortraitId);
  const topAvatar = document.getElementById("d-portrait");
@@ -2893,6 +3331,128 @@
  if (data && data.party_id) enterLobby(data.party_id);
  }
 
+ const RAID_BOSS_META = {
+ wild_dragon:    { id: "wild_dragon",    name: "Wild Dragon",    tier: "easy",   emoji: "🐉", hp: 180,  atk: 14, def: 4,  crowns: 250,  loot: ["Small Bones", "Wingskin", "Dried Dragon Blood"] },
+ mossback_troll: { id: "mossback_troll", name: "Mossback Troll", tier: "easy",   emoji: "👹", hp: 220,  atk: 16, def: 6,  crowns: 280,  loot: ["Moss Hide", "Cracked Tusk", "Tangled Roots"] },
+ bog_hydra:      { id: "bog_hydra",      name: "Bog Hydra",      tier: "medium", emoji: "🐍", hp: 460,  atk: 26, def: 10, crowns: 600,  loot: ["Venom Sac", "Bog Scale", "Hydra Fang"] },
+ mire_wraith:    { id: "mire_wraith",    name: "Mire Wraith",    tier: "medium", emoji: "👻", hp: 420,  atk: 30, def: 9,  crowns: 620,  loot: ["Swamp Mist", "Sticky Fabrics", "Pale Ectoplasm"] },
+ magma_golem:    { id: "magma_golem",    name: "Magma Golem",    tier: "hard",   emoji: "🌋", hp: 900,  atk: 45, def: 18, crowns: 1400, loot: ["Obsidian Shard", "Molten Core", "Scorched Basalt"] },
+ cinder_drake:   { id: "cinder_drake",   name: "Cinder Drake",   tier: "hard",   emoji: "🔥", hp: 840,  atk: 50, def: 16, crowns: 1500, loot: ["Crimson Fang", "Ash Wing", "Charred Scale"] }
+ };
+
+ function renderRaidingTab() {
+ const el = document.getElementById("raiding-boss-list");
+ if (!el) return;
+ const rot = getCurrentRotation();
+ const activeIds = new Set([rot.easy.id, rot.medium.id, rot.hard.id]);
+ const tierOrder = [
+ { key: "easy", label: "Easy Tier" },
+ { key: "medium", label: "Medium Tier" },
+ { key: "hard", label: "Hard Tier" }
+ ];
+ el.innerHTML = tierOrder.map(t => {
+ const bosses = Object.values(RAID_BOSS_META).filter(b => b.tier === t.key);
+ return `
+ <div style="margin-bottom:14px">
+ <div class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">${t.label}</div>
+ ${bosses.map(b => {
+ const isActive = activeIds.has(b.id);
+ return `
+ <div class="row" style="flex-wrap:wrap">
+ <div style="display:flex;align-items:center;gap:10px;min-width:220px">
+ <span class="item-icon" style="width:36px;height:36px;font-size:1.3rem">${b.emoji}</span>
+ <div>
+ <strong>${b.name}</strong>
+ ${isActive ? `<span class="badge on" style="margin-left:6px">ACTIVE NOW</span>` : `<span class="badge" style="margin-left:6px">OFF-ROTATION</span>`}
+ <div class="muted">~${b.hp} HP · ~${b.atk} ATK · ~${b.def} DEF · ${b.crowns} ♛</div>
+ <div class="muted" style="font-size:0.72rem">Drops: ${b.loot.join(", ")}</div>
+ </div>
+ </div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap">
+ <button type="button" onclick="onStartSoloTestRaid('${b.id}')">Solo Test Raid</button>
+ <button type="button" class="secondary" onclick="onCreateRaid('${b.id}')">Open Lobby</button>
+ </div>
+ </div>
+ `;
+ }).join("")}
+ </div>
+ `;
+ }).join("");
+ const timerEl = document.getElementById("raid-tab-timer");
+ if (timerEl) timerEl.textContent = `Rotation: ${formatMMSS(rot.rem)}`;
+ }
+ window.renderRaidingTab = renderRaidingTab;
+
+ function onStartSoloTestRaid(bossId) {
+ const boss = RAID_BOSS_META[bossId] || RAID_BOSS_META.wild_dragon;
+ const p = (lastDashboard && lastDashboard.player) || {};
+ const hero = getHeroStatsForPvp();
+ const pName = p.nickname || "You";
+ const pRace = p.race || "human";
+ const armyUnits = (p.strength_units || 0) + (p.defense_units || 0) + (p.scry_units || 0);
+ const playerMaxHp = Math.max(10, armyUnits + hero.maxHp);
+ const playerStr = Math.max(1, (p.total_strength || 0) + hero.atk);
+ const playerDef = Math.max(0, (p.total_defense || 0) + hero.def);
+
+ let pHp = playerMaxHp;
+ let bHp = boss.hp;
+ const events = [];
+ let turn = 1;
+ const maxTurns = 30;
+
+ while (pHp > 0 && bHp > 0 && turn <= maxTurns) {
+ const pDmg = Math.max(1, Math.round((playerStr * (0.85 + Math.random() * 0.30)) - (boss.def * 0.35)));
+ bHp = Math.max(0, bHp - pDmg);
+ events.push({
+ turn,
+ actor_type: "player",
+ actor: pName,
+ damage: pDmg,
+ boss_hp: bHp,
+ text: `${pName} hits ${boss.name} for ${pDmg} damage!`
+ });
+ if (bHp <= 0) break;
+
+ const bDmg = Math.max(1, Math.round((boss.atk * (0.85 + Math.random() * 0.30)) - (playerDef * 0.35)));
+ pHp = Math.max(0, pHp - bDmg);
+ events.push({
+ turn,
+ actor_type: "boss",
+ actor: boss.name,
+ target_id: currentPlayerId || "solo_tester",
+ target_hp: pHp,
+ boss_hp: bHp,
+ text: `${boss.name} strikes ${pName} for ${bDmg} damage!`
+ });
+ turn++;
+ }
+
+ const won = bHp <= 0 && pHp > 0;
+ const dropped = won ? boss.loot.filter(() => Math.random() < 0.45).map(name => ({ name })) : [];
+ const fakeBattle = {
+ status: won ? "won" : "lost",
+ boss_name: `${boss.name} (Solo Test)`,
+ boss_tier: boss.tier,
+ max_boss_hp: boss.hp,
+ crowns_reward: won ? boss.crowns : 0,
+ my_loot: dropped,
+ members: [{
+ player_id: currentPlayerId || "solo_tester",
+ nickname: pName,
+ race: pRace,
+ portrait: currentPortraitId,
+ status: "joined",
+ max_hp: playerMaxHp
+ }],
+ battle_log: events
+ };
+
+ stopTimers();
+ activePartyId = null;
+ launchBattleWindow(fakeBattle);
+ }
+ window.onStartSoloTestRaid = onStartSoloTestRaid;
+
  async function onLobbyInvite() {
  const input = document.getElementById("lobby-invite-input");
  const nick = input.value.trim();
@@ -3043,39 +3603,339 @@
  loadDashboard();
  }
 
+
+ let _xpGlowTimer = null;
+ window.triggerTopbarXpGlow = function() {
+ const track = document.getElementById("d-xp-track");
+ if (!track) return;
+ track.classList.remove("xp-glow");
+ void track.offsetWidth;
+ track.classList.add("xp-glow");
+ if (_xpGlowTimer) clearTimeout(_xpGlowTimer);
+ _xpGlowTimer = setTimeout(() => track.classList.remove("xp-glow"), 900);
+ };
+
+ function getLocalAttackLog() {
+ if (!currentPlayerId) return [];
+ try {
+ return JSON.parse(localStorage.getItem("pr_atk_log_" + currentPlayerId) || "[]");
+ } catch (_) { return []; }
+ }
+
+ function saveLocalAttackLogEntry(entry) {
+ if (!currentPlayerId) return;
+ try {
+ const list = getLocalAttackLog();
+ list.unshift(entry);
+ localStorage.setItem("pr_atk_log_" + currentPlayerId, JSON.stringify(list.slice(0, 50)));
+ } catch (_) {}
+ }
+
+ async function loadAttackLog() {
+ const el = document.getElementById("attack-log-list");
+ if (!el) return;
+ let rows = null;
+ try {
+ const { data, error } = await sb.rpc("get_pvp_log", { p_player_id: currentPlayerId });
+ if (!error && Array.isArray(data)) rows = data;
+ } catch (_) {}
+
+ const list = rows !== null ? rows : getLocalAttackLog();
+ if (!list.length) {
+ el.innerHTML = `<div class="muted">No PvP battles recorded yet.</div>`;
+ return;
+ }
+
+ el.innerHTML = list.map(entry => {
+ const isWin = entry.outcome ? entry.outcome === "win" : !!entry.won;
+ const cls = isWin ? "atk-log-win" : "atk-log-loss";
+ const ts = entry.created_at ? new Date(entry.created_at).toLocaleString() : (entry.time || "");
+ let text = entry.text || "";
+ if (!text) {
+ const crowns = entry.crowns_delta ?? entry.crowns_stolen ?? 0;
+ const cits = entry.citizens_delta ?? entry.citizens_stolen ?? 0;
+ const opp = entry.opponent_name || entry.defender || entry.attacker || "Unknown";
+ if (isWin) {
+ text = `Victory vs ${opp} — stole ${crowns} ♛${cits > 0 ? ` and ${cits} citizen(s)` : ""}`;
+ } else {
+ text = `Defeated by ${opp} — lost ${crowns} ♛${cits > 0 ? ` and ${cits} citizen(s)` : ""}`;
+ }
+ }
+ return `
+ <div class="atk-log-row">
+ <span class="${cls}">${text}</span>
+ <span class="muted" style="font-size:0.74rem;white-space:nowrap">${ts}</span>
+ </div>
+ `;
+ }).join("");
+ }
+
+ function formatHidingRemaining(untilIso) {
+ if (!untilIso) return "";
+ const diffMs = new Date(untilIso).getTime() - Date.now();
+ if (diffMs <= 0) return "";
+ const sec = Math.ceil(diffMs / 1000);
+ return formatMMSS(sec);
+ }
+
  async function loadOtherPlayers() {
  const data = await callRpc("get_other_players", { p_player_id: currentPlayerId }, null);
  const el = document.getElementById("pvp-list");
+ const banner = document.getElementById("pvp-hiding-banner");
+ if (banner) {
+ const myHide = lastDashboard && lastDashboard.player ? lastDashboard.player.hiding_until : null;
+ const rem = formatHidingRemaining(myHide);
+ if (rem) {
+ banner.className = "badge hiding";
+ banner.textContent = `HIDING (${rem}) — Attacking breaks immunity`;
+ } else {
+ banner.className = "badge hidden";
+ banner.textContent = "";
+ }
+ }
+
  const list = Array.isArray(data) ? data : [];
  if (!list.length) return el.innerHTML = `<div class="muted">No other kingdoms yet.</div>`;
  el.innerHTML = list.map(p => {
  const pSrc = getPortraitSrc(p.portrait, p.race, p.id || p.nickname);
+ const hideRem = formatHidingRemaining(p.hiding_until);
+ const isHiding = !!hideRem;
  return `
  <div class="row">
  <div style="display:flex;align-items:center;gap:10px">
  <img class="row-avatar" src="${pSrc}" alt="${p.nickname}" />
  <div>
  <strong>${p.nickname}</strong> <span class="badge">${p.race.toUpperCase()}</span>
- <div class="muted">Town Lvl ${p.town_level} · ${p.crowns} ♛</div>
+ ${isHiding ? `<span class="badge hiding" data-hiding-until="${p.hiding_until}" style="margin-left:4px">HIDING (${hideRem})</span>` : ""}
+ <div class="muted">Town Lvl ${p.town_level} · ${p.crowns} ♛${typeof p.untrained_units === "number" ? ` · ${p.untrained_units} citizens` : ""}</div>
  </div>
  </div>
- <button type="button" onclick="onAttackPlayer('${p.id}')">Attack</button>
+ <button type="button" onclick="onAttackPlayer('${p.id}')" ${isHiding ? "disabled" : ""}>${isHiding ? "Hiding" : "Attack"}</button>
  </div>
  `;
  }).join("");
  }
 
- async function onAttackPlayer(defenderId) {
- const data = await callRpc("attack_player", {
- p_attacker_id: currentPlayerId, p_defender_id: defenderId
+ function getHeroStatsForPvp() {
+ const rpg = window.DimForestRPG;
+ if (!rpg || !rpg.getStateSnapshot) return { atk: 1, def: 1, maxHp: 10 };
+ const snap = rpg.getStateSnapshot();
+ const s = snap.stats || {};
+ return {
+ atk: (s.atk || 0) + (s.frostAtk || 0),
+ def: s.def || 0,
+ maxHp: s.maxHp || 10
+ };
+ }
+
+ function simulateClientPvp(defenderName, atkStats, defStats, defenderCrowns, defenderUntrained) {
+ let aHp = atkStats.maxHp;
+ let dHp = defStats.maxHp;
+ const log = [];
+ let turn = 1;
+ const maxTurns = 30;
+
+ const rollDmg = (str, oppDef, isDefenderBonus) => {
+ const roll = 0.85 + Math.random() * 0.30;
+ const raw = str * roll;
+ // Defense plays a stronger role for the defender
+ const mit = isDefenderBonus ? oppDef * 0.55 : oppDef * 0.30;
+ return Math.max(1, Math.round(raw - mit));
+ };
+
+ while (aHp > 0 && dHp > 0 && turn <= maxTurns) {
+ // Attacker always hits first
+ const dmgA = rollDmg(atkStats.str, defStats.def, true);
+ dHp = Math.max(0, dHp - dmgA);
+ log.push({
+ turn,
+ actor_type: "attacker",
+ damage: dmgA,
+ attacker_hp: aHp,
+ defender_hp: dHp,
+ text: `Your army does ${dmgA} damage to ${defenderName}`
  });
+ if (dHp <= 0) break;
+
+ const dmgD = rollDmg(defStats.str, atkStats.def, false);
+ aHp = Math.max(0, aHp - dmgD);
+ log.push({
+ turn,
+ actor_type: "defender",
+ damage: dmgD,
+ attacker_hp: aHp,
+ defender_hp: dHp,
+ text: `${defenderName}'s army does ${dmgD} damage to you`
+ });
+ turn++;
+ }
+
+ const won = aHp >= dHp && aHp > 0;
+ const hpRatio = won ? Math.max(0, Math.min(1, aHp / Math.max(1, atkStats.maxHp))) : 0;
+ const crownsStolen = won ? Math.floor((defenderCrowns || 0) * 0.50 * hpRatio) : 0;
+ const citizensStolen = won ? Math.min(10, Math.floor((defenderUntrained || 0) * 0.10 * hpRatio)) : 0;
+ return {
+ won,
+ defender: defenderName,
+ attacker_max_hp: atkStats.maxHp,
+ defender_max_hp: defStats.maxHp,
+ attacker_end_hp: aHp,
+ defender_end_hp: dHp,
+ attacker_str: atkStats.str,
+ attacker_def: atkStats.def,
+ defender_str: defStats.str,
+ defender_def: defStats.def,
+ crowns_stolen: crownsStolen,
+ citizens_stolen: citizensStolen,
+ battle_log: log
+ };
+ }
+
+ async function onAttackPlayer(defenderId) {
+ const hero = getHeroStatsForPvp();
+ // Try new v28 RPC first, fall back cleanly to legacy 2-arg attack_player
+ let data = null;
+ try {
+ const { data: rpcData, error } = await sb.rpc("attack_player", {
+ p_attacker_id: currentPlayerId,
+ p_defender_id: defenderId,
+ p_hero_atk: hero.atk,
+ p_hero_def: hero.def,
+ p_hero_hp: hero.maxHp
+ });
+ if (!error && rpcData && !rpcData.error) {
+ data = rpcData;
+ } else if (error && /p_hero_atk|function/i.test(error.message || "")) {
+ data = await callRpc("attack_player", {
+ p_attacker_id: currentPlayerId,
+ p_defender_id: defenderId
+ });
+ } else if (error) {
+ return showDashMsg(error.message, "error");
+ } else if (rpcData && rpcData.error) {
+ return showDashMsg(rpcData.error, "error");
+ }
+ } catch (err) {
+ return showDashMsg(err.message || "PvP error.", "error");
+ }
  if (!data) return;
- showDashMsg(
- data.won
- ? `Victory vs ${data.defender}! Stole ${data.crowns_stolen ?? 0} Crowns.`
- : `Repelled by ${data.defender}.`,
- data.won ? "success" : "error"
- );
+
+ // Ensure turn-by-turn replay data exists even if legacy SQL returned only {won, defender, crowns_stolen}
+ if (!Array.isArray(data.battle_log) || !data.battle_log.length) {
+ const p = (lastDashboard && lastDashboard.player) || {};
+ const aUnits = (p.strength_units || 0) + (p.defense_units || 0) + (p.scry_units || 0);
+ const atkStats = {
+ maxHp: Math.max(10, aUnits + hero.maxHp),
+ str: Math.max(1, (p.total_strength || 0) + hero.atk),
+ def: Math.max(0, (p.total_defense || 0) + hero.def)
+ };
+ const defStats = {
+ maxHp: Math.max(10, data.defender_max_hp || atkStats.maxHp),
+ str: Math.max(1, data.defender_str || atkStats.str),
+ def: Math.max(0, data.defender_def || atkStats.def)
+ };
+ const sim = simulateClientPvp(data.defender || "Opponent", atkStats, defStats, data.defender_crowns || 0, data.defender_untrained || 0);
+ data = Object.assign({}, sim, data, { battle_log: sim.battle_log });
+ }
+
+ // Save entry locally as fallback if get_pvp_log isn't deployed yet
+ saveLocalAttackLogEntry({
+ won: !!data.won,
+ opponent_name: data.defender || "Opponent",
+ crowns_delta: data.crowns_stolen ?? 0,
+ citizens_delta: data.citizens_stolen ?? 0,
+ time: new Date().toLocaleTimeString()
+ });
+
+ launchPvpBattleWindow(data);
+ }
+
+ function launchPvpBattleWindow(battle) {
+ stopTimers();
+ showOnlyView(pvpBattleView);
+
+ const myName = (lastDashboard && lastDashboard.player && lastDashboard.player.nickname) || "You";
+ const myRace = (lastDashboard && lastDashboard.player && lastDashboard.player.race) || "human";
+ const defName = battle.defender || "Opponent";
+ const defRace = battle.defender_race || "human";
+
+ document.getElementById("pvp-battle-title").textContent = `⚔️ ${myName} vs ${defName}`;
+ document.getElementById("pvp-battle-status").textContent = "IN PROGRESS";
+ document.getElementById("pvp-battle-status").className = "badge set";
+
+ document.getElementById("pvp-atk-avatar").src = getPortraitSrc(currentPortraitId, myRace, currentPlayerId);
+ document.getElementById("pvp-atk-name").textContent = myName;
+ document.getElementById("pvp-atk-meta").textContent = `STR ${battle.attacker_str ?? "?"} · DEF ${battle.attacker_def ?? "?"}`;
+
+ document.getElementById("pvp-def-avatar").src = getPortraitSrc(battle.defender_portrait, defRace, battle.defender_id || defName);
+ document.getElementById("pvp-def-name").textContent = defName;
+ document.getElementById("pvp-def-meta").textContent = `STR ${battle.defender_str ?? "?"} · DEF ${battle.defender_def ?? "?"}`;
+
+ const aMax = Math.max(1, battle.attacker_max_hp || 1);
+ const dMax = Math.max(1, battle.defender_max_hp || 1);
+ setHpBar(document.getElementById("pvp-atk-hp-bar"), document.getElementById("pvp-atk-hp-text"), aMax, aMax);
+ setHpBar(document.getElementById("pvp-def-hp-bar"), document.getElementById("pvp-def-hp-text"), dMax, dMax);
+
+ const left = document.getElementById("pvp-log-left");
+ const right = document.getElementById("pvp-log-right");
+ left.innerHTML = "";
+ right.innerHTML = "";
+ document.getElementById("pvp-battle-result").classList.add("hidden");
+
+ const events = Array.isArray(battle.battle_log) ? battle.battle_log : [];
+ let idx = 0;
+
+ const showOutcome = () => {
+ const resEl = document.getElementById("pvp-battle-result");
+ const resTxt = document.getElementById("pvp-battle-result-text");
+ const lootTxt = document.getElementById("pvp-battle-loot-text");
+ const stBadge = document.getElementById("pvp-battle-status");
+ resEl.classList.remove("hidden");
+ if (battle.won) {
+ stBadge.textContent = "VICTORY";
+ stBadge.className = "badge on";
+ resTxt.style.color = "var(--success)";
+ resTxt.textContent = `VICTORY vs ${defName}!`;
+ const c = battle.crowns_stolen ?? 0;
+ const u = battle.citizens_stolen ?? 0;
+ lootTxt.textContent = `Stole ${c} ♛ Crowns and ${u} untrained citizen(s). ${defName} is now Hiding for 5 minutes.`;
+ } else {
+ stBadge.textContent = "DEFEAT";
+ stBadge.className = "badge off";
+ resTxt.style.color = "var(--error)";
+ resTxt.textContent = `DEFEATED by ${defName}.`;
+ lootTxt.textContent = `Defenders do not steal from attackers. ${defName} is now Hiding for 5 minutes.`;
+ }
+ };
+
+ if (!events.length) return showOutcome();
+
+ pvpBattleTimer = setInterval(() => {
+ if (idx >= events.length) {
+ clearInterval(pvpBattleTimer);
+ pvpBattleTimer = null;
+ return showOutcome();
+ }
+ const ev = events[idx++];
+ const isAtk = ev.actor_type === "attacker" || ev.actor_type === "player";
+ const line = document.createElement("div");
+ line.className = "log-entry " + (isAtk ? "log-player" : "log-boss");
+ const popClass = isAtk ? "dmg-pop-player" : "dmg-pop-enemy";
+ const rawText = String(ev.text || (isAtk ? `Your army does ${ev.damage ?? 0} damage to ${defName}` : `${defName}'s army does ${ev.damage ?? 0} damage to you`));
+ const highlighted = rawText.replace(/(\d+\s*damage)/i, `<span class="${popClass}">$1</span>`);
+ line.innerHTML = `<span class="badge turn">T${ev.turn}</span> ${highlighted}`;
+ const targetEl = isAtk ? left : right;
+ targetEl.appendChild(line);
+ targetEl.scrollTop = targetEl.scrollHeight;
+
+ setHpBar(document.getElementById("pvp-atk-hp-bar"), document.getElementById("pvp-atk-hp-text"), ev.attacker_hp ?? 0, aMax);
+ setHpBar(document.getElementById("pvp-def-hp-bar"), document.getElementById("pvp-def-hp-text"), ev.defender_hp ?? 0, dMax);
+ }, 650);
+ }
+
+ function exitPvpBattleToTown() {
+ if (pvpBattleTimer) { clearInterval(pvpBattleTimer); pvpBattleTimer = null; }
+ currentTab = "pvp";
  loadDashboard();
  }
 
@@ -3288,9 +4148,7 @@
  leather_tunic: { id: "leather_tunic", name: "Leather Tunic", icon: "🧥", slot: "chest", atk: 0, frostAtk: 0, hp: 3 },
  leather_shoes: { id: "leather_shoes", name: "Leather Shoes", icon: "👢", slot: "feet", atk: 0, frostAtk: 0, hp: 2 },
  frost_armor: { id: "frost_armor", name: "Frost Armor", icon: "🧊", slot: "chest", atk: 0, frostAtk: 2, def: 3, hp: 4, img: ART.frostArmor },
- frost_shield: { id: "frost_shield", name: "Frost Shield", icon: "💠", slot: "offHand", offhandEligible: true, atk: 0, frostAtk: 2, def: 3, hp: 3, img: ART.frostShield },
- frost_dagger_10: { id: "frost_dagger_10", name: "Frost Dagger (+10 Frost)", icon: "❄️", slot: "weapon", offhandEligible: true, atk: 3, frostAtk: 10, hp: 0, img: ASSETS.frostDagger },
- frost_dagger_100: { id: "frost_dagger_100", name: "Frost Dagger (+100 Frost)", icon: "💠", slot: "weapon", offhandEligible: true, atk: 3, frostAtk: 100, hp: 0, img: ASSETS.frostDagger }
+ frost_shield: { id: "frost_shield", name: "Frost Shield", icon: "💠", slot: "offHand", offhandEligible: true, atk: 0, frostAtk: 2, def: 3, hp: 3, img: ART.frostShield }
  };
 
  // Note #5: Combat stats tuned so an unequipped Lv.1 Leader (10 HP, 1 ATK, 1 DEF) can:
@@ -3691,7 +4549,7 @@
  if (heading) heading.textContent = (ZONE_MAPS[state.zone] || ZONE_MAPS.dim_forest).title;
  const hud = document.getElementById("df-hud-inline");
  if (hud) {
- hud.textContent = `Lv.${state.level} · XP ${state.xp}/${state.xpToNext} · HP ${state.hp}/${s.maxHp} · ATK ${s.atk}${s.frostAtk ? "+" + s.frostAtk + "❄" : ""} · DEF ${s.def}`;
+ hud.textContent = `Lv.${state.level} · HP ${state.hp}/${s.maxHp} · ATK ${s.atk}${s.frostAtk ? "+" + s.frostAtk + "❄" : ""} · DEF ${s.def}`;
  }
  const eatTop = document.getElementById("df-btn-eat-top");
  if (eatTop) {
@@ -3748,8 +4606,7 @@
  const swapBtn = `
  <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
  ${state.ownedGear.includes("frost_dagger") ? `<button type="button" class="df-btn" style="padding:5px 9px;font-size:0.72rem" onclick="DimForestRPG.toggleFrostDaggerSlot()">Swap Frost Dagger Hand</button>` : ""}
- <button type="button" class="df-btn" style="padding:5px 9px;font-size:0.72rem" onclick="DimForestRPG.equipTestFrostDagger(10)">Test +10 Frost Dagger</button>
- <button type="button" class="df-btn" style="padding:5px 9px;font-size:0.72rem" onclick="DimForestRPG.equipTestFrostDagger(100)">Test +100 Frost Dagger</button>
+
  </div>`;
  bag.innerHTML = rows.map(([k, v]) => `<div class="df-bag-row"><span class="muted">${k}</span><strong>${v}</strong></div>`).join("") + swapBtn;
  }
@@ -4139,6 +4996,7 @@
  return;
  }
  state.xp += awarded;
+ if (window.triggerTopbarXpGlow) window.triggerTopbarXpGlow();
  if (awarded < amount) log(`Gained ${awarded} XP (reduced from ${amount} due to level difference).`);
  else log(`Gained ${awarded} XP.`);
  while (state.xp >= state.xpToNext) {
@@ -4283,13 +5141,7 @@
  state.combatFx = { playerCls: "", enemyCls: "", playerPop: "", enemyPop: "", healPop: "", frostTag: "", frostMega: false, seq: state.combatFx.seq + 1 };
  }
 
- function equipTestFrostDagger(amount) {
- const id = amount >= 100 ? "frost_dagger_100" : "frost_dagger_10";
- if (!state.ownedGear.includes(id)) state.ownedGear.push(id);
- equipItem(id, "mainHand");
- setNotice(`Equipped ${ITEMS[id].name} for elemental FX testing.`);
- render();
- }
+
 
  function attackAnotherEnemy() {
  if (!state.enemy || !state.enemyTileKey) return exitCombat();
@@ -5126,7 +5978,7 @@
  unequipSlot,
  equipGearById,
  getStateSnapshot,
- equipTestFrostDagger,
+
  attackAnotherEnemy,
  setRace,
  setPortrait,
