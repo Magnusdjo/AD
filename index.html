@@ -8270,7 +8270,7 @@ state.respawnDurations[state.enemyTileKey] = rDur;
 }
 }
 applyDrops(dead.type,!!dead.unique);
-if (state.zone === "dunes" && dead.type !== "frosty_mongrel" && !state.frostyMongrelSummoned && Math.random() < 0.25) {
+if (state.zone === "dunes" && dead.type !== "frosty_mongrel" && !state.frostyMongrelSummoned && Math.random() < 0.04) {
 state.frostyMongrelSummoned = true;
 delete state.tileEnemyQueues["dunes:1,1"];
 delete state.seenScryerHints.elem_frosty_mongrel;
@@ -8279,7 +8279,7 @@ const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "S
 pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-west`);
 }
 }
-if (state.zone === "red_mountains" && dead.type !== "branded" && !state.brandedSummoned && Math.random() < 0.25) {
+if (state.zone === "red_mountains" && dead.type !== "branded" && !state.brandedSummoned && Math.random() < 0.04) {
 state.brandedSummoned = true;
 delete state.tileEnemyQueues["red_mountains:8,0"];
 delete state.seenScryerHints.elem_branded;
@@ -8610,15 +8610,21 @@ const pool = type === "frosty_mongrel"
 : ["cinder_shroud","scorched_mantle","emberbrand_buckler"];
 const equippedSet = new Set(Object.values(state.equipped || {}).filter(Boolean));
 const unowned = pool.filter(id => !state.ownedGear.includes(id) && !equippedSet.has(id));
-if (unowned.length > 0) {
-const picked = unowned[Math.floor(Math.random() * unowned.length)];
-if (grantGearDrop(picked)) {
+const picked = unowned.length > 0
+? unowned[Math.floor(Math.random() * unowned.length)]
+: pool[Math.floor(Math.random() * pool.length)];
 const it = ITEMS[picked];
+const alreadyHad = state.ownedGear.includes(picked) || equippedSet.has(picked);
+if (!alreadyHad && grantGearDrop(picked)) {
 pushCombatLog(`✨ ${enemyName} dropped ${it ? it.name : picked}!`);
-}
+if (window.triggerFloatingDropToInventory && it) window.triggerFloatingDropToInventory(it);
 } else {
-if (window.awardPlayerCrowns) window.awardPlayerCrowns(30,{isMarket: false });
-pushCombatLog(`👑 ${enemyName} dropped 30 Crowns!`);
+const bonusCrowns = type === "branded" ? 120 : 60;
+if (window.awardPlayerCrowns) window.awardPlayerCrowns(bonusCrowns,{isMarket: false });
+pushCombatLog(`✨ ${enemyName} dropped ${it ? it.name : picked} (duplicate) + ${bonusCrowns} ♛!`);
+}
+if (addBagDrop("medium_potion",1)) {
+pushCombatLog(`🧴 ${enemyName} dropped Medium Potion!`);
 }
 return;
 }
