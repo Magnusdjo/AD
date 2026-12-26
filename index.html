@@ -2611,6 +2611,41 @@
  padding: 0 2px;
  }
 
+ /* === v54: PVP LEADERBOARD === */
+ .pvp-lb-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+ gap: 10px;
+ margin-top: 8px;
+ }
+ .pvp-lb-card {
+ background: var(--card-2);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ padding: 10px 12px;
+ display: flex;
+ flex-direction: column;
+ gap: 7px;
+ }
+ .pvp-lb-cat {
+ font-size: 0.72rem;
+ text-transform: uppercase;
+ letter-spacing: 0.05em;
+ color: var(--accent);
+ font-weight: 700;
+ }
+ .pvp-lb-body {
+ display: flex;
+ align-items: center;
+ gap: 9px;
+ }
+ .pvp-lb-val {
+ font-family: var(--font-heading);
+ font-size: 1rem;
+ color: #ffd166;
+ font-weight: 700;
+ }
+
  /* Dunes Map Tile Colors (matching The Dunes – Explained.png) */
  .df-cell.dn-void { background: #000000; border-color: #000000; cursor: not-allowed; }
  .df-cell.dn-olive { background: #b9ab75; }
@@ -2917,6 +2952,15 @@
  <!-- TAB: PVP -->
  <section id="tab-pvp" class="hidden">
  <div class="panel">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
+ <h2 style="margin:0">🏆 PvP Leaderboard</h2>
+ <span id="pvp-lb-timer" class="badge set" title="Leaderboard refreshes once every hour">Next update: --:--</span>
+ </div>
+ <p class="subtitle" style="margin-bottom:8px">Updated hourly — top kingdoms across PvP attacking, defending, loot, and XP.</p>
+ <div id="pvp-leaderboard-grid" class="pvp-lb-grid"><div class="muted">Loading leaderboard…</div></div>
+ </div>
+
+ <div class="panel">
  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
  <h2 style="margin:0">⚔️ PvP Kingdoms</h2>
  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -2925,7 +2969,7 @@
  <button type="button" class="secondary" style="padding:3px 9px;font-size:0.74rem" onclick="loadOtherPlayers()">↻ Refresh</button>
  </div>
  </div>
- <p class="subtitle" style="margin-bottom:12px">Up to <strong>50% ♛</strong> &amp; <strong>10% citizens</strong> (max 10) · 0 Turns · 5m Hiding after defense.</p>
+ <p class="subtitle" style="margin-bottom:12px">Symmetrical combat (±25% dmg variance, no defender bonus) · Up to <strong>50% ♛</strong>, <strong>10% citizens</strong> (max 10) &amp; <strong>PvP Win XP</strong> (10× opp lv, +0–37%) · 0 Turns · 5m Hiding.</p>
  <div id="pvp-list"></div>
  <div class="npc-section-title">🏴 Zone Challengers</div>
  <div id="pvp-npc-list"></div>
@@ -3216,6 +3260,47 @@
  return data;
  }
 
+ // === v54 SHARED COMBAT & ARMY FORMULAS ===
+ // Diminishing-returns defense coefficient: DEF / (DEF + 100), capped at 75%
+ function calcDefMitigation(defVal) {
+ const d = Math.max(0, Number(defVal) || 0);
+ return Math.min(0.75, d / (d + 100));
+ }
+ function calcDefPct(defVal) {
+ return Math.round(calcDefMitigation(defVal) * 1000) / 10;
+ }
+ function getAtkRange(atkVal) {
+ const a = Math.max(1, Number(atkVal) || 1);
+ const min = Math.max(1, Math.floor(a * 0.75));
+ const max = Math.max(min, Math.ceil(a * 1.25));
+ return { min, max };
+ }
+ function formatAtkRange(atkVal) {
+ const r = getAtkRange(atkVal);
+ return `${r.min}–${r.max}`;
+ }
+ function rollCombatDamage(atkVal, oppDefVal) {
+ const a = Math.max(1, Number(atkVal) || 1);
+ const rolled = a * (0.75 + Math.random() * 0.50);
+ const mult = 1 - calcDefMitigation(oppDefVal);
+ return Math.max(1, Math.round(rolled * mult));
+ }
+ // Army HP: Strength (+1 HP), Defense (+2 HP), Scryers (+1 HP) + Hero Max HP
+ function calcArmyHp(strUnits, defUnits, scryUnits, heroMaxHp) {
+ return Math.max(10, (strUnits || 0) + (defUnits || 0) * 2 + (scryUnits || 0) + (heroMaxHp || 10));
+ }
+ function rollPvpWinXp(opponentLevel) {
+ const lv = Math.max(1, Number(opponentLevel) || 1);
+ return Math.round((lv * 10) * (1 + Math.random() * 0.37));
+ }
+ window.calcDefMitigation = calcDefMitigation;
+ window.calcDefPct = calcDefPct;
+ window.getAtkRange = getAtkRange;
+ window.formatAtkRange = formatAtkRange;
+ window.rollCombatDamage = rollCombatDamage;
+ window.calcArmyHp = calcArmyHp;
+ window.rollPvpWinXp = rollPvpWinXp;
+
  let currentRealName = "";
  let currentPlayerId = null;
  let currentTab = "home";
@@ -3466,7 +3551,8 @@
  function isSteveStove() {
  const r1 = String(currentRealName || "").trim().toLowerCase();
  const r2 = String((lastDashboard && lastDashboard.player && lastDashboard.player.real_name) || "").trim().toLowerCase();
- return r1 === "steve stove" || r2 === "steve stove";
+ const r3 = String((lastDashboard && lastDashboard.player && lastDashboard.player.nickname) || "").trim().toLowerCase();
+ return r1 === "steve stove" || r2 === "steve stove" || r3 === "steve stove";
  }
 
  function syncSteveAdminControls() {
@@ -3488,9 +3574,13 @@
  if (btn2) btn2.disabled = true;
  if (msgEl) { msgEl.textContent = "Refilling turns for all players…"; msgEl.style.color = "var(--muted)"; }
  try {
- const data = await callRpc("refill_all_players_turns", { p_requester_id: currentPlayerId });
+ let rpcErrMsg = "";
+ const data = await callRpc("refill_all_players_turns", { p_requester_id: currentPlayerId }, (m, t) => {
+ rpcErrMsg = m;
+ showDashMsg(m, t);
+ });
  if (!data) {
- if (msgEl) { msgEl.textContent = "Failed to refill turns."; msgEl.style.color = "var(--error)"; }
+ if (msgEl) { msgEl.textContent = rpcErrMsg || "Failed to refill turns."; msgEl.style.color = "var(--error)"; }
  return;
  }
  const refilledAtMs = data.refilled_at ? new Date(data.refilled_at).getTime() : Date.now();
@@ -3526,6 +3616,19 @@
  window.DimForestRPG.applyGlobalTurnRefill(srvMs, false);
  }
  showDashMsg("⚡ Steve Stove refilled everyone's turns!", "success");
+ }
+ } catch (_) {}
+ }
+
+ async function checkPendingPvpXp() {
+ if (!currentPlayerId) return;
+ try {
+ const { data, error } = await sb.rpc("claim_pending_pvp_xp", { p_player_id: currentPlayerId });
+ if (error || !data) return;
+ const xp = Number(data.pending_xp || 0);
+ if (xp > 0 && window.DimForestRPG && window.DimForestRPG.grantRawXp) {
+ window.DimForestRPG.grantRawXp(xp, "PvP defense win");
+ showDashMsg(`🛡️ Your kingdom won a PvP defense! Claimed +${xp} XP!`, "success");
  }
  } catch (_) {}
  }
@@ -3869,6 +3972,11 @@
  if (badge) badge.textContent = `Boss Rotation: ${mmss}`;
  const raidBadge = document.getElementById("raid-tab-timer");
  if (raidBadge) raidBadge.textContent = `Rotation: ${mmss}`;
+ const lbBadge = document.getElementById("pvp-lb-timer");
+ if (lbBadge) lbBadge.textContent = `Updates in ${mmss}`;
+ if (rot.rem === 3600 && currentTab === "pvp" && typeof loadPvpLeaderboard === "function") {
+ loadPvpLeaderboard(true);
+ }
  };
  tick();
  rotationTimer = setInterval(tick, 1000);
@@ -3890,6 +3998,7 @@
  const refreshPvpTab = async () => {
  if (!currentPlayerId || currentTab !== "pvp" || appView.classList.contains("hidden")) return;
  await loadOtherPlayers();
+ await loadPvpLeaderboard(false);
  };
  refreshPvpTab();
  pvpTabRefreshTimer = setInterval(refreshPvpTab, 10000);
@@ -3976,6 +4085,7 @@
  await refreshWorldSpawns();
  renderAll(data);
  await checkGlobalTurnRefill();
+ await checkPendingPvpXp();
  if (window.DimForestRPG && window.DimForestRPG.syncLeaderToSupabase) window.DimForestRPG.syncLeaderToSupabase();
  renderInvites(raids.filter(r => r.my_status === "invited" && r.status === "lobby"));
  checkAtkLogUnread();
@@ -4007,6 +4117,7 @@
  }
  renderInvites(raids.filter(r => r.my_status === "invited" && r.status === "lobby"));
  await checkGlobalTurnRefill();
+ await checkPendingPvpXp();
  }
 
  function renderInvites(invites) {
@@ -4709,8 +4820,8 @@
  statsStrip.innerHTML = `
  <div class="inv-stat-box"><span class="muted">Hero Level</span><strong>${snap.level}</strong></div>
  <div class="inv-stat-box"><span class="muted">Health</span><strong>${snap.hp} / ${s.maxHp}</strong></div>
- <div class="inv-stat-box"><span class="muted">Attack</span><strong>${s.atk}${elemSummary ? ` ${elemSummary}` : ""}</strong></div>
- <div class="inv-stat-box"><span class="muted">Defense</span><strong>${s.def}</strong></div>
+ <div class="inv-stat-box"><span class="muted">Attack (±25%)</span><strong>${formatAtkRange(s.atk)}${elemSummary ? ` ${elemSummary}` : ""}</strong></div>
+ <div class="inv-stat-box"><span class="muted">Defense</span><strong>${s.def} <span class="muted">(${calcDefPct(s.def)}% DR)</span></strong></div>
  ${passiveRows.join("")}
  `;
  }
@@ -5116,9 +5227,9 @@
  document.getElementById("d-total-str").textContent = totalArmyStr;
  document.getElementById("d-total-def").textContent = totalArmyDef;
  document.getElementById("info-str-gear").textContent = `+${gearStr + heroStr}`;
- document.getElementById("info-str-total").textContent = totalArmyStr;
+ document.getElementById("info-str-total").textContent = `${totalArmyStr} (${formatAtkRange(totalArmyStr)})`;
  document.getElementById("info-def-gear").textContent = `+${gearDef + heroDef}`;
- document.getElementById("info-def-total").textContent = totalArmyDef;
+ document.getElementById("info-def-total").textContent = `${totalArmyDef} (${calcDefPct(totalArmyDef)}% DR)`;
  } else {
  document.getElementById("d-total-str").textContent = heroStr;
  document.getElementById("d-total-def").textContent = heroDef;
@@ -5161,8 +5272,8 @@
 
  // Buildings with INSTANT Citizen Training (100 Crowns each) & Unit Caps
  const trainRows = [
- { key: "strength", label: "Strength Hall", count: player.strength_units, effect: "+1 STR each" },
- { key: "defense", label: "Defense Barrack", count: player.defense_units, effect: "+1 DEF each" },
+ { key: "strength", label: "Strength Hall", count: player.strength_units, effect: "+1 STR · +1 HP each" },
+ { key: "defense", label: "Defense Barrack", count: player.defense_units, effect: "+1 DEF · +2 HP each" },
  { key: "scry", label: getScryerMeta(player.race).building, count: player.scry_units, effect: `${getScryerMeta(player.race).singular} insight` }
  ];
  document.getElementById("buildings-list").innerHTML = `
@@ -5705,6 +5816,7 @@
  return;
  }
  if (data.status === "won" || data.status === "lost") {
+ const finPartyId = activePartyId;
  stopTimers();
  activePartyId = null;
  const lp = document.getElementById("active-raid-lobby-panel");
@@ -5712,6 +5824,12 @@
  if (window.DimForestRPG && window.DimForestRPG.spendTurns) {
  window.DimForestRPG.spendTurns(getRaidTurnCost(data.boss_tier), true);
  }
+ try {
+ const { data: v54b, error: v54e } = await sb.rpc("get_raid_battle_v54", { p_party_id: finPartyId });
+ if (!v54e && v54b && Array.isArray(v54b.battle_log) && v54b.battle_log.length) {
+ return launchBattleWindow(Object.assign({}, data, v54b));
+ }
+ } catch (_) {}
  return launchBattleWindow(data);
  }
 
@@ -5922,9 +6040,30 @@
  const btn = document.getElementById("btn-start-raid");
  btn.disabled = true;
  try {
- const data = await callRpc("start_raid_party", {
+ const joinedIds = (_lastLobbyMembers || []).filter(m => m.status === "joined").map(m => m.player_id).filter(Boolean);
+ let data = null;
+ try {
+ const { data: r54, error: e54 } = await sb.rpc("start_raid_party_v54", {
+ p_party_id: activePartyId,
+ p_leader_id: currentPlayerId,
+ p_member_ids: joinedIds.length ? joinedIds : null
+ });
+ if (!e54 && r54 && !r54.error) {
+ data = r54;
+ } else if (e54 && /start_raid_party_v54|function/i.test(e54.message || "")) {
+ data = await callRpc("start_raid_party", {
  p_party_id: activePartyId, p_leader_id: currentPlayerId
  }, showLobbyMsg);
+ } else if (e54) {
+ showLobbyMsg(e54.message, "error");
+ } else if (r54 && r54.error) {
+ showLobbyMsg(r54.error, "error");
+ }
+ } catch (_) {
+ data = await callRpc("start_raid_party", {
+ p_party_id: activePartyId, p_leader_id: currentPlayerId
+ }, showLobbyMsg);
+ }
  if (data) refreshLobby();
  } finally {
  btn.disabled = false;
@@ -6417,11 +6556,12 @@
  name: "Dim Forest Usurper",
  race: "orc",
  portrait: "orc_2",
+ level: 5,
  unlockKey: "dim_forest",
  unlockHint: "Defeat the Dim Forest boss to unlock",
  str: 11, // 10 STR units + Wooden Sword (+1)
  def: 11, // 10 DEF units + Timber Shield (+1)
- maxHp: 35, // 20 army units + 10 base + 3 chest + 2 shield
+ maxHp: 45, // 10 STR + 10 DEF (x2 HP) + 15 Hero HP
  rewardCrowns: 300,
  rewardCitizens: 10
  },
@@ -6430,11 +6570,12 @@
  name: "Living Bark",
  race: "elf",
  portrait: "elf_2",
+ level: 10,
  unlockKey: "crossway",
  unlockHint: "Defeat the Crossway boss to unlock",
  str: 22, // 15 STR units + Frost Dagger (+3/+2) + Frost Shield (+2)
  def: 18, // 15 DEF units + Frost Shield (+3)
- maxHp: 43, // 30 army units + 10 base + 3 frost shield
+ maxHp: 58, // 15 STR + 15 DEF (x2 HP) + 13 Hero HP
  rewardCrowns: 500,
  rewardCitizens: 15
  }
@@ -6607,7 +6748,7 @@
  <div>
  <strong>${npc.name}</strong> <span class="badge set">NPC</span>
  ${isHiding ? `<span class="badge hiding" data-hiding-until="${hideIso}" style="margin-left:4px">HIDING (${hideRem})</span>` : ""}
- <div class="muted">${npc.str} STR · ${npc.def} DEF · ${npc.maxHp} HP · Reward: ${npc.rewardCrowns} ♛ + ${npc.rewardCitizens} citizens</div>
+ <div class="muted">Lv.${npc.level || 5} · ATK ${formatAtkRange(npc.str)} · DEF ${npc.def} (${calcDefPct(npc.def)}% DR) · ${npc.maxHp} HP · Reward: ${npc.rewardCrowns} ♛ + ${npc.rewardCitizens} citizens + PvP XP</div>
  </div>
  </div>
  <button type="button" onclick="onAttackNpcChallenger('${npc.id}')" ${isHiding ? "disabled" : ""}>${isHiding ? "Hiding" : "Attack"}</button>
@@ -6616,14 +6757,80 @@
  }).join("");
  }
 
+ let _pvpLbCache = null;
+ let _pvpLbHourBucket = "";
+
+ async function loadPvpLeaderboard(force = false) {
+ const grid = document.getElementById("pvp-leaderboard-grid");
+ if (!grid) return;
+ const curHourKey = new Date().toISOString().slice(0, 13);
+ if (!force && _pvpLbCache && _pvpLbHourBucket === curHourKey) {
+ renderPvpLeaderboard(_pvpLbCache);
+ return;
+ }
+ try {
+ const { data, error } = await sb.rpc("get_pvp_leaderboard");
+ if (!error && data && !data.error) {
+ _pvpLbCache = data;
+ _pvpLbHourBucket = curHourKey;
+ renderPvpLeaderboard(data);
+ return;
+ }
+ } catch (_) {}
+ renderPvpLeaderboard(_pvpLbCache || {});
+ }
+ window.loadPvpLeaderboard = loadPvpLeaderboard;
+
+ function renderPvpLeaderboard(lb) {
+ const grid = document.getElementById("pvp-leaderboard-grid");
+ if (!grid) return;
+ const cats = [
+ { key: "best_attacker",      title: "⚔️ Best Attacker",      fmt: v => `${v} Attack Win${v === 1 ? "" : "s"}` },
+ { key: "best_defender",      title: "🛡️ Best Defender",      fmt: v => `${v} Defense Win${v === 1 ? "" : "s"}` },
+ { key: "most_crowns_stolen", title: "👑 Most Crowns Stolen", fmt: v => `${v} ♛` },
+ { key: "most_xp_gained",     title: "✨ Most XP Gained",     fmt: v => `${v} XP` }
+ ];
+ grid.innerHTML = cats.map(c => {
+ const entry = lb && lb[c.key];
+ if (!entry || !entry.nickname) {
+ return `
+ <div class="pvp-lb-card">
+ <div class="pvp-lb-cat">${c.title}</div>
+ <div class="muted" style="font-size:0.78rem">No contender yet</div>
+ </div>
+ `;
+ }
+ const pSrc = getPortraitSrc(entry.portrait, entry.race, entry.id || entry.nickname);
+ const lv = Math.max(1, Number(entry.hero_level || 1));
+ return `
+ <div class="pvp-lb-card">
+ <div class="pvp-lb-cat">${c.title}</div>
+ <div class="pvp-lb-body">
+ <img class="row-avatar" style="width:34px;height:34px" src="${pSrc}" alt="${entry.nickname}" />
+ <div style="min-width:0;flex:1">
+ <div style="display:flex;align-items:center;gap:5px">
+ <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${entry.nickname}</strong>
+ <span class="badge" style="font-size:0.62rem">Lv.${lv}</span>
+ </div>
+ <div class="pvp-lb-val">${c.fmt(Number(entry.value || 0))}</div>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join("");
+ }
+
  function getWinChanceVerdict(myStr, myDef, myHp, oppStr, oppDef, oppHp) {
- const myScore = myStr * 1.25 + myDef * 0.7 + myHp * 0.55;
- const oppScore = oppStr * 1.15 + oppDef * 0.95 + oppHp * 0.55;
- const ratio = myScore / Math.max(1, oppScore);
+ // Symmetrical effective combat power: expected DPS * effective HP
+ const myDps = Math.max(1, myStr * (1 - calcDefMitigation(oppDef)));
+ const oppDps = Math.max(1, oppStr * (1 - calcDefMitigation(myDef)));
+ const myTurnsToKill = oppHp / myDps;
+ const oppTurnsToKill = myHp / oppDps;
+ const ratio = oppTurnsToKill / Math.max(0.01, myTurnsToKill);
  if (ratio >= 1.35) return { cls: "scry-verdict-good", text: "High chance of winning" };
  if (ratio >= 1.05) return { cls: "scry-verdict-mid",  text: "You have a decent chance of winning" };
- if (ratio >= 0.85) return { cls: "scry-verdict-warn", text: "Close fight — bring Beetle Legs" };
- return { cls: "scry-verdict-bad", text: "Risky — defender has the advantage" };
+ if (ratio >= 0.85) return { cls: "scry-verdict-warn", text: "Close fight — ±25% variance could decide it" };
+ return { cls: "scry-verdict-bad", text: "Risky — opponent outpowers you" };
  }
 
  async function onScryPlayer(targetId) {
@@ -6647,17 +6854,16 @@
  } catch (_) {}
 
  const hero = getHeroStatsForPvp();
- const myUnits = (p.strength_units || 0) + (p.defense_units || 0) + (p.scry_units || 0);
  const myStr = Math.max(1, (p.total_strength || 0) + hero.atk);
  const myDef = Math.max(0, (p.total_defense || 0) + hero.def);
- const myHp = Math.max(10, myUnits + hero.maxHp);
+ const myHp = calcArmyHp(p.strength_units, p.defense_units, p.scry_units, hero.maxHp);
 
  if (scout && scout.blocked) {
  _scryResults[targetId] = { blocked: true, msg: `Blocked! ${target.nickname}'s scryers outnumbered your ${meta.plural}.` };
  } else {
  const oppStr = scout ? scout.str : Math.max(2, (target.strength_units ?? (target.town_level || 1) * 3) + (target.army_swords || 0) + (target.army_t2_swords || 0) * 2 + (target.hero_atk || 1));
  const oppDef = scout ? scout.def : Math.max(2, (target.defense_units ?? (target.town_level || 1) * 3) + (target.army_shields || 0) + (target.army_t2_shields || 0) * 2 + (target.hero_def || 1));
- const oppHp  = scout ? scout.max_hp : Math.max(14, (target.strength_units || 0) + (target.defense_units || 0) + (target.scry_units || 0) + (target.hero_max_hp || 10));
+ const oppHp  = scout ? scout.max_hp : calcArmyHp(target.strength_units, target.defense_units, target.scry_units, target.hero_max_hp || 10);
  const oppLv  = Math.max(1, Number((scout && scout.hero_level) || 0), Number(target.hero_level || 0));
  const verdict = getWinChanceVerdict(myStr, myDef, myHp, oppStr, oppDef, oppHp);
  _scryResults[targetId] = {
@@ -6690,7 +6896,7 @@
  ? (scry.blocked
  ? `<div class="pvp-scry-box"><span class="scry-verdict-bad">🔮 ${scry.msg}</span></div>`
  : `<div class="pvp-scry-box">
- <span>🔮 <strong>STR ${scry.str}</strong> · <strong>DEF ${scry.def}</strong> · <strong>HP ${scry.hp}</strong> · Hero Lv.${scry.lv}</span>
+ <span>🔮 <strong>ATK ${formatAtkRange(scry.str)}</strong> · <strong>DEF ${scry.def} (${calcDefPct(scry.def)}% DR)</strong> · <strong>HP ${scry.hp}</strong> · Hero Lv.${scry.lv}</span>
  <span class="${scry.verdict.cls}">${scry.verdict.text}</span>
  </div>`)
  : "";
@@ -6769,13 +6975,12 @@
  if (_scryResults[p.id] && !_scryResults[p.id].blocked && lastDashboard && lastDashboard.player) {
  const me = lastDashboard.player;
  const hero = getHeroStatsForPvp();
- const myUnits = (me.strength_units || 0) + (me.defense_units || 0) + (me.scry_units || 0);
  const myStr = Math.max(1, (me.total_strength || 0) + hero.atk);
  const myDef = Math.max(0, (me.total_defense || 0) + hero.def);
- const myHp = Math.max(10, myUnits + hero.maxHp);
+ const myHp = calcArmyHp(me.strength_units, me.defense_units, me.scry_units, hero.maxHp);
  const oppStr = Math.max(1, strUnits + sw1 + sw2 * 2 + (merged.hero_atk || merged.hero_level || 1));
  const oppDef = Math.max(0, defUnits + sh1 + sh2 * 2 + (merged.hero_def || merged.hero_level || 1));
- const oppHp = Math.max(10, totalUnits + (merged.hero_max_hp || (10 + (merged.hero_level - 1) * 3)));
+ const oppHp = calcArmyHp(strUnits, defUnits, scryUnits, merged.hero_max_hp || (10 + (merged.hero_level - 1) * 3));
  _scryResults[p.id] = {
  blocked: false,
  str: oppStr,
@@ -6875,9 +7080,8 @@
 
  const p = (lastDashboard && lastDashboard.player) || {};
  const hero = getHeroStatsForPvp();
- const myUnits = (p.strength_units || 0) + (p.defense_units || 0) + (p.scry_units || 0);
  const atkStats = {
- maxHp: Math.max(10, myUnits + hero.maxHp),
+ maxHp: calcArmyHp(p.strength_units, p.defense_units, p.scry_units, hero.maxHp),
  str: Math.max(1, (p.total_strength || 0) + hero.atk),
  def: Math.max(0, (p.total_defense || 0) + hero.def)
  };
@@ -6911,10 +7115,10 @@
  document.getElementById("pvp-battle-status").className = "badge set";
  document.getElementById("pvp-atk-avatar").src = getPortraitSrc(currentPortraitId, myRace, currentPlayerId);
  document.getElementById("pvp-atk-name").textContent = myName;
- document.getElementById("pvp-atk-meta").textContent = `STR ${cfg.attacker_str} · DEF ${cfg.attacker_def}`;
+ document.getElementById("pvp-atk-meta").textContent = `ATK ${formatAtkRange(cfg.attacker_str)} · DEF ${cfg.attacker_def} (${calcDefPct(cfg.attacker_def)}% DR)`;
  document.getElementById("pvp-def-avatar").src = getPortraitSrc(cfg.defender_portrait, cfg.defender_race, cfg.defender_id);
  document.getElementById("pvp-def-name").textContent = defName;
- document.getElementById("pvp-def-meta").textContent = `STR ${cfg.defender_str} · DEF ${cfg.defender_def}`;
+ document.getElementById("pvp-def-meta").textContent = `ATK ${formatAtkRange(cfg.defender_str)} · DEF ${cfg.defender_def} (${calcDefPct(cfg.defender_def)}% DR)`;
 
  const left = document.getElementById("pvp-log-left");
  const right = document.getElementById("pvp-log-right");
@@ -6940,8 +7144,7 @@
  setHpBar(document.getElementById("pvp-def-hp-bar"), document.getElementById("pvp-def-hp-text"), _activePvp.dHp, _activePvp.dMax);
  updatePvpHealButtons();
 
- const rollDmg = (str, oppDef, defBonus) =>
- Math.max(1, Math.round((str * (0.85 + Math.random() * 0.30)) - (oppDef * (defBonus ? 0.55 : 0.30))));
+ const rollDmg = (str, oppDef) => rollCombatDamage(str, oppDef);
 
  const finishLive = async () => {
  if (_activePvp.finished) return;
@@ -6978,11 +7181,15 @@
  citizens_delta: cfg.npc.rewardCitizens,
  time: new Date().toLocaleTimeString()
  });
+ const pvpXp = rollPvpWinXp(cfg.npc.level || 5);
+ if (pvpXp > 0 && window.DimForestRPG && window.DimForestRPG.grantRawXp) {
+ window.DimForestRPG.grantRawXp(pvpXp, `PvP victory vs ${defName}`);
+ }
  stBadge.textContent = "VICTORY";
  stBadge.className = "badge on";
  resTxt.style.color = "var(--success)";
  resTxt.textContent = `VICTORY vs ${defName}!`;
- lootTxt.textContent = `Earned +${totalCrowns} ♛${crownRes && crownRes.bonus ? ` (+${crownRes.bonus} boots)` : ""} & +${cfg.npc.rewardCitizens} citizens. ${defName} is hiding for ${hideMins}m.`;
+ lootTxt.textContent = `Earned +${totalCrowns} ♛${crownRes && crownRes.bonus ? ` (+${crownRes.bonus} boots)` : ""}, +${cfg.npc.rewardCitizens} citizens & +${pvpXp} XP! ${defName} is hiding for ${hideMins}m.`;
  } else {
  saveLocalAttackLogEntry({
  won: false,
@@ -7096,12 +7303,7 @@
  let turn = 1;
  const maxTurns = 30;
 
- const rollDmg = (str, oppDef, isDefenderBonus) => {
- const roll = 0.85 + Math.random() * 0.30;
- const raw = str * roll;
- const mit = isDefenderBonus ? oppDef * 0.55 : oppDef * 0.30;
- return Math.max(1, Math.round(raw - mit));
- };
+ const rollDmg = (str, oppDef) => rollCombatDamage(str, oppDef);
 
  const hpv = getHeroStatsForPvp();
  while (aHp > 0 && dHp > 0 && turn <= maxTurns) {
@@ -7187,9 +7389,8 @@
 
  if (!Array.isArray(data.battle_log) || !data.battle_log.length) {
  const p = (lastDashboard && lastDashboard.player) || {};
- const aUnits = (p.strength_units || 0) + (p.defense_units || 0) + (p.scry_units || 0);
  const atkStats = {
- maxHp: Math.max(10, aUnits + hero.maxHp),
+ maxHp: calcArmyHp(p.strength_units, p.defense_units, p.scry_units, hero.maxHp),
  str: Math.max(1, (p.total_strength || 0) + hero.atk),
  def: Math.max(0, (p.total_defense || 0) + hero.def)
  };
@@ -7228,11 +7429,11 @@
 
  document.getElementById("pvp-atk-avatar").src = getPortraitSrc(currentPortraitId, myRace, currentPlayerId);
  document.getElementById("pvp-atk-name").textContent = myName;
- document.getElementById("pvp-atk-meta").textContent = `STR ${battle.attacker_str ?? "?"} · DEF ${battle.attacker_def ?? "?"}`;
+ document.getElementById("pvp-atk-meta").textContent = `ATK ${battle.attacker_str != null ? formatAtkRange(battle.attacker_str) : "?"} · DEF ${battle.attacker_def ?? "?"} (${calcDefPct(battle.attacker_def)}% DR)`;
 
  document.getElementById("pvp-def-avatar").src = getPortraitSrc(battle.defender_portrait, defRace, battle.defender_id || defName);
  document.getElementById("pvp-def-name").textContent = defName;
- document.getElementById("pvp-def-meta").textContent = `STR ${battle.defender_str ?? "?"} · DEF ${battle.defender_def ?? "?"}`;
+ document.getElementById("pvp-def-meta").textContent = `ATK ${battle.defender_str != null ? formatAtkRange(battle.defender_str) : "?"} · DEF ${battle.defender_def ?? "?"} (${calcDefPct(battle.defender_def)}% DR)`;
 
  const aMax = Math.max(1, battle.attacker_max_hp || 1);
  const dMax = Math.max(1, battle.defender_max_hp || 1);
@@ -7274,7 +7475,14 @@
  awardPlayerCrowns(bootsBonus, { isMarket: true });
  }
  const u = battle.citizens_stolen ?? 0;
- lootTxt.textContent = `Stole ${c + bootsBonus} ♛${bootsBonus > 0 ? ` (+${bootsBonus} boots)` : ""} & ${u} citizen(s). ${defName} is hiding for 5m.`;
+ const xpWon = Number(battle.xp_gained || 0) || rollPvpWinXp(battle.defender_level || 1);
+ if (xpWon > 0 && !battle._pvpXpPaid) {
+ battle._pvpXpPaid = true;
+ if (window.DimForestRPG && window.DimForestRPG.grantRawXp) {
+ window.DimForestRPG.grantRawXp(xpWon, `PvP victory vs ${defName}`);
+ }
+ }
+ lootTxt.textContent = `Stole ${c + bootsBonus} ♛${bootsBonus > 0 ? ` (+${bootsBonus} boots)` : ""}, ${u} citizen(s) & gained +${xpWon} XP! ${defName} is hiding for 5m.`;
  } else {
  stBadge.textContent = "DEFEAT";
  stBadge.className = "badge off";
@@ -8600,7 +8808,7 @@
  const TURN_REGEN_MS = 2 * 60 * 1000; // 1 turn every 2 minutes
 
  function getMaxTurns(lv = state.level) {
- return 10 + Math.max(0, (lv || 1) - 1) * 2;
+ return 10 + Math.max(0, (lv || 1) - 1) * 4;
  }
 
  function getEnemyTurnCost(type) {
@@ -8704,6 +8912,7 @@
  if (!isSelfTrigger) {
  setNotice(`⚡ Steve Stove refilled everyone's turns! (${state.turns}/${maxT})`);
  }
+ render();
  }
 
  let _rpgLoadedForPlayer = null;
@@ -9425,7 +9634,7 @@
  <div class="df-combat-emblem"><img src="${window.getPortraitSrc ? window.getPortraitSrc(state.portrait, state.race) : ART.leader}" alt="Leader" style="width:100%;height:100%;object-fit:cover;" /></div>
  <div style="flex:1;">
  <strong style="color:var(--accent);">Your Leader (Lv.${state.level})</strong>
- <div class="muted">ATK ${s.atk}${s.frostAtk ? " (+" + s.frostAtk + " Frost)" : ""} · DEF ${s.def}</div>
+ <div class="muted">ATK ${window.formatAtkRange ? window.formatAtkRange(s.atk) : s.atk}${s.frostAtk ? " (+" + s.frostAtk + " Frost)" : ""} · DEF ${s.def} (${window.calcDefPct ? window.calcDefPct(s.def) : 0}% DR)</div>
  </div>
  </div>
  <div style="display:flex;justify-content:space-between;font-size:0.78rem;">
@@ -9441,7 +9650,7 @@
  <div class="df-combat-emblem"><img src="${e.art}" alt="${e.name}" style="width:100%;height:100%;object-fit:cover;" /></div>
  <div style="flex:1;">
  <strong style="color:var(--error);">${e.name} (Lv.${e.level || 1}${e.unique ? " · UNIQUE" : ""}${e.hero ? " · HERO" : ""})</strong>
- <div class="muted">ATK ${e.atk} · DEF ${e.def}</div>
+ <div class="muted">ATK ${window.formatAtkRange ? window.formatAtkRange(e.atk) : e.atk} · DEF ${e.def} (${window.calcDefPct ? window.calcDefPct(e.def) : 0}% DR)</div>
  </div>
  </div>
  <div style="display:flex;justify-content:space-between;font-size:0.78rem;">
@@ -9701,6 +9910,34 @@
  syncLeaderToSupabase();
  log(`You attain level ${state.level}, hp and turns are refilled.`);
  }
+ }
+
+ function grantRawXp(amount, sourceNote = "") {
+ const awarded = Math.max(0, Math.round(Number(amount) || 0));
+ if (awarded <= 0) return 0;
+ state.xp += awarded;
+ if (window.triggerTopbarXpGlow) window.triggerTopbarXpGlow();
+ let leveled = false;
+ while (state.xp >= state.xpToNext) {
+ state.xp -= state.xpToNext;
+ state.level += 1;
+ state.xpToNext = Math.round(state.xpToNext * 1.35);
+ state.baseAtk += 1;
+ state.baseDef += 1;
+ state.baseHp += 3;
+ state.hp = getLeaderStats().maxHp;
+ state.turns = getMaxTurns();
+ state.lastTurnRegenAt = Date.now();
+ leveled = true;
+ }
+ if (leveled) {
+ saveTurnsLocally();
+ syncTurnsToSupabase();
+ }
+ saveRpgStateLocally(true);
+ syncLeaderToSupabase();
+ render();
+ return awarded;
  }
 
  function equipItem(id, targetSlot, silent = false) {
@@ -10117,7 +10354,7 @@
  const blkSrc = (offIt && offIt.fullBlockChance) ? offIt.name : (state.race === "orc" ? "Orc resilience" : "Your shield");
  pushCombatLog(`${blkSrc} blocked ${state.enemy.name}'s attack!`);
  } else {
- let dmg = Math.max(1, state.enemy.atk - Math.floor(s.def * 0.5));
+ let dmg = window.rollCombatDamage ? window.rollCombatDamage(state.enemy.atk, s.def) : Math.max(1, Math.round(state.enemy.atk * (0.75 + Math.random() * 0.50) * (1 - Math.min(0.75, s.def / (s.def + 100)))));
  const isPoisonDark = !!(state.enemy.poison || state.enemy.dark);
  if (isPoisonDark && s.poisonResistPct > 0) {
  dmg = Math.max(1, Math.round(dmg * (1 - Math.min(0.8, s.poisonResistPct / 100))));
@@ -10150,7 +10387,8 @@
  function playerAttack() {
  if (!state.enemy || state.combatOutcome) return;
  const s = getLeaderStats();
- let normalDmg = Math.max(1, s.atk - Math.floor(state.enemy.def * 0.5));
+ const rollWorldStrike = () => window.rollCombatDamage ? window.rollCombatDamage(s.atk, state.enemy.def) : Math.max(1, Math.round(s.atk * (0.75 + Math.random() * 0.50) * (1 - Math.min(0.75, state.enemy.def / (state.enemy.def + 100)))));
+ let normalDmg = rollWorldStrike();
  const isDragonEnemy = state.enemy && /dragon|drake/i.test(state.enemy.name || state.enemy.type || "");
  const isUndeadEnemy = !!(state.enemy && (state.enemy.undead || /mummy|wraith|skeleton|undead/i.test(state.enemy.name || "")));
  const isFrostEnemy = !!(state.enemy && (state.enemy.frost || /frost|ice|bubble/i.test(state.enemy.name || "")));
@@ -10183,9 +10421,12 @@
  }
 
  if (state.enemy.hp > 0 && s.doubleAttackChance > 0 && Math.random() < s.doubleAttackChance) {
- state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
- totalPop = `-${dmg * 2} ×2`;
- pushCombatLog(`Double Attack! You strike ${state.enemy.name} again for ${dmg} damage.`);
+ let normalDmg2 = rollWorldStrike();
+ if (dragonWhipBonus) normalDmg2 *= 2;
+ const dmg2 = normalDmg2 + frostDmg + fireDmg + holyDmg + poisonDmg;
+ state.enemy.hp = Math.max(0, state.enemy.hp - dmg2);
+ totalPop = `-${dmg + dmg2} ×2`;
+ pushCombatLog(`Double Attack! You strike ${state.enemy.name} again for ${dmg2} damage.`);
  }
  state.combatFx = {
  playerCls: "df-lunge-right" + (hasFrost ? (isMegaFrost ? " df-frost-mega" : " df-frost-fx") : ""),
@@ -11780,6 +12021,7 @@
  useFullHealthPotion,
  useBlockPotion,
  grantRaidLoot,
+ grantRawXp,
  saveRpgStateNow: () => saveRpgStateLocally(true),
  applyGlobalTurnRefill,
  consumeBlockCharge,
