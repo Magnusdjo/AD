@@ -2036,6 +2036,49 @@
  margin-bottom: 8px;
  font-size: 0.86rem;
  }
+ .lobby-invite-suggestions {
+ margin-top: 10px;
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ align-items: center;
+ }
+ .invite-suggest-chip {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 4px 9px 4px 5px;
+ border-radius: 999px;
+ background: rgba(255, 255, 255, 0.04);
+ border: 1px solid var(--border);
+ color: var(--text);
+ font-size: 0.78rem;
+ font-weight: 600;
+ cursor: pointer;
+ transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+ }
+ .invite-suggest-chip:hover {
+ border-color: var(--accent);
+ background: rgba(201, 162, 75, 0.16);
+ color: #ffe394;
+ transform: translateY(-1px);
+ }
+ .invite-suggest-chip img {
+ width: 22px;
+ height: 22px;
+ border-radius: 50%;
+ object-fit: cover;
+ border: 1px solid var(--accent);
+ }
+ .invite-suggest-lv {
+ font-family: var(--font-heading);
+ font-size: 0.72rem;
+ color: #ffe394;
+ background: rgba(201, 162, 75, 0.18);
+ border: 1px solid #6b5626;
+ border-radius: 4px;
+ padding: 0 4px;
+ }
  .raid-log-meta {
  display: flex;
  flex-wrap: wrap;
@@ -2784,6 +2827,7 @@
  <button type="button" class="df-btn hidden" id="df-btn-full-hp-top" onclick="DimForestRPG.useFullHealthPotion(false)">Full HP Potion (0)</button>
  <button type="button" class="df-btn hidden" id="df-btn-turn-pot-top" onclick="DimForestRPG.useTurnPotion()">Turn Potion (+20T · 0)</button>
  <button type="button" class="df-btn hidden" id="df-btn-block-pot-top" onclick="DimForestRPG.useBlockPotion(false)">Block Potion (0)</button>
+ <button type="button" class="df-btn primary hidden" id="df-btn-admin-refill-turns" onclick="onRefillAllPlayersTurns()" title="Steve Stove Ability: Refill all players' turns (online &amp; offline)">⚡ Refill All Turns</button>
  </div>
  </div>
 
@@ -2875,7 +2919,11 @@
  <div class="panel">
  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
  <h2 style="margin:0">⚔️ PvP Kingdoms</h2>
+ <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
  <span id="pvp-hiding-banner" class="badge hidden"></span>
+ <span id="pvp-tab-autorefresh" class="badge on" title="PvP tab refreshes player levels and armies every 10 seconds">Auto-refresh: 10s</span>
+ <button type="button" class="secondary" style="padding:3px 9px;font-size:0.74rem" onclick="loadOtherPlayers()">↻ Refresh</button>
+ </div>
  </div>
  <p class="subtitle" style="margin-bottom:12px">Up to <strong>50% ♛</strong> &amp; <strong>10% citizens</strong> (max 10) · 0 Turns · 5m Hiding after defense.</p>
  <div id="pvp-list"></div>
@@ -2912,11 +2960,12 @@
  <div id="lobby-members"></div>
  <div id="lobby-leader-controls" class="hidden" style="margin-top:14px">
  <div class="inline-form">
- <input id="lobby-invite-input" type="text" placeholder="Friend nickname to invite" />
+ <input id="lobby-invite-input" type="text" placeholder="Friend nickname to invite" oninput="renderLobbyInviteSuggestions()" />
  <button type="button" class="secondary" onclick="onLobbyInvite()">Invite Friend</button>
  <button type="button" id="btn-start-raid" onclick="onStartRaid()">⚔️ Start Raid</button>
  <button type="button" class="secondary" onclick="onCancelRaid()">Cancel Raid</button>
  </div>
+ <div id="lobby-invite-suggestions" class="lobby-invite-suggestions"></div>
  </div>
  <div id="lobby-waiting-note" class="muted hidden" style="margin-top:14px">
  ⏳ Waiting for the raid leader to start the fight...
@@ -2927,7 +2976,10 @@
  <div class="panel">
  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
  <h2 style="margin:0">📜 Raid Log</h2>
+ <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+ <span id="raid-tab-autorefresh" class="badge on" title="Raid tab refreshes automatically every 10 seconds">Auto-refresh: 10s</span>
  <span id="raid-tab-timer" class="badge set">Rotation: --:--</span>
+ </div>
  </div>
  <p class="subtitle" style="margin-bottom:10px">Previous raids, your damage dealt, and loot achieved.</p>
  <div id="raid-log-list"><div class="muted">No raids recorded yet.</div></div>
@@ -2953,6 +3005,15 @@
  <span id="settings-race-badge" class="badge" style="margin-left:6px">HUMAN</span>
  <div id="settings-race-bonus" class="muted" style="margin-top:4px;color:var(--accent)"></div>
  </div>
+ </div>
+ </div>
+
+ <div id="steve-admin-panel" class="panel hidden" style="border-color:var(--accent)">
+ <h2>👑 Realm Master Powers (Steve Stove)</h2>
+ <p class="subtitle">Instantly refill turns to max for every player in the realm—both online and offline. Players already above their cap keep their bonus turns.</p>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+ <button type="button" id="btn-admin-refill-turns" onclick="onRefillAllPlayersTurns()">⚡ Refill All Players' Turns</button>
+ <span id="admin-refill-msg" class="muted"></span>
  </div>
  </div>
 
@@ -3168,6 +3229,9 @@
  let pvpBattleTimer = null;
  let pvpTimerTick = null;
  let rotationTimer = null;
+ let raidTabRefreshTimer = null;
+ let pvpTabRefreshTimer = null;
+ let _lastLobbyMembers = [];
  let isMoving = false;
 
  const MAIN_BLDG_NAMES = {
@@ -3399,7 +3463,75 @@
  }
  window.selectResetPortrait = selectResetPortrait;
 
+ function isSteveStove() {
+ const r1 = String(currentRealName || "").trim().toLowerCase();
+ const r2 = String((lastDashboard && lastDashboard.player && lastDashboard.player.real_name) || "").trim().toLowerCase();
+ return r1 === "steve stove" || r2 === "steve stove";
+ }
+
+ function syncSteveAdminControls() {
+ const isAdmin = isSteveStove();
+ const panel = document.getElementById("steve-admin-panel");
+ const worldBtn = document.getElementById("df-btn-admin-refill-turns");
+ if (panel) panel.classList.toggle("hidden", !isAdmin);
+ if (worldBtn) worldBtn.classList.toggle("hidden", !isAdmin);
+ }
+
+ async function onRefillAllPlayersTurns() {
+ if (!isSteveStove() || !currentPlayerId) {
+ return showDashMsg("Only Steve Stove can refill all players' turns.", "error");
+ }
+ const btn1 = document.getElementById("btn-admin-refill-turns");
+ const btn2 = document.getElementById("df-btn-admin-refill-turns");
+ const msgEl = document.getElementById("admin-refill-msg");
+ if (btn1) btn1.disabled = true;
+ if (btn2) btn2.disabled = true;
+ if (msgEl) { msgEl.textContent = "Refilling turns for all players…"; msgEl.style.color = "var(--muted)"; }
+ try {
+ const data = await callRpc("refill_all_players_turns", { p_requester_id: currentPlayerId });
+ if (!data) {
+ if (msgEl) { msgEl.textContent = "Failed to refill turns."; msgEl.style.color = "var(--error)"; }
+ return;
+ }
+ const refilledAtMs = data.refilled_at ? new Date(data.refilled_at).getTime() : Date.now();
+ try {
+ localStorage.setItem("pr_last_turn_refill_ack_" + currentPlayerId, String(refilledAtMs));
+ } catch (_) {}
+ if (window.DimForestRPG && window.DimForestRPG.applyGlobalTurnRefill) {
+ window.DimForestRPG.applyGlobalTurnRefill(refilledAtMs, true);
+ }
+ const cnt = data.players_refilled ?? "all";
+ const txt = `⚡ Refilled turns for ${cnt} player(s) (online & offline)!`;
+ showDashMsg(txt, "success");
+ if (msgEl) { msgEl.textContent = txt; msgEl.style.color = "var(--success)"; }
+ } finally {
+ if (btn1) btn1.disabled = false;
+ if (btn2) btn2.disabled = false;
+ }
+ }
+ window.onRefillAllPlayersTurns = onRefillAllPlayersTurns;
+
+ async function checkGlobalTurnRefill() {
+ if (!currentPlayerId) return;
+ try {
+ const { data, error } = await sb.rpc("get_my_turn_refill", { p_player_id: currentPlayerId });
+ if (error || !data || !data.turns_refilled_at) return;
+ const srvMs = new Date(data.turns_refilled_at).getTime();
+ if (!Number.isFinite(srvMs) || srvMs <= 0) return;
+ const ackKey = "pr_last_turn_refill_ack_" + currentPlayerId;
+ const lastAck = Number(localStorage.getItem(ackKey) || "0") || 0;
+ if (srvMs > lastAck) {
+ try { localStorage.setItem(ackKey, String(srvMs)); } catch (_) {}
+ if (window.DimForestRPG && window.DimForestRPG.applyGlobalTurnRefill) {
+ window.DimForestRPG.applyGlobalTurnRefill(srvMs, false);
+ }
+ showDashMsg("⚡ Steve Stove refilled everyone's turns!", "success");
+ }
+ } catch (_) {}
+ }
+
  function renderSettingsTab() {
+ syncSteveAdminControls();
  const p = (lastDashboard && lastDashboard.player) || {};
  const rKey = ["human", "elf", "orc"].includes(p.race) ? p.race : getCurrentPlayerRace();
  const nameEl = document.getElementById("settings-hero-name");
@@ -3720,6 +3852,8 @@
  if (pvpBattleTimer) { clearInterval(pvpBattleTimer); pvpBattleTimer = null; }
  if (pvpTimerTick) { clearInterval(pvpTimerTick); pvpTimerTick = null; }
  if (rotationTimer) { clearInterval(rotationTimer); rotationTimer = null; }
+ if (raidTabRefreshTimer) { clearInterval(raidTabRefreshTimer); raidTabRefreshTimer = null; }
+ if (pvpTabRefreshTimer) { clearInterval(pvpTabRefreshTimer); pvpTabRefreshTimer = null; }
  }
 
  function startRotationLoop() {
@@ -3751,13 +3885,30 @@
  if (tab === "inventory" && window.onInventoryTabOpened) window.onInventoryTabOpened();
  if ((tab === "home" || tab === "inventory" || tab === "market") && window.syncHomeAndBannerFromWorld) window.syncHomeAndBannerFromWorld();
  if (tab === "market") renderMarketTab();
- if (tab === "pvp" && currentPlayerId) loadOtherPlayers();
+ if (pvpTabRefreshTimer) { clearInterval(pvpTabRefreshTimer); pvpTabRefreshTimer = null; }
+ if (tab === "pvp" && currentPlayerId) {
+ const refreshPvpTab = async () => {
+ if (!currentPlayerId || currentTab !== "pvp" || appView.classList.contains("hidden")) return;
+ await loadOtherPlayers();
+ };
+ refreshPvpTab();
+ pvpTabRefreshTimer = setInterval(refreshPvpTab, 10000);
+ }
  if (tab === "attacklog" && currentPlayerId) loadAttackLog();
  if (tab === "quests" && lastDashboard) renderAll(lastDashboard);
+ if (raidTabRefreshTimer) { clearInterval(raidTabRefreshTimer); raidTabRefreshTimer = null; }
  if (tab === "raiding") {
- renderRaidingTab();
- loadRaidLog();
- if (activePartyId) refreshLobby();
+ const refreshRaidTabAll = async () => {
+ if (!currentPlayerId || currentTab !== "raiding" || appView.classList.contains("hidden")) return;
+ await pollInvites();
+ await renderRaidingTab();
+ await loadRaidLog();
+ await loadOtherPlayers();
+ if (activePartyId) await refreshLobby();
+ else renderLobbyInviteSuggestions();
+ };
+ refreshRaidTabAll();
+ raidTabRefreshTimer = setInterval(refreshRaidTabAll, 10000);
  }
  if (tab === "settings") renderSettingsTab();
  }
@@ -3824,6 +3975,7 @@
  lastDashboard = data;
  await refreshWorldSpawns();
  renderAll(data);
+ await checkGlobalTurnRefill();
  if (window.DimForestRPG && window.DimForestRPG.syncLeaderToSupabase) window.DimForestRPG.syncLeaderToSupabase();
  renderInvites(raids.filter(r => r.my_status === "invited" && r.status === "lobby"));
  checkAtkLogUnread();
@@ -3854,6 +4006,7 @@
  attachActiveLobby(joinedLobby.party_id, false);
  }
  renderInvites(raids.filter(r => r.my_status === "invited" && r.status === "lobby"));
+ await checkGlobalTurnRefill();
  }
 
  function renderInvites(invites) {
@@ -4987,6 +5140,7 @@
  if (topAvatar) topAvatar.src = getPortraitSrc(currentPortraitId, player.race, currentPlayerId);
  if (window.DimForestRPG && window.DimForestRPG.setRace) window.DimForestRPG.setRace(player.race);
  if (window.DimForestRPG && window.DimForestRPG.setPlayerContext) window.DimForestRPG.setPlayerContext(currentPlayerId, player.world_turns, player.last_turn_regen_at, player.rpg_state || null, player.hero_level || null);
+ syncSteveAdminControls();
  if (window.DimForestRPG && window.DimForestRPG.setScryUnits) window.DimForestRPG.setScryUnits(player.scry_units || 0);
  if (window.DimForestRPG && window.DimForestRPG.setPortrait) window.DimForestRPG.setPortrait(currentPortraitId);
  document.getElementById("d-crowns").textContent = player.crowns;
@@ -5490,6 +5644,17 @@
  async function fetchPlayersHeroLevels(playerIds) {
  const ids = Array.from(new Set((playerIds || []).filter(Boolean)));
  if (!ids.length) return _playerHeroMetaById;
+ let loaded = false;
+ try {
+ const { data, error } = await sb.rpc("get_players_pvp_snapshot", { p_player_ids: ids });
+ if (!error && Array.isArray(data)) {
+ data.forEach(row => {
+ if (row && row.player_id) _playerHeroMetaById[row.player_id] = row;
+ });
+ loaded = true;
+ }
+ } catch (_) {}
+ if (!loaded) {
  try {
  const { data, error } = await sb.rpc("get_players_hero_levels", { p_player_ids: ids });
  if (!error && Array.isArray(data)) {
@@ -5498,6 +5663,7 @@
  });
  }
  } catch (_) {}
+ }
  return _playerHeroMetaById;
  }
 
@@ -5577,8 +5743,10 @@
  `;
  }).join("");
 
+ _lastLobbyMembers = members;
  document.getElementById("lobby-leader-controls").classList.toggle("hidden", !data.is_leader);
  document.getElementById("lobby-waiting-note").classList.toggle("hidden", !!data.is_leader);
+ if (data.is_leader) renderLobbyInviteSuggestions(members);
 
  const startBtn = document.getElementById("btn-start-raid");
  if (startBtn) {
@@ -5678,15 +5846,51 @@
  }
  window.renderRaidingTab = renderRaidingTab;
 
- async function onLobbyInvite() {
+ function renderLobbyInviteSuggestions(membersOverride = null) {
+ const box = document.getElementById("lobby-invite-suggestions");
+ if (!box) return;
+ const members = Array.isArray(membersOverride) ? membersOverride : _lastLobbyMembers;
+ const takenIds = new Set((members || []).map(m => m.player_id));
+ const takenNicks = new Set((members || []).map(m => String(m.nickname || "").toLowerCase()));
  const input = document.getElementById("lobby-invite-input");
- const nick = input.value.trim();
+ const filter = (input && input.value ? input.value.trim().toLowerCase() : "");
+
+ const candidates = (_cachedOtherPlayers || []).filter(p => {
+ if (!p || !p.nickname) return false;
+ if (p.id === currentPlayerId || takenIds.has(p.id)) return false;
+ if (takenNicks.has(String(p.nickname).toLowerCase())) return false;
+ if (filter && !String(p.nickname).toLowerCase().includes(filter)) return false;
+ return true;
+ });
+
+ if (!candidates.length) {
+ box.innerHTML = `<span class="muted" style="font-size:0.76rem">${filter ? "No matching players to invite." : "All other players are already in this raid."}</span>`;
+ return;
+ }
+
+ box.innerHTML = `<span class="muted" style="font-size:0.75rem;margin-right:2px">Suggested invites:</span>` + candidates.slice(0, 8).map(p => {
+ const pSrc = getPortraitSrc(p.portrait, p.race, p.id || p.nickname);
+ const lv = Math.max(1, Number(p.hero_level || 1));
+ const safeNick = String(p.nickname).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+ return `<button type="button" class="invite-suggest-chip" onclick="onLobbyInvite('${safeNick}')" title="Click to invite ${safeNick} (Hero Lv.${lv} ${String(p.race || "").toUpperCase()})">
+ <img src="${pSrc}" alt="${safeNick}" />
+ <span class="invite-suggest-lv">Lv.${lv}</span>
+ <span>${safeNick}</span>
+ <span style="color:var(--accent)">+</span>
+ </button>`;
+ }).join("");
+ }
+ window.renderLobbyInviteSuggestions = renderLobbyInviteSuggestions;
+
+ async function onLobbyInvite(nickOverride = null) {
+ const input = document.getElementById("lobby-invite-input");
+ const nick = (typeof nickOverride === "string" && nickOverride.trim()) ? nickOverride.trim() : (input ? input.value.trim() : "");
  if (!nick) return;
  const data = await callRpc("invite_to_raid", {
  p_party_id: activePartyId, p_leader_id: currentPlayerId, p_friend_nickname: nick
  }, showLobbyMsg);
  if (!data) return;
- input.value = "";
+ if (input) input.value = "";
  showLobbyMsg(`Invited ${data.invited || nick}!`);
  refreshLobby();
  }
@@ -5925,7 +6129,61 @@
  const events = Array.isArray(battle.battle_log) ? battle.battle_log : [];
  let idx = 0;
 
- const showOutcome = () => {
+ function calcRaidRollsForRank(rank, totalPlayers) {
+ const n = Math.max(1, totalPlayers || 1);
+ if (n === 1) return 3;
+ if (n === 2) return rank === 1 ? 3 : 2;
+ if (n === 3) return rank === 1 ? 3 : (rank === 2 ? 2 : 1);
+ const top3 = Math.max(1, Math.floor(n * 0.20));
+ const mid2 = Math.max(1, Math.floor(n * 0.20));
+ if (rank <= top3) return 3;
+ if (rank <= top3 + mid2) return 2;
+ return 1;
+ }
+
+ function rollClientV45RaidLoot(rolls) {
+ const legPool = [
+ { id: "frostfang_sovereign", item_id: "frostfang_sovereign", name: "Frostfang, Blade of the Sovereign", rarity: "legendary", kind: "hero_gear" },
+ { id: "aegis_of_the_dawn",   item_id: "aegis_of_the_dawn",   name: "Aegis of the Dawn",                 rarity: "legendary", kind: "hero_gear" },
+ { id: "emberheart_cuirass",  item_id: "emberheart_cuirass",  name: "Emberheart Cuirass",                rarity: "legendary", kind: "hero_gear" },
+ { id: "venomfang_medallion", item_id: "venomfang_medallion", name: "Medallion of the Pale Viper",       rarity: "legendary", kind: "hero_gear" }
+ ];
+ const epicPool = [
+ { id: "goblin_lords_helm",  item_id: "goblin_lords_helm",  name: "The Goblin Lord's Helm",  rarity: "epic", kind: "hero_gear" },
+ { id: "goblin_lords_boots", item_id: "goblin_lords_boots", name: "The Goblin Lord's Boots", rarity: "epic", kind: "hero_gear" },
+ { id: "thornbarks_sword",   item_id: "thornbarks_sword",   name: "Thornbark's Sword",       rarity: "epic", kind: "hero_gear" },
+ { id: "thornbarks_shield",  item_id: "thornbarks_shield",  name: "Thornbark's Shield",      rarity: "epic", kind: "hero_gear" },
+ { id: "vulture_chestplate", item_id: "vulture_chestplate", name: "Vulture Chestplate",      rarity: "epic", kind: "hero_gear" },
+ { id: "skull_of_bones",     item_id: "skull_of_bones",     name: "Skull of Bones",          rarity: "epic", kind: "hero_gear" }
+ ];
+ const gemPool = [
+ { id: "white_gem",    item_id: "white_gem",    name: "White Gem",    rarity: "common", kind: "gem" },
+ { id: "black_orb",    item_id: "black_orb",    name: "Black Orb",    rarity: "common", kind: "gem" },
+ { id: "blue_crystal", item_id: "blue_crystal", name: "Blue Crystal", rarity: "common", kind: "gem" }
+ ];
+ const commonPool = [
+ { id: "turn_potion",        item_id: "turn_potion",        name: "Turn Potion",        rarity: "rare",     kind: "consumable" },
+ { id: "full_health_potion", item_id: "full_health_potion", name: "Full Health Potion", rarity: "rare",     kind: "consumable" },
+ { id: "army_t2_weapon",     item_id: "army_t2_weapon",     name: "T2 Army Weapon",     rarity: "uncommon", kind: "army_gear" },
+ { id: "army_t2_shield",     item_id: "army_t2_shield",     name: "T2 Army Shield",     rarity: "uncommon", kind: "army_gear" }
+ ];
+ const out = [];
+ const count = Math.max(1, Math.min(3, rolls || 1));
+ for (let i = 0; i < count; i++) {
+ if (Math.random() < 0.10) {
+ out.push({ ...legPool[Math.floor(Math.random() * legPool.length)] });
+ } else if (Math.random() < (1 / 3)) {
+ out.push({ ...epicPool[Math.floor(Math.random() * epicPool.length)] });
+ } else if (Math.random() < 0.50) {
+ out.push({ ...gemPool[Math.floor(Math.random() * gemPool.length)] });
+ } else {
+ out.push({ ...commonPool[Math.floor(Math.random() * commonPool.length)] });
+ }
+ }
+ return out;
+ }
+
+ const showOutcome = async () => {
  _activeRaidSkipFn = null;
  if (skipBtn) skipBtn.classList.add("hidden");
  const resEl = document.getElementById("battle-result");
@@ -5933,6 +6191,44 @@
  const lootTxt = document.getElementById("battle-loot-text");
  resEl.classList.remove("hidden");
  if (battle.status === "won") {
+ if (!battle._v45LootResolved) {
+ battle._v45LootResolved = true;
+ const rankings = Object.values(state)
+ .map(s => ({ player_id: s.id, damage: s.dmg || 0 }))
+ .sort((a, b) => b.damage - a.damage);
+ const myIdx = rankings.findIndex(r => r.player_id === currentPlayerId);
+ const myRank = myIdx >= 0 ? myIdx + 1 : rankings.length;
+ const myRolls = calcRaidRollsForRank(myRank, rankings.length);
+ let claimedLoot = null;
+ if (currentPlayerId) {
+ try {
+ const { data: claimData, error: claimErr } = await sb.rpc("claim_raid_loot", {
+ p_party_id: battle.party_id || null,
+ p_player_id: currentPlayerId,
+ p_boss_tier: battle.boss_tier || "easy",
+ p_damage_rankings: rankings
+ });
+ if (!claimErr && claimData && Array.isArray(claimData.loot) && claimData.loot.length) {
+ claimedLoot = claimData.loot;
+ battle._v45LootServerClaimed = true;
+ }
+ } catch (_) {}
+ }
+ if (!claimedLoot) {
+ const claimKey = "pr_raid_claim_" + (battle.party_id || Date.now()) + "_" + (currentPlayerId || "guest");
+ try {
+ const existing = localStorage.getItem(claimKey);
+ if (existing) claimedLoot = JSON.parse(existing);
+ } catch (_) {}
+ if (!Array.isArray(claimedLoot) || !claimedLoot.length) {
+ claimedLoot = rollClientV45RaidLoot(myRolls);
+ try { localStorage.setItem(claimKey, JSON.stringify(claimedLoot)); } catch (_) {}
+ }
+ }
+ battle.my_loot = claimedLoot;
+ battle._myDamageRank = myRank;
+ battle._myLootRolls = claimedLoot.length;
+ }
  if (!battle._raidVictoryRecorded && window.DimForestRPG && window.DimForestRPG.recordRaidVictory) {
  battle._raidVictoryRecorded = true;
  let recId = battle.boss_id || "";
@@ -5964,22 +6260,37 @@
  battle.my_loot.push(pick);
  }
  }
+ let dupCrownBonus = 0;
  if (!battle._raidLootGranted && Array.isArray(battle.my_loot) && battle.my_loot.length) {
  battle._raidLootGranted = true;
+ // Track T2 army gear locally for immediate UI feedback (DB already updated if server-claimed)
+ battle.my_loot.forEach(entry => {
+ const id = typeof entry === "string" ? entry : (entry && (entry.id || entry.item_id));
+ if (id === "army_t2_weapon" && lastDashboard && lastDashboard.player) {
+ lastDashboard.player.army_t2_swords = (lastDashboard.player.army_t2_swords || 0) + 1;
+ } else if (id === "army_t2_shield" && lastDashboard && lastDashboard.player) {
+ lastDashboard.player.army_t2_shields = (lastDashboard.player.army_t2_shields || 0) + 1;
+ }
+ });
  if (window.DimForestRPG && window.DimForestRPG.grantRaidLoot) {
- window.DimForestRPG.grantRaidLoot(battle.my_loot);
+ const res = window.DimForestRPG.grantRaidLoot(battle.my_loot);
+ if (res && res.duplicateCrowns > 0) {
+ dupCrownBonus = res.duplicateCrowns;
+ awardPlayerCrowns(dupCrownBonus, { isMarket: false });
+ }
  }
  }
  resTxt.style.color = "var(--success)";
- resTxt.textContent = `VICTORY! +${baseCrowns + bonusCrowns} ♛${bonusCrowns > 0 ? ` (+${bonusCrowns} bonus)` : ""}`;
+ resTxt.textContent = `VICTORY! +${baseCrowns + bonusCrowns + dupCrownBonus} ♛${bonusCrowns > 0 ? ` (+${bonusCrowns} bonus)` : ""}${dupCrownBonus > 0 ? ` (+${dupCrownBonus} duplicate gear)` : ""}`;
  if (Array.isArray(battle.my_loot) && battle.my_loot.length) {
  const formatted = battle.my_loot.map(l => {
  const nm = typeof l === "string" ? l : (l.name || l.item_id || "Item");
  const r = typeof l === "object" && l.rarity ? l.rarity : "";
- const cls = r === "legendary" ? "rarity-legendary" : (r === "epic" ? "rarity-epic" : (r === "rare" ? "rarity-rare" : ""));
+ const cls = r === "legendary" ? "rarity-legendary" : (r === "epic" ? "rarity-epic" : (r === "rare" ? "rarity-rare" : (r === "uncommon" ? "rarity-uncommon" : "")));
  return cls ? `<span class="${cls}" style="font-weight:700">${nm}</span>` : nm;
  }).join(", ");
- lootTxt.innerHTML = `Loot (${battle.my_loot.length}): ${formatted}`;
+ const rankNote = battle._myDamageRank ? ` · Damage Rank #${battle._myDamageRank}` : "";
+ lootTxt.innerHTML = `Loot (${battle.my_loot.length} drops${rankNote}): ${formatted}`;
  } else {
  lootTxt.textContent = "No drops this time.";
  }
@@ -6391,7 +6702,7 @@
  <div>
  <strong>${p.nickname}</strong> <span class="badge">${p.race.toUpperCase()}</span>
  ${isHiding ? `<span class="badge hiding" data-hiding-until="${p.hiding_until}" style="margin-left:4px">HIDING (${hideRem})</span>` : ""}
- <div class="muted">Hero Lv.${Math.max(1, Number(p.hero_level || 1))} · Town ${p.town_level} · ${p.crowns} ♛${typeof p.untrained_units === "number" ? ` · ${p.untrained_units} citizens` : ""}</div>
+ <div class="muted">Hero Lv.${Math.max(1, Number(p.hero_level || 1))} · ⚔️ Army ${typeof p.total_army_units === "number" ? p.total_army_units : ((p.strength_units || 0) + (p.defense_units || 0) + (p.scry_units || 0))} · Town ${p.town_level || 1} · ${p.crowns ?? 0} ♛${typeof p.untrained_units === "number" ? ` · ${p.untrained_units} citizens` : ""}</div>
  </div>
  </div>
  <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -6425,19 +6736,61 @@
  _cachedOtherPlayers = _cachedOtherPlayers.map(p => {
  const hm = _playerHeroMetaById[p.id];
  if (!hm) return p;
- return Object.assign({}, p, {
+ const strUnits = typeof hm.strength_units === "number" ? hm.strength_units : (p.strength_units || 0);
+ const defUnits = typeof hm.defense_units === "number" ? hm.defense_units : (p.defense_units || 0);
+ const scryUnits = typeof hm.scry_units === "number" ? hm.scry_units : (p.scry_units || 0);
+ const sw1 = typeof hm.army_swords === "number" ? hm.army_swords : (p.army_swords || 0);
+ const sh1 = typeof hm.army_shields === "number" ? hm.army_shields : (p.army_shields || 0);
+ const sw2 = typeof hm.army_t2_swords === "number" ? hm.army_t2_swords : (p.army_t2_swords || 0);
+ const sh2 = typeof hm.army_t2_shields === "number" ? hm.army_t2_shields : (p.army_t2_shields || 0);
+ const totalUnits = typeof hm.total_army_units === "number" ? hm.total_army_units : (strUnits + defUnits + scryUnits);
+ const merged = Object.assign({}, p, {
  hero_level: Math.max(1, Number(hm.hero_level || 0), Number(p.hero_level || 0)),
  hero_xp: typeof hm.hero_xp === "number" ? hm.hero_xp : p.hero_xp,
  hero_xp_next: typeof hm.hero_xp_next === "number" ? hm.hero_xp_next : p.hero_xp_next,
  hero_atk: typeof hm.hero_atk === "number" ? hm.hero_atk : p.hero_atk,
  hero_def: typeof hm.hero_def === "number" ? hm.hero_def : p.hero_def,
  hero_max_hp: typeof hm.hero_max_hp === "number" ? hm.hero_max_hp : p.hero_max_hp,
- portrait: hm.portrait || p.portrait
+ portrait: hm.portrait || p.portrait,
+ town_level: typeof hm.town_level === "number" ? hm.town_level : p.town_level,
+ crowns: typeof hm.crowns === "number" ? hm.crowns : p.crowns,
+ untrained_units: typeof hm.untrained_units === "number" ? hm.untrained_units : p.untrained_units,
+ strength_units: strUnits,
+ defense_units: defUnits,
+ scry_units: scryUnits,
+ army_swords: sw1,
+ army_shields: sh1,
+ army_t2_swords: sw2,
+ army_t2_shields: sh2,
+ total_army_units: totalUnits,
+ hiding_until: hm.hiding_until !== undefined ? hm.hiding_until : p.hiding_until
  });
+ // Keep any already-scouted PvP card live-updated with the target's latest level & army
+ if (_scryResults[p.id] && !_scryResults[p.id].blocked && lastDashboard && lastDashboard.player) {
+ const me = lastDashboard.player;
+ const hero = getHeroStatsForPvp();
+ const myUnits = (me.strength_units || 0) + (me.defense_units || 0) + (me.scry_units || 0);
+ const myStr = Math.max(1, (me.total_strength || 0) + hero.atk);
+ const myDef = Math.max(0, (me.total_defense || 0) + hero.def);
+ const myHp = Math.max(10, myUnits + hero.maxHp);
+ const oppStr = Math.max(1, strUnits + sw1 + sw2 * 2 + (merged.hero_atk || merged.hero_level || 1));
+ const oppDef = Math.max(0, defUnits + sh1 + sh2 * 2 + (merged.hero_def || merged.hero_level || 1));
+ const oppHp = Math.max(10, totalUnits + (merged.hero_max_hp || (10 + (merged.hero_level - 1) * 3)));
+ _scryResults[p.id] = {
+ blocked: false,
+ str: oppStr,
+ def: oppDef,
+ hp: oppHp,
+ lv: merged.hero_level,
+ verdict: getWinChanceVerdict(myStr, myDef, myHp, oppStr, oppDef, oppHp)
+ };
+ }
+ return merged;
  });
  }
  renderOtherPlayersList();
  renderNpcChallengers();
+ if (activePartyId) renderLobbyInviteSuggestions();
  checkAtkLogUnread();
  startPvpLiveTimers();
  }
@@ -8342,8 +8695,31 @@
  return true;
  }
 
+ function applyGlobalTurnRefill(refilledAtMs = Date.now(), isSelfTrigger = false) {
+ const maxT = getMaxTurns();
+ state.turns = Math.max(state.turns || 0, maxT);
+ state.lastTurnRegenAt = refilledAtMs || Date.now();
+ saveTurnsLocally();
+ renderTurnsHud();
+ if (!isSelfTrigger) {
+ setNotice(`⚡ Steve Stove refilled everyone's turns! (${state.turns}/${maxT})`);
+ }
+ }
+
  let _rpgLoadedForPlayer = null;
+ let _rpgCloudHydratedForPlayer = null;
  let _rpgCloudSaveTimer = null;
+
+ function rpgProgressScore(s) {
+ if (!s || typeof s !== "object") return 0;
+ const lv = Number(s.level || 1);
+ const xp = Number(s.xp || 0);
+ const gear = Array.isArray(s.ownedGear) ? s.ownedGear.length : 0;
+ const invSum = s.inventory && typeof s.inventory === "object"
+ ? Object.values(s.inventory).reduce((a, b) => a + (Number(b) || 0), 0)
+ : 0;
+ return (lv - 1) * 10000 + xp * 10 + gear * 500 + invSum;
+ }
 
  function getRpgStateStorageKey() {
  return "pr_rpg_state_" + (state.playerId || window.currentPlayerId || "guest");
@@ -8393,6 +8769,8 @@
  parisinCompletedCount: state.parisinCompletedCount || 0,
  parisinRepeatIntroSeen: !!state.parisinRepeatIntroSeen,
  glennGuideDone: !!state.glennGuideDone,
+ discoveredTiles: { ...(state.discoveredTiles || {}) },
+ discoveredRaids: { ...(state.discoveredRaids || {}) },
  statsAtk: getLeaderStats().atk,
  statsDef: getLeaderStats().def,
  statsMaxHp: getLeaderStats().maxHp,
@@ -8508,6 +8886,14 @@
  if (typeof saved.lastNpc === "string") state.lastNpc = saved.lastNpc;
  if (typeof saved.parisinVanishedUntil === "number") state.parisinVanishedUntil = saved.parisinVanishedUntil;
  if (typeof saved.parisinCompletedCount === "number") state.parisinCompletedCount = saved.parisinCompletedCount;
+ if (saved.discoveredTiles && typeof saved.discoveredTiles === "object") {
+ state.discoveredTiles = { ...(state.discoveredTiles || {}), ...saved.discoveredTiles };
+ saveDiscoveredTiles();
+ }
+ if (saved.discoveredRaids && typeof saved.discoveredRaids === "object") {
+ state.discoveredRaids = { ...(state.discoveredRaids || {}), ...saved.discoveredRaids };
+ saveDiscoveredRaids();
+ }
 
  const maxHp = getLeaderStats().maxHp;
  if (typeof saved.hp === "number" && saved.hp >= 1) state.hp = Math.min(maxHp, Math.floor(saved.hp));
@@ -8526,7 +8912,7 @@
 
  async function pushRpgStateToSupabase() {
  const pid = state.playerId || window.currentPlayerId;
- if (!window.sb || !pid || _rpgLoadedForPlayer !== pid) return;
+ if (!window.sb || !pid || _rpgLoadedForPlayer !== pid || _rpgCloudHydratedForPlayer !== pid) return;
  try {
  await window.sb.rpc("save_rpg_state", {
  p_player_id: pid,
@@ -8541,6 +8927,7 @@
  try {
  localStorage.setItem(getRpgStateStorageKey(), JSON.stringify(serializeRpgState()));
  } catch (_) {}
+ if (_rpgCloudHydratedForPlayer !== pid) return;
  if (immediateCloud) {
  if (_rpgCloudSaveTimer) { clearTimeout(_rpgCloudSaveTimer); _rpgCloudSaveTimer = null; }
  pushRpgStateToSupabase();
@@ -8554,28 +8941,36 @@
  }
 
  async function loadRpgStateFromSupabase(pid) {
- if (!window.sb || !pid) return;
+ if (!window.sb || !pid) return false;
  try {
  const { data, error } = await window.sb.rpc("load_rpg_state", { p_player_id: pid });
- if (error || !data || typeof data !== "object" || !Object.keys(data).length) return;
+ if (error) return false;
+ if (data && typeof data === "object" && Object.keys(data).length > 0) {
  const local = readLocalRpgState();
  const cloudTs = Number(data.savedAt || 0);
  const localTs = Number((local && local.savedAt) || 0);
- const cloudLv = Number(data.level || 1);
- const localLv = Number((local && local.level) || 1);
- // Prefer cloud if newer, or if local has no save / lower level with no timestamp
- if (!local || cloudTs > localTs || (!localTs && cloudLv > localLv)) {
+ const cloudScore = rpgProgressScore(data);
+ const localScore = rpgProgressScore(local);
+ // Prefer cloud if local is missing, cloud is newer, or local is blank while cloud has progress
+ if (!local || cloudTs > localTs || (localScore === 0 && cloudScore > 0) || (!localTs && cloudScore > localScore)) {
  applySavedRpgState(data);
  try { localStorage.setItem(getRpgStateStorageKey(), JSON.stringify(serializeRpgState())); } catch (_) {}
  render();
+ if (window.syncHomeAndBannerFromWorld) window.syncHomeAndBannerFromWorld();
  }
- } catch (_) {}
+ }
+ return true;
+ } catch (_) {
+ return false;
+ }
  }
 
  function setPlayerContext(playerId, serverTurns, serverLastRegenIso, serverRpgState = null, serverHeroLevel = null) {
  const changed = playerId && state.playerId !== playerId;
  if (playerId) state.playerId = playerId;
  if (changed) {
+ _rpgLoadedForPlayer = null;
+ _rpgCloudHydratedForPlayer = null;
  resetRpgFieldsToDefault();
  const localSaved = readLocalRpgState();
  const hasCloud = serverRpgState && typeof serverRpgState === "object" && Object.keys(serverRpgState).length > 0;
@@ -8583,8 +8978,15 @@
  if (hasCloud) {
  const cloudTs = Number(serverRpgState.savedAt || 0);
  const localTs = Number((localSaved && localSaved.savedAt) || 0);
- if (!localSaved || cloudTs > localTs) chosen = serverRpgState;
+ const cloudScore = rpgProgressScore(serverRpgState);
+ const localScore = rpgProgressScore(localSaved);
+ if (!localSaved || cloudTs > localTs || (localScore === 0 && cloudScore > 0)) {
+ chosen = serverRpgState;
  }
+ }
+ state.discoveredTiles = {};
+ loadDiscoveredTiles();
+ loadDiscoveredRaids();
  if (chosen) {
  applySavedRpgState(chosen);
  } else if (typeof serverHeroLevel === "number" && serverHeroLevel > 1) {
@@ -8604,22 +9006,35 @@
  else state.turns = getMaxTurns();
  state.lastTurnRegenAt = serverLastRegenIso ? new Date(serverLastRegenIso).getTime() : Date.now();
  }
- state.discoveredTiles = {};
- loadDiscoveredTiles();
  discoverAround(state.zone, state.px, state.py, 1);
- loadDiscoveredRaids();
  render();
- if (!hasCloud) {
- loadRpgStateFromSupabase(state.playerId).then(() => {
+ if (hasCloud) {
+ _rpgCloudHydratedForPlayer = state.playerId;
  saveRpgStateLocally(true);
- });
  } else {
+ const targetPid = state.playerId;
+ loadRpgStateFromSupabase(targetPid).then((ok) => {
+ if (state.playerId !== targetPid) return;
+ // Only unlock cloud writes after cloud read succeeded (prevents wiping cloud on network/RPC error)
+ if (ok) {
+ _rpgCloudHydratedForPlayer = targetPid;
+ if (rpgProgressScore(serializeRpgState()) > 0) {
  saveRpgStateLocally(true);
+ }
+ }
+ });
  }
  }
  applyTurnRegen(true);
  renderTurnsHud();
  }
+
+ window.addEventListener("pagehide", () => {
+ saveRpgStateLocally(true);
+ });
+ document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState === "hidden") saveRpgStateLocally(true);
+ });
 
  function renderTurnsHud() {
  const wrap = document.getElementById("df-turns-hud");
@@ -9055,9 +9470,12 @@
  if (hasMore) {
  const nextBase = e.baseName || (ENEMY_TABLE[e.type] && ENEMY_TABLE[e.type].name) || e.name;
  const nextName = remList[0].unique ? `Unique ${nextBase}` : nextBase;
+ const canWalkAway = isEnemyLowLevel(e.type);
  return `<div class="df-combat-finish-btns" style="display:flex;gap:8px;flex-wrap:wrap;">
  <button type="button" class="df-btn danger" onclick="DimForestRPG.attackAnotherEnemy()">Defend against another ${nextName} (${getEnemyTurnCost(e.type)}T · ${remList.length} left)</button>
- <button type="button" class="df-btn" onclick="DimForestRPG.fleeBetweenEnemies()">Flee (50%)</button>
+ ${canWalkAway
+ ? `<button type="button" class="df-btn primary" onclick="DimForestRPG.exitCombat()">← Back</button>`
+ : `<button type="button" class="df-btn" onclick="DimForestRPG.fleeBetweenEnemies()">Flee (50%)</button>`}
  </div>`;
  }
  return `<div class="df-combat-finish-btns" style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -9139,6 +9557,12 @@
  render();
  }
 
+ function isEnemyLowLevel(type) {
+ const tpl = ENEMY_TABLE[type];
+ if (!tpl || typeof tpl.level !== "number") return false;
+ return (state.level - tpl.level) >= 5;
+ }
+
  function moveTo(x, y) {
  if (state.enemy) return;
  if (state.zone === "dim_forest" && state.quests.glenn === "not_started") return;
@@ -9167,7 +9591,9 @@
  return;
  }
  const hasActiveEnemy = !!(target.encounter && getTileEnemyCount(target, state.zone) > 0);
- if (hasActiveEnemy) {
+ const lowLevelEnemy = hasActiveEnemy && isEnemyLowLevel(target.encounter);
+ const autoEngage = hasActiveEnemy && !lowLevelEnemy;
+ if (autoEngage) {
  const turnCost = getEnemyTurnCost(target.encounter);
  const tInfo = getTurnInfo();
  if (tInfo.turns < turnCost) {
@@ -9194,9 +9620,13 @@
  state.notice = `Discovered Raid Boss: ${target.raidLabel || target.name}!`;
  }
  }
- if (hasActiveEnemy) {
+ if (autoEngage) {
  startCombat(target.encounter);
  return;
+ }
+ if (lowLevelEnemy) {
+ const tpl = ENEMY_TABLE[target.encounter];
+ state.notice = `${tpl ? tpl.name : "Enemy"} (Lv.${tpl ? tpl.level : 1}) is 5+ levels below you and won't auto-attack. Click Defend if you want to fight.`;
  }
  render();
  }
@@ -9224,7 +9654,7 @@
  if (k === "escape") {
  if (state.enemy && state.combatOutcome) {
  const remLeft = (state.combatOutcome === "won" && state.enemyTileKey) ? (state.tileEnemies[state.enemyTileKey] || 0) : 0;
- if (remLeft <= 0) { e.preventDefault(); exitCombat(); }
+ if (remLeft <= 0 || isEnemyLowLevel(state.enemy.type)) { e.preventDefault(); exitCombat(); }
  return;
  }
  if (state.activeDialogue) { e.preventDefault(); closeDialogue(); return; }
@@ -9398,18 +9828,27 @@
  }
 
  function grantRaidLoot(lootList) {
- if (!Array.isArray(lootList)) return;
+ if (!Array.isArray(lootList)) return { changed: false, duplicateCrowns: 0 };
  let changed = false;
+ let duplicateCrowns = 0;
  lootList.forEach(entry => {
  const id = typeof entry === "string" ? entry : (entry && (entry.id || entry.item_id));
  if (!id) return;
  if (ITEMS[id]) {
- if (addGearDrop(id, false)) changed = true;
+ if (state.ownedGear.includes(id)) {
+ duplicateCrowns += ITEMS[id].rarity === "legendary" ? 300 : 150;
+ } else if (addGearDrop(id, false)) {
+ changed = true;
+ }
  } else if (window.WORLD_BAG_CATALOG && window.WORLD_BAG_CATALOG[id]) {
  if (addBagDrop(id, 1)) changed = true;
  }
  });
- if (changed) render();
+ if (changed) {
+ render();
+ saveRpgStateLocally(true);
+ }
+ return { changed, duplicateCrowns };
  }
 
  function useTurnPotion() {
@@ -11342,6 +11781,7 @@
  useBlockPotion,
  grantRaidLoot,
  saveRpgStateNow: () => saveRpgStateLocally(true),
+ applyGlobalTurnRefill,
  consumeBlockCharge,
  isRaidDiscovered,
  discoverRaid,
