@@ -2909,6 +2909,604 @@
  .income-bar-fill-cit  { background: linear-gradient(90deg, #2d8a56, #6ee7b7); }
  .income-bar-fill-mine { background: linear-gradient(90deg, #b8861d, #ffd166); }
 
+ /* === v59: COMPACT MARKET & POWERED RAID BOSS ATTACKS === */
+ .market-top-grid {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 12px;
+ margin-bottom: 12px;
+ align-items: start;
+ }
+ @media (max-width: 860px) {
+ .market-top-grid { grid-template-columns: 1fr; }
+ }
+ .market-panel-compact {
+ padding: 12px 14px !important;
+ margin-bottom: 12px !important;
+ }
+ .market-panel-compact h2 {
+ font-size: 0.96rem;
+ margin: 0 0 6px !important;
+ }
+ .market-compact-list {
+ display: flex;
+ flex-direction: column;
+ gap: 5px;
+ }
+ .market-sell-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+ gap: 6px;
+ }
+ .market-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ padding: 6px 9px;
+ background: var(--card-2);
+ border: 1px solid var(--border);
+ border-radius: 6px;
+ font-size: 0.8rem;
+ }
+ .market-row .item-icon {
+ width: 26px;
+ height: 26px;
+ font-size: 0.95rem;
+ }
+ .market-row .item-icon .gear-svg-wrap {
+ width: 22px;
+ height: 22px;
+ }
+ .market-row button {
+ padding: 5px 9px;
+ font-size: 0.74rem;
+ }
+ .combat-log-v32 .log-entry.log-powered {
+ border-left-color: #f97316;
+ background: rgba(249, 115, 22, 0.12);
+ box-shadow: inset 0 0 10px rgba(249, 115, 22, 0.16);
+ }
+ .raid-powered-tag {
+ display: inline-block;
+ font-size: 0.68rem;
+ font-weight: 800;
+ padding: 1px 6px;
+ border-radius: 4px;
+ background: rgba(249, 115, 22, 0.22);
+ border: 1px solid #f97316;
+ color: #fdba74;
+ margin-right: 4px;
+ }
+
+ /* === v60: COMPACT NON-WORLD TABS (WORLD WINDOW UNTOUCHED) === */
+ #tab-home .panel,
+ #tab-mines .panel,
+ #tab-inventory .panel,
+ #tab-quests .panel,
+ #tab-pvp .panel,
+ #tab-attacklog .panel,
+ #tab-raiding .panel,
+ #tab-settings .panel {
+ padding: 12px 14px;
+ margin-bottom: 12px;
+ }
+ #tab-home .home-train-grid,
+ #tab-mines .home-train-grid {
+ gap: 12px;
+ margin-bottom: 12px;
+ }
+ #tab-home .row,
+ #tab-mines .row,
+ #tab-quests .row,
+ #tab-pvp .row,
+ #tab-raiding .row,
+ #tab-settings .row {
+ padding: 7px 10px;
+ margin-bottom: 6px;
+ font-size: 0.82rem;
+ }
+ #tab-home .army-rank-row {
+ padding: 7px 9px;
+ margin-bottom: 6px;
+ }
+ #tab-home .income-progress-box,
+ #tab-mines .income-progress-box {
+ padding: 7px 9px;
+ margin-top: 7px;
+ }
+ #tab-mines .mine-scene-wrap {
+ margin-bottom: 10px;
+ }
+ #tab-mines .mine-scene-svg {
+ height: 135px;
+ }
+ #tab-inventory .inv-page-grid {
+ gap: 12px;
+ }
+ #tab-inventory .inv-stats-strip {
+ gap: 6px;
+ margin-top: 8px;
+ }
+ #tab-inventory .inv-stat-box {
+ padding: 6px 8px;
+ font-size: 0.8rem;
+ }
+ #tab-inventory .inv-inspector {
+ margin-top: 8px;
+ padding: 9px 11px;
+ min-height: 76px;
+ }
+ #tab-pvp .pvp-lb-grid {
+ gap: 8px;
+ margin-top: 4px;
+ }
+ #tab-pvp .pvp-lb-card {
+ padding: 8px 10px;
+ gap: 4px;
+ }
+ #tab-pvp .pvp-scry-box {
+ margin: -2px 0 6px 42px;
+ padding: 6px 10px;
+ font-size: 0.78rem;
+ }
+ #tab-attacklog .atk-log-row,
+ #tab-raiding .raid-log-row {
+ padding: 7px 10px;
+ margin-bottom: 6px;
+ font-size: 0.82rem;
+ }
+ #tab-raiding .raid-boss-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+ gap: 6px;
+ }
+ .right-sidebar {
+ gap: 10px;
+ padding: 14px 12px;
+ }
+ .info-card {
+ padding: 9px 11px;
+ }
+ .info-card h3 {
+ margin: 0 0 6px;
+ }
+ .info-line {
+ padding: 3px 0;
+ }
+
+ /* === v61: MOBILE-RESPONSIVE OVERHAUL (SMALL PHONE SCREENS) === */
+ .mobile-bottom-nav,
+ .mobile-more-backdrop,
+ .mobile-more-sheet,
+ .mobile-stats-btn,
+ .mobile-stats-close,
+ .mobile-unified-log-wrap {
+ display: none;
+ }
+
+ @media (hover: none), (pointer: coarse) {
+ #inv-hover-tooltip { display: none !important; }
+ }
+
+ @media (max-width: 768px) {
+ html, body {
+ overflow-x: hidden;
+ max-width: 100vw;
+ }
+ /* Prevent iOS Safari auto-zoom on input focus */
+ input, select, textarea {
+ font-size: 16px !important;
+ }
+
+ /* Hide wrapping desktop sidebar; reserve space for fixed bottom tab bar */
+ .sidebar {
+ display: none !important;
+ }
+ .app-shell {
+ padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+ }
+ body.raid-locked {
+ padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+ }
+ body.raid-locked .raid-lock-bar {
+ bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+ padding: 7px 10px;
+ }
+ .main-area {
+ padding: 8px 8px 14px;
+ width: 100%;
+ max-width: 100%;
+ }
+
+ /* Pinned Bottom Tab Bar */
+ .mobile-bottom-nav {
+ display: flex;
+ position: fixed;
+ left: 0;
+ right: 0;
+ bottom: 0;
+ z-index: 9990;
+ height: calc(58px + env(safe-area-inset-bottom, 0px));
+ padding-bottom: env(safe-area-inset-bottom, 0px);
+ background: rgba(16, 19, 26, 0.97);
+ border-top: 1px solid var(--border);
+ box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.55);
+ backdrop-filter: blur(8px);
+ }
+ .mob-nav-btn {
+ flex: 1;
+ min-width: 0;
+ position: relative;
+ background: transparent;
+ border: none;
+ border-radius: 0;
+ color: var(--muted);
+ padding: 5px 2px 4px;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 2px;
+ font-size: 0.64rem;
+ font-weight: 700;
+ line-height: 1.05;
+ cursor: pointer;
+ -webkit-tap-highlight-color: transparent;
+ }
+ .mob-nav-btn:hover { background: transparent; color: var(--text); }
+ .mob-nav-btn.active {
+ color: var(--accent);
+ background: rgba(201, 162, 75, 0.12);
+ }
+ .mob-nav-btn .mob-ico {
+ font-size: 1.15rem;
+ line-height: 1;
+ }
+ .mob-nav-pip {
+ position: absolute;
+ top: 4px;
+ right: 14%;
+ min-width: 15px;
+ height: 15px;
+ padding: 0 4px;
+ border-radius: 999px;
+ background: #e05260;
+ color: #fff;
+ font-size: 0.62rem;
+ font-weight: 800;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ box-shadow: 0 0 6px rgba(224, 82, 96, 0.75);
+ }
+ .mob-nav-pip.blue {
+ background: #2f80ed;
+ box-shadow: 0 0 6px rgba(86, 204, 242, 0.75);
+ }
+
+ /* Slide-up More Drawer */
+ .mobile-more-backdrop {
+ position: fixed;
+ inset: 0;
+ z-index: 9992;
+ background: rgba(0, 0, 0, 0.62);
+ }
+ .mobile-more-backdrop.open { display: block; }
+ .mobile-more-sheet {
+ position: fixed;
+ left: 8px;
+ right: 8px;
+ bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+ z-index: 9993;
+ background: var(--card);
+ border: 1px solid var(--border);
+ border-radius: 12px;
+ padding: 10px;
+ box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+ }
+ .mobile-more-sheet.open { display: block; }
+ .mobile-more-grid {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 7px;
+ }
+ .mobile-more-btn {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ width: 100%;
+ min-height: 42px;
+ padding: 8px 10px;
+ background: var(--card-2);
+ color: var(--text);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ font-size: 0.84rem;
+ font-weight: 700;
+ text-align: left;
+ }
+ .mobile-more-btn.active {
+ border-color: var(--accent);
+ color: var(--accent);
+ background: rgba(201, 162, 75, 0.12);
+ }
+ .mobile-more-btn.nav-raid-glow {
+ animation: navRaidInviteGlow 1.5s ease-in-out infinite;
+ }
+ .mobile-more-btn.nav-mines-glow {
+ animation: navMinesGlow 1.4s ease-in-out infinite;
+ }
+
+ /* Slim Mobile Topbar + Toggleable Stats Drawer */
+ .topbar {
+ padding: 8px 10px;
+ gap: 6px;
+ margin-bottom: 8px;
+ border-radius: 8px;
+ }
+ .topbar-player-block {
+ min-width: 0;
+ flex: 1 1 auto;
+ }
+ .topbar-id {
+ gap: 6px;
+ flex-wrap: nowrap;
+ }
+ .topbar-avatar {
+ width: 36px;
+ height: 36px;
+ border-radius: 6px;
+ }
+ .hero-level-crest {
+ min-width: 30px;
+ height: 30px;
+ font-size: 1.15rem;
+ padding: 0 5px;
+ border-radius: 7px;
+ }
+ .topbar-xp-track { height: 7px; }
+ .topbar-xp-text { font-size: 0.62rem; }
+ .topbar-stats {
+ width: 100%;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px;
+ padding-top: 6px;
+ border-top: 1px dashed rgba(255, 255, 255, 0.08);
+ font-size: 0.78rem;
+ }
+ .stat-label { font-size: 0.6rem; }
+ .mobile-stats-btn {
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ padding: 5px 9px;
+ font-size: 0.74rem;
+ border-radius: 6px;
+ background: #202531;
+ color: var(--accent);
+ border: 1px solid #4e4226;
+ }
+
+ /* Turn Right Sidebar into a toggleable slide-over modal on mobile */
+ .right-sidebar {
+ display: none !important;
+ }
+ .right-sidebar.mobile-open {
+ display: flex !important;
+ position: fixed;
+ left: 8px;
+ right: 8px;
+ top: 10px;
+ bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+ width: auto;
+ z-index: 9994;
+ overflow-y: auto;
+ border: 1.5px solid var(--accent);
+ border-radius: 12px;
+ padding: 12px;
+ background: rgba(16, 19, 26, 0.98);
+ box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+ }
+ .right-sidebar.mobile-open .mobile-stats-close {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ margin-bottom: 4px;
+ }
+
+ /* Fluid World Map (fits 320px screens cleanly with zero horizontal scroll) */
+ #tab-world .df-panel {
+ padding: 9px;
+ }
+ #tab-world .df-topbar {
+ padding-bottom: 8px;
+ margin-bottom: 8px;
+ gap: 6px;
+ }
+ #tab-world .df-title-group {
+ width: 100%;
+ justify-content: space-between;
+ gap: 6px;
+ }
+ #tab-world .df-turns-hud {
+ padding: 3px 8px;
+ }
+ #tab-world .df-turns-val {
+ font-size: 0.96rem;
+ }
+ #tab-world .df-top-actions {
+ width: 100%;
+ gap: 5px;
+ }
+ #tab-world .df-top-actions .df-btn {
+ padding: 6px 8px;
+ font-size: 0.74rem;
+ }
+ #tab-world .df-split-left {
+ width: 100%;
+ gap: 6px;
+ }
+ #tab-world .df-map-frame {
+ width: 100%;
+ max-width: 344px;
+ padding: 20px;
+ box-sizing: border-box;
+ }
+ #tab-world .df-border-arrow.north,
+ #tab-world .df-border-arrow.south {
+ width: 48px;
+ height: 18px;
+ font-size: 0.66rem;
+ }
+ #tab-world .df-border-arrow.west,
+ #tab-world .df-border-arrow.east {
+ width: 18px;
+ height: 48px;
+ font-size: 0.66rem;
+ }
+ #tab-world .df-grid-10 {
+ width: 100%;
+ grid-template-columns: repeat(10, 1fr);
+ grid-template-rows: repeat(10, 1fr);
+ }
+ #tab-world .df-cell {
+ width: auto;
+ height: auto;
+ aspect-ratio: 1 / 1;
+ }
+ #tab-world .df-split-right {
+ padding: 10px 11px;
+ min-height: 0;
+ max-height: none;
+ gap: 7px;
+ }
+ #tab-world .df-interact-head { order: 1; }
+ #tab-world .df-interact-head h3 { font-size: 1.05rem; }
+ #tab-world .df-choices:not(.df-dialogue-choices) {
+ order: 2;
+ gap: 6px;
+ }
+ #tab-world .df-choices:not(.df-dialogue-choices) .df-btn {
+ flex: 1 1 auto;
+ min-height: 38px;
+ font-size: 0.88rem;
+ padding: 7px 10px;
+ }
+ #tab-world .df-interact-desc {
+ order: 3;
+ font-size: 1.02rem;
+ line-height: 1.32;
+ min-height: 0;
+ max-height: 165px;
+ }
+ #tab-world .df-media-wrap {
+ order: 4;
+ min-height: 92px;
+ padding: 4px;
+ }
+ #tab-world .df-portrait-150 {
+ width: 84px;
+ height: 84px;
+ }
+ #tab-world .df-choices.df-dialogue-choices {
+ order: 4;
+ gap: 6px;
+ }
+ #tab-world .df-choices.df-dialogue-choices .df-btn {
+ font-size: 1rem;
+ padding: 9px 11px;
+ }
+ #tab-world .df-notice {
+ order: 5;
+ padding-top: 5px;
+ font-size: 0.72rem;
+ }
+ #tab-world .df-combat-log {
+ height: 155px;
+ font-size: 0.88rem;
+ }
+ #tab-world .df-combat-actions .df-btn {
+ min-height: 38px;
+ }
+
+ /* Touch-first Inventory Inspector (sticky action bar on mobile) */
+ #tab-inventory .inv-inspector {
+ position: sticky;
+ bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+ z-index: 50;
+ border-color: var(--accent);
+ box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.75);
+ }
+ #tab-inventory .equip-silhouette {
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 6px;
+ padding: 6px 2px;
+ }
+ #tab-inventory .equip-slot-card {
+ min-height: 92px;
+ padding: 6px 4px;
+ }
+
+ /* Unified Mobile Combat Log for PvP & Raids */
+ .battle-wrap {
+ margin: 8px auto;
+ padding: 0 8px 20px;
+ }
+ .battle-wrap .panel {
+ padding: 12px;
+ }
+ .battle-wrap .outwar-cols {
+ display: none !important;
+ }
+ .mobile-unified-log-wrap {
+ display: block;
+ }
+ .mobile-unified-log-wrap .col-log.combat-log-v32 {
+ height: 240px;
+ font-size: 0.9rem;
+ padding: 9px 10px;
+ }
+ .raid-party-grid {
+ grid-template-columns: 1fr;
+ gap: 8px;
+ }
+
+ /* Prevent cramped rows on very narrow screens */
+ .market-sell-grid {
+ grid-template-columns: 1fr;
+ }
+ .pvp-lb-grid {
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+ #tab-pvp .pvp-scry-box {
+ margin: -2px 0 6px 0;
+ }
+ }
+
+ @media (max-width: 420px) {
+ .row,
+ .market-row {
+ flex-wrap: wrap;
+ }
+ .row > div:last-child,
+ .market-row > div:last-child {
+ margin-left: auto;
+ }
+ .row button,
+ .market-row button,
+ .upgrade-btn {
+ min-height: 36px;
+ }
+ .portrait-grid {
+ grid-template-columns: repeat(3, 1fr);
+ }
+ .pvp-lb-grid {
+ grid-template-columns: 1fr;
+ }
+ }
+
  </style>
 </head>
 <body data-race="human">
@@ -3083,6 +3681,7 @@
  <div><span class="stat-label">CROWNS</span><span class="crown-val">👑 <span id="d-crowns">0</span></span></div>
  <div><span class="stat-label">ARMY STR</span><span id="d-total-str">0</span></div>
  <div><span class="stat-label">ARMY DEF</span><span id="d-total-def">0</span></div>
+ <button type="button" class="mobile-stats-btn" onclick="toggleMobileStatsDrawer()">📊 Stats</button>
  </div>
  </div>
 
@@ -3106,7 +3705,7 @@
  <div id="army-visual-list"></div>
  <div class="income-progress-box">
  <div class="income-progress-head">
- <span>👥 <strong>Next Untrained Citizen</strong> (+1/hr)</span>
+ <span>👥 <strong>Next Citizen</strong></span>
  <span id="home-cit-timer" class="muted">--:--</span>
  </div>
  <div class="army-bar-track">
@@ -3121,7 +3720,7 @@
  <h2 style="margin:0">⛏️ The Mines</h2>
  <span id="home-mines-status-badge" class="badge">Unlocks at Lv. 10</span>
  </div>
- <div id="home-mines-body" class="muted">Reach Hero Level 10 to unlock The Mines and train citizens into gold miners (+30 ♛/hr each).</div>
+ <div id="home-mines-body" class="muted">Unlocks at Lv. 10 · 30 ♛/hr per miner.</div>
  </div>
  </section>
 
@@ -3206,7 +3805,7 @@
 
  <div class="income-progress-box">
  <div class="income-progress-head">
- <span>👑 <strong>Next Mine Income Payout</strong> (<span id="mines-hourly-rate">0</span> ♛/hr)</span>
+ <span>👑 <strong>Next Payout</strong> · <span id="mines-hourly-rate">0</span> ♛/hr</span>
  <span id="mines-income-timer" class="muted">--:--</span>
  </div>
  <div class="army-bar-track">
@@ -3215,7 +3814,7 @@
  </div>
  <div class="income-progress-box">
  <div class="income-progress-head">
- <span>👥 <strong>Next Untrained Citizen</strong> (+1/hr)</span>
+ <span>👥 <strong>Next Citizen</strong></span>
  <span id="mines-cit-timer" class="muted">--:--</span>
  </div>
  <div class="army-bar-track">
@@ -3235,7 +3834,7 @@
  </div>
  <div class="df-top-actions">
  <button type="button" class="df-btn" id="df-btn-eat-top" onclick="DimForestRPG.eatBeetleLeg(false)">Eat Leg (+2 HP · 0)</button>
- <button type="button" class="df-btn hidden" id="df-btn-eat-fried-top" onclick="DimForestRPG.eatFriedBeetleLeg(false)">Fried Leg (+4 HP · 0)</button>
+ <button type="button" class="df-btn hidden" id="df-btn-eat-fried-top" onclick="DimForestRPG.eatFriedBeetleLeg(false)">Fried Leg (+15 HP · 0)</button>
  <button type="button" class="df-btn hidden" id="df-btn-med-hp-top" onclick="DimForestRPG.useMediumPotion(false)">Med Potion (50% · 0)</button>
  <button type="button" class="df-btn hidden" id="df-btn-full-hp-top" onclick="DimForestRPG.useFullHealthPotion(false)">Full HP Potion (0)</button>
  <button type="button" class="df-btn hidden" id="df-btn-turn-pot-top" onclick="DimForestRPG.useTurnPotion()">Turn Potion (+20T · 0)</button>
@@ -3292,7 +3891,6 @@
  <h2 style="margin:0;">🛡️ Hero Equipment</h2>
  <span id="home-hero-bonus-badge" class="badge set">ATK 1 · DEF 1</span>
  </div>
- <div class="muted" style="font-size:0.74rem;margin-bottom:6px">Drag gear onto slots to equip · drag out to unequip</div>
  <div id="player-equip-list" class="equip-silhouette"></div>
  <div id="inv-hero-stats-strip" class="inv-stats-strip"></div>
  </div>
@@ -3303,45 +3901,38 @@
  </div>
  <div id="inventory-list" class="inv-grid-wrap"></div>
  <div id="inv-inspector" class="inv-inspector">
- <div class="muted">Hover or click an item to inspect its stats. Drag gear onto Hero Equipment to equip.</div>
+ <div class="muted">Hover or click an item to inspect.</div>
  </div>
  </div>
  </div>
  <div id="inv-hover-tooltip" class="inv-hover-tooltip hidden"></div>
  </section>
 
- <!-- TAB: MARKET (Combined Army Gear, Bag Upgrades & Selling) -->
+ <!-- TAB: MARKET (Compact Layout) -->
  <section id="tab-market" class="hidden">
- <div class="panel">
- <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
- <h2 style="margin:0">⚔️ Army Gear</h2>
- <div id="market-tier-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"></div>
+ <div class="market-top-grid">
+ <div class="panel market-panel-compact" style="margin-bottom:0 !important">
+ <div id="market-tier-controls" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:7px"></div>
+ <div id="armorer-list" class="market-compact-list"></div>
  </div>
- <p class="subtitle" style="margin-bottom:10px">Each Strength soldier wields at most <strong>1 weapon</strong> and each Defense soldier holds at most <strong>1 shield</strong> (highest tier auto-equips first). Upgrade the Market up to Tier 3 to unlock T2 &amp; T3 gear.</p>
- <div id="armorer-equipped-summary" class="muted" style="margin-bottom:10px"></div>
- <div id="armorer-list"></div>
+ <div style="display:flex;flex-direction:column;gap:10px">
+ <div class="panel market-panel-compact" style="margin-bottom:0 !important">
+ <h2>🧪 Potions &amp; Upgrades</h2>
+ <div id="market-potions-list" class="market-compact-list"></div>
+ <div id="market-bag-upgrades" class="market-compact-list" style="margin-top:5px"></div>
  </div>
- <div class="panel">
- <h2 style="margin:0 0 6px">🧪 Potions &amp; Buffs</h2>
- <p class="subtitle" style="margin-bottom:10px">Stock up on healing potions, PvP elixirs, and Hidey Potions.</p>
- <div id="market-potions-list"></div>
+ <div class="panel market-panel-compact" style="margin-bottom:0 !important">
+ <h2>🪖 Daily Mercenaries · 5/day</h2>
+ <div id="market-mercenaries-list" class="market-compact-list"></div>
  </div>
- <div class="panel">
- <h2 style="margin:0 0 6px">🪖 Daily Mercenaries</h2>
- <p class="subtitle" style="margin-bottom:10px">Hire ready-trained soldiers directly into your army. Stock resets daily (5 of each per day).</p>
- <div id="market-mercenaries-list"></div>
  </div>
- <div class="panel">
- <h2 style="margin:0 0 6px">🎒 Bag Upgrades</h2>
- <p class="subtitle" style="margin-bottom:10px">Expand your hero's carrying capacity permanently.</p>
- <div id="market-bag-upgrades"></div>
  </div>
- <div class="panel">
- <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+ <div class="panel market-panel-compact">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:7px">
  <h2 style="margin:0">💰 Sell Items</h2>
- <button type="button" id="btn-sell-all-scrap" onclick="onSellAllScrap()" disabled>Sell All Scrap</button>
+ <button type="button" id="btn-sell-all-scrap" style="padding:5px 10px;font-size:0.76rem" onclick="onSellAllScrap()" disabled>Sell All Scrap</button>
  </div>
- <div id="market-list"></div>
+ <div id="market-list" class="market-sell-grid"></div>
  </div>
  </section>
 
@@ -3360,7 +3951,6 @@
  <h2 style="margin:0">🏆 PvP Leaderboard</h2>
  <span id="pvp-lb-timer" class="badge set" title="Leaderboard refreshes once every hour">Next update: --:--</span>
  </div>
- <p class="subtitle" style="margin-bottom:8px">Updated hourly — top kingdoms across PvP attacking, defending, loot, and XP.</p>
  <div id="pvp-leaderboard-grid" class="pvp-lb-grid"><div class="muted">Loading leaderboard…</div></div>
  </div>
 
@@ -3380,7 +3970,7 @@
  </span>
  <span id="pvp-potion-badge" class="badge set hidden"></span>
  </div>
- <p class="subtitle" style="margin-bottom:12px">Symmetrical combat (±25% dmg variance, no defender bonus) · Costs <strong>1 Blood Turn</strong> · Up to <strong>50% ♛</strong>, <strong>10% citizens</strong> (max 10) &amp; <strong>PvP Win XP</strong> (10× opp lv, +0–37%) · 5m Hiding.</p>
+ <p class="subtitle" style="margin-bottom:8px">1 Blood Turn · up to 50% ♛ &amp; 10 citizens · 5m Hiding.</p>
  <div id="pvp-list"></div>
  <div class="npc-section-title">🏴 Zone Challengers</div>
  <div id="pvp-npc-list"></div>
@@ -3437,7 +4027,6 @@
  <span id="raid-tab-timer" class="badge set">Rotation: --:--</span>
  </div>
  </div>
- <p class="subtitle" style="margin-bottom:10px">Previous raids, your damage dealt, and loot achieved.</p>
  <div id="raid-log-list"><div class="muted">No raids recorded yet.</div></div>
  </div>
 
@@ -3446,7 +4035,7 @@
  <h2 style="margin:0">🐉 Raid Bosses</h2>
  <span class="badge">Start in World</span>
  </div>
- <p class="subtitle" style="margin-bottom:12px">Stand on a Raid Boss tile in the World to initiate a raid · 2+ players required · Easy <strong>15T</strong> · Medium <strong>30T</strong> · Hard <strong>50T</strong>.</p>
+ <p class="subtitle" style="margin-bottom:8px">Start from World boss tile · 2+ players · 15T / 30T / 50T</p>
  <div id="raiding-boss-list"></div>
  </div>
  </section>
@@ -3465,8 +4054,7 @@
  </div>
 
  <div id="steve-admin-panel" class="panel hidden" style="border-color:var(--accent)">
- <h2>👑 Realm Master Powers (Steve Stove)</h2>
- <p class="subtitle">Instantly refill turns to max for every player in the realm—both online and offline. Players already above their cap keep their bonus turns.</p>
+ <h2>👑 Realm Master Powers</h2>
  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
  <button type="button" id="btn-admin-refill-turns" onclick="onRefillAllPlayersTurns()">⚡ Refill All Players' Turns</button>
  <span id="admin-refill-msg" class="muted"></span>
@@ -3475,7 +4063,7 @@
 
  <div class="panel" style="border-color:#5d3338">
  <h2 style="color:var(--error)">🔄 Reset Account</h2>
- <p class="subtitle">Start fresh from Level 1 with a new race and portrait. This resets your crowns, army units, equipment, inventory, quests, world exploration, and battle logs while keeping your login and nickname.</p>
+ <p class="subtitle" style="margin-bottom:8px">Reset progress to Level 1 with a new race and portrait. Login &amp; nickname stay.</p>
 
  <label for="reset-race">Choose New Race</label>
  <select id="reset-race" onchange="renderResetPortraits(this.value)">
@@ -3501,14 +4089,18 @@
  </main>
 
  <!-- Right Info Bar -->
- <aside class="right-sidebar">
+ <aside id="right-sidebar-panel" class="right-sidebar">
+ <div class="mobile-stats-close">
+ <strong style="color:var(--accent);font-family:var(--font-heading);font-size:1rem">📊 Kingdom Stats &amp; Bosses</strong>
+ <button type="button" class="secondary" style="padding:4px 10px;font-size:0.78rem" onclick="toggleMobileStatsDrawer(false)">Close ✕</button>
+ </div>
  <div class="info-card">
  <h3>⚔️ Strength</h3>
  <div class="info-line"><span>Units</span><strong id="info-str-units">+0</strong></div>
- <div class="info-line"><span>T1 Weapons (×1)</span><strong id="info-str-army">+0</strong></div>
- <div class="info-line" id="info-str-t2-row" style="display:none"><span>T2 Weapons (×2)</span><strong id="info-str-army-t2">+0</strong></div>
- <div class="info-line" id="info-str-t3-row" style="display:none"><span>T3 Weapons (×3)</span><strong id="info-str-army-t3">+0</strong></div>
- <div class="info-line" id="info-str-unused-row" style="display:none"><span class="muted">Unused Weapons</span><span id="info-str-unused" class="muted">0</span></div>
+ <div class="info-line"><span>T1 Swords</span><strong id="info-str-army">+0</strong></div>
+ <div class="info-line" id="info-str-t2-row" style="display:none"><span>T2 Swords</span><strong id="info-str-army-t2">+0</strong></div>
+ <div class="info-line" id="info-str-t3-row" style="display:none"><span>T3 Swords</span><strong id="info-str-army-t3">+0</strong></div>
+ <div class="info-line" id="info-str-unused-row" style="display:none"><span class="muted">Unused</span><span id="info-str-unused" class="muted">0</span></div>
  <div class="info-line"><span>Hero</span><strong id="info-str-gear">+0</strong></div>
  <div class="info-total"><span>Total</span><span id="info-str-total">0</span></div>
  </div>
@@ -3516,10 +4108,10 @@
  <div class="info-card">
  <h3>🛡️ Defense</h3>
  <div class="info-line"><span>Units</span><strong id="info-def-units">+0</strong></div>
- <div class="info-line"><span>T1 Shields (×1)</span><strong id="info-def-army">+0</strong></div>
- <div class="info-line" id="info-def-t2-row" style="display:none"><span>T2 Shields (×2)</span><strong id="info-def-army-t2">+0</strong></div>
- <div class="info-line" id="info-def-t3-row" style="display:none"><span>T3 Shields (×3)</span><strong id="info-def-army-t3">+0</strong></div>
- <div class="info-line" id="info-def-unused-row" style="display:none"><span class="muted">Unused Shields</span><span id="info-def-unused" class="muted">0</span></div>
+ <div class="info-line"><span>T1 Shields</span><strong id="info-def-army">+0</strong></div>
+ <div class="info-line" id="info-def-t2-row" style="display:none"><span>T2 Shields</span><strong id="info-def-army-t2">+0</strong></div>
+ <div class="info-line" id="info-def-t3-row" style="display:none"><span>T3 Shields</span><strong id="info-def-army-t3">+0</strong></div>
+ <div class="info-line" id="info-def-unused-row" style="display:none"><span class="muted">Unused</span><span id="info-def-unused" class="muted">0</span></div>
  <div class="info-line"><span>Hero</span><strong id="info-def-gear">+0</strong></div>
  <div class="info-total"><span>Total</span><span id="info-def-total">0</span></div>
  </div>
@@ -3537,6 +4129,27 @@
  <div class="info-line"><span>Citizens</span><strong>+1 / hr</strong></div>
  </div>
  </aside>
+
+ <!-- Mobile Bottom Navigation & More Drawer -->
+ <div id="mobile-more-backdrop" class="mobile-more-backdrop" onclick="toggleMobileMore(false)"></div>
+ <div id="mobile-more-sheet" class="mobile-more-sheet" role="dialog" aria-label="More Navigation">
+ <div class="mobile-more-grid">
+ <button type="button" id="mob-more-mines" class="mobile-more-btn hidden" data-mob-tab="mines" onclick="switchTabFromMobile('mines')"><span>⛏️</span><span>The Mines</span></button>
+ <button type="button" class="mobile-more-btn" data-mob-tab="quests" onclick="switchTabFromMobile('quests')"><span>📜</span><span>Quests</span></button>
+ <button type="button" class="mobile-more-btn" data-mob-tab="attacklog" onclick="switchTabFromMobile('attacklog')"><span>📋</span><span>Attack Log</span><span id="mob-atklog-badge" class="nav-alert-badge hidden">0</span></button>
+ <button type="button" id="mob-more-raiding" class="mobile-more-btn" data-mob-tab="raiding" onclick="switchTabFromMobile('raiding')"><span>🐉</span><span>Raid Lobby</span><span id="mob-raid-badge" class="nav-alert-badge hidden">0</span></button>
+ <button type="button" class="mobile-more-btn" data-mob-tab="settings" onclick="switchTabFromMobile('settings')"><span>⚙️</span><span>Settings</span></button>
+ <button type="button" class="mobile-more-btn" style="color:var(--error);border-color:#5d3338" onclick="toggleMobileMore(false);logout()"><span>🚪</span><span>Log Out</span></button>
+ </div>
+ </div>
+ <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+ <button type="button" class="mob-nav-btn active" data-mob-tab="home" onclick="switchTabFromMobile('home')"><span class="mob-ico">🏰</span><span>Home</span></button>
+ <button type="button" class="mob-nav-btn" data-mob-tab="world" onclick="switchTabFromMobile('world')"><span class="mob-ico">🌲</span><span>World</span></button>
+ <button type="button" class="mob-nav-btn" data-mob-tab="inventory" onclick="switchTabFromMobile('inventory')"><span class="mob-ico">🎒</span><span>Bag</span><span id="mob-inv-badge" class="mob-nav-pip blue hidden">0</span></button>
+ <button type="button" class="mob-nav-btn" data-mob-tab="market" onclick="switchTabFromMobile('market')"><span class="mob-ico">🪙</span><span>Market</span></button>
+ <button type="button" class="mob-nav-btn" data-mob-tab="pvp" onclick="switchTabFromMobile('pvp')"><span class="mob-ico">⚔️</span><span>PvP</span></button>
+ <button type="button" id="mob-btn-more" class="mob-nav-btn" onclick="toggleMobileMore()"><span class="mob-ico">☰</span><span>More</span><span id="mob-more-pip" class="mob-nav-pip hidden">!</span></button>
+ </nav>
  </div>
 
 
@@ -3582,7 +4195,7 @@
  <h2 style="margin:0">Combat Log</h2>
  <div id="pvp-combat-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
  <button type="button" id="pvp-btn-eat-leg" class="secondary" onclick="onPvpUseHeal('beetle_leg')">🪲 Eat Leg (+2 HP)</button>
- <button type="button" id="pvp-btn-eat-fried" class="secondary hidden" onclick="onPvpUseHeal('fried_beetle_leg')">🍗 Fried Leg (+4 HP)</button>
+ <button type="button" id="pvp-btn-eat-fried" class="secondary hidden" onclick="onPvpUseHeal('fried_beetle_leg')">🍗 Fried Leg (+15 HP)</button>
  <button type="button" id="pvp-btn-skip" class="secondary" onclick="onSkipPvpBattle()">Skip ⏭</button>
  </div>
  </div>
@@ -3595,6 +4208,9 @@
  <div class="muted" style="margin-bottom:6px">DEFENDER COUNTERATTACKS</div>
  <div id="pvp-log-right" class="col-log combat-log-v32"></div>
  </div>
+ </div>
+ <div class="mobile-unified-log-wrap">
+ <div id="pvp-log-unified" class="col-log combat-log-v32"></div>
  </div>
  <div id="pvp-battle-result" class="hidden" style="margin-top:18px;text-align:center">
  <div id="pvp-battle-result-text" style="font-size:1.25rem;font-weight:700;margin-bottom:6px"></div>
@@ -3632,6 +4248,9 @@
  <div id="log-right" class="col-log combat-log-v32"></div>
  </div>
  </div>
+ <div class="mobile-unified-log-wrap">
+ <div id="raid-log-unified" class="col-log combat-log-v32"></div>
+ </div>
  </div>
 
  <div class="panel">
@@ -3653,8 +4272,8 @@
 
  <script>
  // Paste your Supabase Project URL and Publishable Key here:
- const SUPABASE_URL = "https://ybmadvnbucwfzcfimhln.supabase.co";
-   const SUPABASE_KEY = "sb_publishable_lGOEVkrjYTfcYs0WJJv_MQ_z3X7COhb";
+const SUPABASE_URL = "https://ybmadvnbucwfzcfimhln.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_lGOEVkrjYTfcYs0WJJv_MQ_z3X7COhb";
 
  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
  window.sb = sb;
@@ -3820,7 +4439,7 @@
 
  const WORLD_BAG_CATALOG = {
  beetle_leg:       { name: "Beetle Leg",       icon: "🪲", rarity: "quest",    sellPrice: 1,   desc: "Heals +2 HP · Glenn quest item" },
- fried_beetle_leg: { name: "Fried Beetle Leg", icon: "🍗", rarity: "uncommon", sellPrice: 2,   desc: "Heals +4 HP" },
+ fried_beetle_leg: { name: "Fried Beetle Leg", icon: "🍗", rarity: "uncommon", sellPrice: 2,   desc: "Heals +15 HP" },
  mysterious_key:   { name: "Mysterious Key",   icon: "🗝️", rarity: "quest",    sellPrice: 2,   desc: "Unlocks Dim Forest chest" },
  moose_antler:     { name: "Moose Antler",     icon: "🦌", rarity: "quest",    sellPrice: 2,   desc: "Parisin quest item" },
  moose_skin:       { name: "Moose Skin",       icon: "🧥", rarity: "quest",    sellPrice: 2,   desc: "Glenn crafting material" },
@@ -3850,7 +4469,7 @@
  probably_meat:          { name: "Probably Meat",          icon: "🍖", rarity: "scrap",    sellPrice: 2,   desc: "Scrap · Sell at Market" },
  torn_armor:             { name: "Torn Armor",             icon: "🛡️", rarity: "scrap",    sellPrice: 1,   desc: "Scrap · Sell at Market" },
  animal_bones:           { name: "Animal Bones",           icon: "🦴", rarity: "scrap",    sellPrice: 4,   desc: "Scrap · Sell at Market" },
- medium_potion:          { name: "Medium Potion",          icon: "🧴", rarity: "uncommon", sellPrice: 25,  desc: "Restores 50% of your Hero's Max HP" },
+ medium_potion:          { name: "Medium Potion",          icon: "🧴", rarity: "uncommon", sellPrice: 5,   desc: "Heals 50% Max HP" },
  ash_core:               { name: "Ash Core",               icon: "🔥", rarity: "quest",    sellPrice: 0,   unsellable: true, desc: "Quest item · Scout Kael (Red Mountains)" },
  ember_tome:             { name: "Ember Tome",             icon: "📕", rarity: "quest",    sellPrice: 0,   unsellable: true, desc: "Quest item · Pyromancer Vexa (Red Mountains)" },
  obsidian_plate_shard:   { name: "Obsidian Plate Shard",   icon: "🪨", rarity: "quest",    sellPrice: 0,   unsellable: true, desc: "Quest item · Forgemaster Dorin (Red Mountains)" },
@@ -4490,10 +5109,114 @@
  rotationTimer = setInterval(tick, 1000);
  }
 
+ function toggleMobileMore(force) {
+ const bd = document.getElementById("mobile-more-backdrop");
+ const sh = document.getElementById("mobile-more-sheet");
+ if (!bd || !sh) return;
+ const open = typeof force === "boolean" ? force : !sh.classList.contains("open");
+ bd.classList.toggle("open", open);
+ sh.classList.toggle("open", open);
+ if (open) toggleMobileStatsDrawer(false);
+ }
+ window.toggleMobileMore = toggleMobileMore;
+
+ function toggleMobileStatsDrawer(force) {
+ const rs = document.getElementById("right-sidebar-panel");
+ if (!rs) return;
+ const open = typeof force === "boolean" ? force : !rs.classList.contains("mobile-open");
+ rs.classList.toggle("mobile-open", open);
+ if (open) toggleMobileMore(false);
+ }
+ window.toggleMobileStatsDrawer = toggleMobileStatsDrawer;
+
+ function switchTabFromMobile(tab) {
+ toggleMobileMore(false);
+ toggleMobileStatsDrawer(false);
+ switchTab(tab);
+ }
+ window.switchTabFromMobile = switchTabFromMobile;
+
+ function syncMobileNavBadges() {
+ // Inventory badge
+ const invDesk = document.getElementById("nav-inv-badge");
+ const invMob = document.getElementById("mob-inv-badge");
+ if (invDesk && invMob) {
+ invMob.textContent = invDesk.textContent;
+ invMob.classList.toggle("hidden", invDesk.classList.contains("hidden"));
+ }
+ // Attack Log badge
+ const atkDesk = document.getElementById("nav-atklog-badge");
+ const atkMob = document.getElementById("mob-atklog-badge");
+ const atkUnread = atkDesk && !atkDesk.classList.contains("hidden");
+ if (atkDesk && atkMob) {
+ atkMob.textContent = atkDesk.textContent;
+ atkMob.classList.toggle("hidden", !atkUnread);
+ }
+ // Raid Invite badge & glow
+ const raidDesk = document.getElementById("nav-raid-badge");
+ const raidMob = document.getElementById("mob-raid-badge");
+ const raidBtnDesk = document.getElementById("nav-btn-raiding");
+ const raidBtnMob = document.getElementById("mob-more-raiding");
+ const raidUnread = raidDesk && !raidDesk.classList.contains("hidden");
+ if (raidDesk && raidMob) {
+ raidMob.textContent = raidDesk.textContent;
+ raidMob.classList.toggle("hidden", !raidUnread);
+ }
+ if (raidBtnDesk && raidBtnMob) {
+ raidBtnMob.classList.toggle("nav-raid-glow", raidBtnDesk.classList.contains("nav-raid-glow"));
+ }
+ // Mines visibility & glow
+ const minesDesk = document.getElementById("nav-btn-mines");
+ const minesMob = document.getElementById("mob-more-mines");
+ const minesGlow = minesDesk && minesDesk.classList.contains("nav-mines-glow");
+ if (minesDesk && minesMob) {
+ minesMob.classList.toggle("hidden", minesDesk.classList.contains("hidden"));
+ minesMob.classList.toggle("nav-mines-glow", !!minesGlow);
+ }
+ // "More" pip indicator if any item inside More has an alert
+ const morePip = document.getElementById("mob-more-pip");
+ if (morePip) {
+ const hasMoreAlert = !!(atkUnread || raidUnread || minesGlow);
+ morePip.classList.toggle("hidden", !hasMoreAlert);
+ }
+ }
+
+ // Mirror 2-column PvP and Raid logs into single chronological mobile log automatically
+ (function initUnifiedBattleLogMirrors() {
+ const wirePair = (leftId, rightId, unifiedId) => {
+ const left = document.getElementById(leftId);
+ const right = document.getElementById(rightId);
+ const uni = document.getElementById(unifiedId);
+ if (!left || !right || !uni || typeof MutationObserver === "undefined") return;
+ const obs = new MutationObserver(muts => {
+ if (left.children.length === 0 && right.children.length === 0) {
+ uni.innerHTML = "";
+ return;
+ }
+ muts.forEach(m => {
+ m.addedNodes.forEach(n => {
+ if (n.nodeType === 1) {
+ uni.appendChild(n.cloneNode(true));
+ uni.scrollTop = uni.scrollHeight;
+ }
+ });
+ });
+ });
+ obs.observe(left, { childList: true });
+ obs.observe(right, { childList: true });
+ };
+ wirePair("pvp-log-left", "pvp-log-right", "pvp-log-unified");
+ wirePair("log-left", "log-right", "raid-log-unified");
+ })();
+
  function switchTab(tab) {
  if (tab === "armorer") tab = "market";
  currentTab = tab;
  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+ document.querySelectorAll("[data-mob-tab]").forEach(b => b.classList.toggle("active", b.dataset.mobTab === tab));
+ const moreTabs = ["mines", "quests", "attacklog", "raiding", "settings"];
+ const moreBtn = document.getElementById("mob-btn-more");
+ if (moreBtn) moreBtn.classList.toggle("active", moreTabs.includes(tab));
  ["home", "mines", "world", "inventory", "market", "quests", "pvp", "attacklog", "raiding", "settings"].forEach(t => {
  document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
  });
@@ -4646,6 +5369,7 @@
  navBadge.classList.add("hidden");
  }
  }
+ syncMobileNavBadges();
  if (!hasInv) {
  if (panel) panel.classList.add("hidden");
  return;
@@ -4899,6 +5623,7 @@
  try { localStorage.setItem("pr_mines_seen_" + currentPlayerId, "1"); } catch (_) {}
  const btn = document.getElementById("nav-btn-mines");
  if (btn) btn.classList.remove("nav-mines-glow");
+ syncMobileNavBadges();
  }
 
  function syncMinesNavAndHome() {
@@ -4909,6 +5634,7 @@
  const seen = currentPlayerId ? localStorage.getItem("pr_mines_seen_" + currentPlayerId) === "1" : true;
  navBtn.classList.toggle("nav-mines-glow", unlocked && !seen && currentTab !== "mines");
  }
+ syncMobileNavBadges();
  const badge = document.getElementById("home-mines-status-badge");
  const body = document.getElementById("home-mines-body");
  if (!badge || !body) return;
@@ -4926,14 +5652,13 @@
  body.innerHTML = `
  <div class="row" style="margin-bottom:8px">
  <div>
- <strong>👷 ${miners} / ${info.cap} Miners</strong> <span class="muted">(${info.rate} ♛/hr each)</span>
- <div class="muted">Total output: <strong style="color:var(--accent)">+${hourly} ♛ / hour</strong></div>
+ <strong>👷 ${miners}/${info.cap} Miners</strong> <span class="muted">· ${info.rate} ♛/hr · <strong style="color:var(--accent)">+${hourly} ♛/hr</strong></span>
  </div>
- <button type="button" onclick="switchTab('mines')">Open The Mines</button>
+ <button type="button" onclick="switchTab('mines')">Open</button>
  </div>
  <div class="income-progress-box" style="margin-top:0">
  <div class="income-progress-head">
- <span>👑 <strong>Next Mine Income Payout</strong> (+${hourly} ♛)</span>
+ <span>👑 <strong>Next Payout</strong> · +${hourly} ♛</span>
  <span id="home-mine-timer" class="muted">--:--</span>
  </div>
  <div class="army-bar-track">
@@ -5022,11 +5747,11 @@
  const req = getBuildingUpgradeReq("mines");
  const nextInfo = req ? MINE_TIERS[req.nextTier] : null;
  upgEl.innerHTML = req ? `
- <div class="muted" style="margin-bottom:6px">Current: Tier ${info.tier} (${info.cap} cap · ${info.rate} ♛/hr)</div>
- <div class="muted" style="margin-bottom:8px">Next (Tier ${req.nextTier}): <strong>${nextInfo.cap} cap · ${nextInfo.rate} ♛/hr</strong> + <strong>10 Citizens</strong></div>
- <div class="muted" style="margin-bottom:10px">Cost: <strong style="color:var(--accent)">${req.crowns} ♛</strong>${req.relicName ? ` + <strong class="rarity-epic">${req.relicName}</strong>` : ""}</div>
- <button type="button" class="upgrade-btn" onclick="onUpgradeBuilding('mines')">Upgrade Mine to Tier ${req.nextTier}</button>
- ` : `<div class="badge on">MAX TIER 6 REACHED (${info.cap} Miners · ${info.rate} ♛/hr)</div>`;
+ <div class="muted" style="margin-bottom:5px">T${info.tier}: ${info.cap} cap · ${info.rate} ♛/hr</div>
+ <div class="muted" style="margin-bottom:6px">T${req.nextTier}: <strong>${nextInfo.cap} cap · ${nextInfo.rate} ♛/hr · +10 Citizens</strong></div>
+ <div class="muted" style="margin-bottom:8px">Cost: <strong style="color:var(--accent)">${req.crowns} ♛</strong>${req.relicName ? ` + <strong class="rarity-epic">${req.relicName}</strong>` : ""}</div>
+ <button type="button" class="upgrade-btn" onclick="onUpgradeBuilding('mines')">Upgrade T${req.nextTier}</button>
+ ` : `<div class="badge on">MAX T6 · ${info.cap} Miners · ${info.rate} ♛/hr</div>`;
  }
  updateCitizenAndMineProgressBars();
  }
@@ -5131,7 +5856,7 @@
  if (potEl) {
  if (st.potActive) {
  const remMin = Math.ceil((st.pvpPotionUntil - Date.now()) / 60000);
- potEl.textContent = `🧪 PvP Potion Active (+15% ATK · 8 Cap · 10m Regen · ${remMin}m left)`;
+ potEl.textContent = `🧪 PvP Buff · +15% ATK · ${remMin}m`;
  potEl.classList.remove("hidden");
  } else {
  potEl.classList.add("hidden");
@@ -5155,7 +5880,7 @@
  }
 
  async function onBuyMarketPotion(potionKey) {
- const costs = { medium_potion: 50, pvp_potion: 300, hidey_potion: 200 };
+ const costs = { medium_potion: 10, pvp_potion: 300, hidey_potion: 200 };
  const cost = costs[potionKey];
  if (!cost) return;
  const p = (lastDashboard && lastDashboard.player) || {};
@@ -5325,6 +6050,7 @@
  } else {
  badge.classList.add("hidden");
  }
+ syncMobileNavBadges();
  }
 
  window.markNewInventoryGear = function(gearId) {
@@ -5539,7 +6265,7 @@
  if (entry.bagKey === "beetle_leg") {
  actBtn = `<button type="button" onclick="DimForestRPG.eatBeetleLeg(false)" ${snap && snap.hp >= s.maxHp ? "disabled" : ""}>Eat (+2 HP)</button>`;
  } else if (entry.bagKey === "fried_beetle_leg") {
- actBtn = `<button type="button" onclick="DimForestRPG.eatFriedBeetleLeg(false)" ${snap && snap.hp >= s.maxHp ? "disabled" : ""}>Eat (+4 HP)</button>`;
+ actBtn = `<button type="button" onclick="DimForestRPG.eatFriedBeetleLeg(false)" ${snap && snap.hp >= s.maxHp ? "disabled" : ""}>Eat (+15 HP)</button>`;
  } else if (entry.bagKey === "pouch_of_crowns") {
  actBtn = `<button type="button" onclick="onOpenCrownPouch()">Open (+50 ♛)</button>`;
  } else if (entry.bagKey === "turn_potion") {
@@ -5796,37 +6522,37 @@
  passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:var(--accent)"><span style="color:var(--accent);font-weight:700">⭐ ${RACE_BONUSES[rKey].label}</span><strong style="color:var(--text)">${RACE_BONUSES[rKey].desc}</strong></div>`);
  }
  if (snap.equipped.mainHand === "dragon_whip") {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#2b6cb0"><span class="rarity-rare" style="display:inline-flex;align-items:center">${renderGearIcon("dragon_whip", "🐉", "stat-icon-inline")}Dragon Whip</span><strong class="rarity-rare">(2x dmg vs dragons)</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#2b6cb0"><span class="rarity-rare" style="display:inline-flex;align-items:center">${renderGearIcon("dragon_whip", "🐉", "stat-icon-inline")}Dragon Whip</span><strong class="rarity-rare">2× vs dragons</strong></div>`);
  }
  if (s.dodgeChance > 0) {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("goblin_lords_helm", "👑", "stat-icon-inline")}Dodge</span><strong class="rarity-epic">${Math.round(s.dodgeChance * 100)}% (all battles)</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("goblin_lords_helm", "👑", "stat-icon-inline")}Dodge</span><strong class="rarity-epic">${Math.round(s.dodgeChance * 100)}%</strong></div>`);
  }
  if (s.crownGainPct > 0) {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("goblin_lords_boots", "🥾", "stat-icon-inline")}Crown Gain</span><strong class="rarity-epic">+${s.crownGainPct}% (non-market)</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("goblin_lords_boots", "🥾", "stat-icon-inline")}Crown Gain</span><strong class="rarity-epic">+${s.crownGainPct}%</strong></div>`);
  }
  if (s.doubleAttackChance > 0) {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("thornbarks_sword", "🗡️", "stat-icon-inline")}Double Attack</span><strong class="rarity-epic">${Math.round(s.doubleAttackChance * 100)}% (all battles)</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("thornbarks_sword", "🗡️", "stat-icon-inline")}Double Attack</span><strong class="rarity-epic">${Math.round(s.doubleAttackChance * 100)}%</strong></div>`);
  }
  if (s.fullBlockChance > 0) {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("thornbarks_shield", "🛡️", "stat-icon-inline")}Full Block</span><strong class="rarity-epic">${Math.round(s.fullBlockChance * 100)}% (all battles)</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("thornbarks_shield", "🛡️", "stat-icon-inline")}Full Block</span><strong class="rarity-epic">${Math.round(s.fullBlockChance * 100)}%</strong></div>`);
  }
  if (s.lifestealChance > 0) {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("vulture_chestplate", "🦺", "stat-icon-inline")}Lifesteal</span><strong class="rarity-epic">${Math.round(s.lifestealChance * 100)}% (+${s.lifestealAmt} HP)</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("vulture_chestplate", "🦺", "stat-icon-inline")}Lifesteal</span><strong class="rarity-epic">${Math.round(s.lifestealChance * 100)}% · +${s.lifestealAmt} HP</strong></div>`);
  }
  if (s.stunChance > 0) {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("skull_of_bones", "💀", "stat-icon-inline")}Counter Stun</span><strong class="rarity-epic">${Math.round(s.stunChance * 100)}% (1 turn)</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("skull_of_bones", "💀", "stat-icon-inline")}Counter Stun</span><strong class="rarity-epic">${Math.round(s.stunChance * 100)}% · 1t</strong></div>`);
  }
  if (s.poisonResistPct > 0) {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#4d7c0f"><span class="rarity-uncommon" style="display:inline-flex;align-items:center">${renderGearIcon("serpent_chest", "🐍", "stat-icon-inline")}Poison/Dark Resist</span><strong class="rarity-uncommon">-${s.poisonResistPct}% dmg</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#4d7c0f"><span class="rarity-uncommon" style="display:inline-flex;align-items:center">${renderGearIcon("serpent_chest", "🐍", "stat-icon-inline")}Poison/Dark Resist</span><strong class="rarity-uncommon">-${s.poisonResistPct}%</strong></div>`);
  }
  if ((snap.blockCharges || 0) > 0) {
- passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#2b6cb0"><span class="rarity-rare" style="display:inline-flex;align-items:center">${renderGearIcon("block_potion", "🧪", "stat-icon-inline")}Block Potion</span><strong class="rarity-rare">${snap.blockCharges} attack${snap.blockCharges === 1 ? "" : "s"} blocked</strong></div>`);
+ passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#2b6cb0"><span class="rarity-rare" style="display:inline-flex;align-items:center">${renderGearIcon("block_potion", "🧪", "stat-icon-inline")}Block Potion</span><strong class="rarity-rare">${snap.blockCharges} left</strong></div>`);
  }
  statsStrip.innerHTML = `
- <div class="inv-stat-box"><span class="muted">Hero Level</span><strong>${snap.level}</strong></div>
+ <div class="inv-stat-box"><span class="muted">Level</span><strong>${snap.level}</strong></div>
  <div class="inv-stat-box"><span class="muted">Health</span><strong>${snap.hp} / ${s.maxHp}</strong></div>
- <div class="inv-stat-box"><span class="muted">Attack (±25%)</span><strong>${formatAtkRange(s.atk)}${elemSummary ? ` ${elemSummary}` : ""}</strong></div>
- <div class="inv-stat-box"><span class="muted">Defense</span><strong>${s.def} <span class="muted">(${calcDefPct(s.def)}% DR)</span></strong></div>
+ <div class="inv-stat-box"><span class="muted">Attack</span><strong>${formatAtkRange(s.atk)}${elemSummary ? ` ${elemSummary}` : ""}</strong></div>
+ <div class="inv-stat-box"><span class="muted">Defense</span><strong>${s.def} <span class="muted">· ${calcDefPct(s.def)}% DR</span></strong></div>
  ${passiveRows.join("")}
  `;
  }
@@ -6141,17 +6867,14 @@
  const owned = !!(snap && snap.biggerBagOwned) || backpackExtraSlots >= BIGGER_BAG_EXTRA_SLOTS;
  const curCrowns = (lastDashboard && lastDashboard.player && lastDashboard.player.crowns) || 0;
  bagEl.innerHTML = `
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
- <span class="item-icon" style="font-size:1.25rem">🎒</span>
- <div>
- <strong class="rarity-rare">Bigger Bag</strong>
- <div class="muted">Increases inventory capacity from 25 to <strong>40 slots</strong> (+15 slots).</div>
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px">
+ <span class="item-icon">🎒</span>
+ <div><strong class="rarity-rare">Bigger Bag</strong> <span class="muted">25 → 40 slots</span></div>
  </div>
- </div>
- <div style="display:flex;align-items:center;gap:10px">
+ <div style="display:flex;align-items:center;gap:7px">
  ${owned
- ? `<span class="badge on">OWNED · 40 SLOTS</span>`
+ ? `<span class="badge on">OWNED</span>`
  : `<span style="color:var(--accent);font-weight:700">${BIGGER_BAG_COST} ♛</span>
  <button type="button" id="btn-buy-bigger-bag" onclick="onBuyBiggerBag()" ${curCrowns < BIGGER_BAG_COST ? "disabled" : ""}>Buy</button>`}
  </div>
@@ -6166,43 +6889,34 @@
  if (potEl) {
  const bt = getBloodTurnState();
  potEl.innerHTML = `
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
- <span class="item-icon" style="font-size:1.2rem">🧴</span>
- <div>
- <strong class="rarity-uncommon">Medium Potion</strong>
- <div class="muted">Heals <strong>50%</strong> of your Hero's Max HP (stored in inventory).</div>
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px">
+ <span class="item-icon">🧴</span>
+ <div><strong class="rarity-uncommon">Medium Potion</strong> <span class="muted">50% HP</span></div>
+ </div>
+ <div style="display:flex;align-items:center;gap:7px">
+ <span style="color:var(--accent);font-weight:700">10 ♛</span>
+ <button type="button" onclick="onBuyMarketPotion('medium_potion')" ${curCrowns < 10 ? "disabled" : ""}>Buy</button>
  </div>
  </div>
- <div style="display:flex;align-items:center;gap:10px">
- <span style="color:var(--accent);font-weight:700">50 ♛</span>
- <button type="button" onclick="onBuyMarketPotion('medium_potion')" ${curCrowns < 50 ? "disabled" : ""}>Buy</button>
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px">
+ <span class="item-icon">🧪</span>
+ <div><strong class="rarity-rare">PvP Potion</strong> <span class="muted">+15% ATK · 8 BT · 2h</span></div>
  </div>
- </div>
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
- <span class="item-icon" style="font-size:1.2rem">🧪</span>
- <div>
- <strong class="rarity-rare">PvP Potion</strong>
- <div class="muted">For 2h: <strong>+15% Attack</strong>, <strong>+50% Blood Turn cap (8)</strong> &amp; <strong>+50% regen speed (10m)</strong>.</div>
- </div>
- </div>
- <div style="display:flex;align-items:center;gap:10px">
+ <div style="display:flex;align-items:center;gap:7px">
  <span style="color:var(--accent);font-weight:700">300 ♛</span>
- <button type="button" onclick="onBuyMarketPotion('pvp_potion')" ${curCrowns < 300 ? "disabled" : ""}>${bt.potActive ? "Refresh" : "Buy & Drink"}</button>
+ <button type="button" onclick="onBuyMarketPotion('pvp_potion')" ${curCrowns < 300 ? "disabled" : ""}>${bt.potActive ? "Refresh" : "Drink"}</button>
  </div>
  </div>
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
- <span class="item-icon" style="font-size:1.2rem">🫥</span>
- <div>
- <strong class="rarity-epic">Hidey Potion</strong>
- <div class="muted">You cannot be attacked or attack anyone for <strong>5 hours</strong>.</div>
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px">
+ <span class="item-icon">🫥</span>
+ <div><strong class="rarity-epic">Hidey Potion</strong> <span class="muted">No PvP · 5h</span></div>
  </div>
- </div>
- <div style="display:flex;align-items:center;gap:10px">
+ <div style="display:flex;align-items:center;gap:7px">
  <span style="color:var(--accent);font-weight:700">200 ♛</span>
- <button type="button" onclick="onBuyMarketPotion('hidey_potion')" ${curCrowns < 200 ? "disabled" : ""}>Buy & Drink</button>
+ <button type="button" onclick="onBuyMarketPotion('hidey_potion')" ${curCrowns < 200 ? "disabled" : ""}>Drink</button>
  </div>
  </div>
  `;
@@ -6213,28 +6927,22 @@
  const defLeft = Math.max(0, 5 - (ms.defBought || 0));
  const strLeft = Math.max(0, 5 - (ms.strBought || 0));
  mercEl.innerHTML = `
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
- <span class="item-icon" style="font-size:1.2rem">🛡️</span>
- <div>
- <strong>Defense Mercenary</strong> <span class="badge ${defLeft > 0 ? "set" : "off"}">${defLeft} / 5 left today</span>
- <div class="muted">Immediately becomes a Defense Soldier (+1 DEF, +2 Army HP).</div>
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px">
+ <span class="item-icon">🛡️</span>
+ <div><strong>Def Mercenary</strong> <span class="badge ${defLeft > 0 ? "set" : "off"}">${defLeft}/5</span></div>
  </div>
- </div>
- <div style="display:flex;align-items:center;gap:10px">
+ <div style="display:flex;align-items:center;gap:7px">
  <span style="color:var(--accent);font-weight:700">300 ♛</span>
  <button type="button" onclick="onBuyMercenary('defense')" ${defLeft <= 0 || curCrowns < 300 ? "disabled" : ""}>Hire</button>
  </div>
  </div>
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
- <span class="item-icon" style="font-size:1.2rem">⚔️</span>
- <div>
- <strong>Strength Mercenary</strong> <span class="badge ${strLeft > 0 ? "set" : "off"}">${strLeft} / 5 left today</span>
- <div class="muted">Immediately becomes a Strength Soldier (+1 STR, +1 Army HP).</div>
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px">
+ <span class="item-icon">⚔️</span>
+ <div><strong>Str Mercenary</strong> <span class="badge ${strLeft > 0 ? "set" : "off"}">${strLeft}/5</span></div>
  </div>
- </div>
- <div style="display:flex;align-items:center;gap:10px">
+ <div style="display:flex;align-items:center;gap:7px">
  <span style="color:var(--accent);font-weight:700">300 ♛</span>
  <button type="button" onclick="onBuyMercenary('strength')" ${strLeft <= 0 || curCrowns < 300 ? "disabled" : ""}>Hire</button>
  </div>
@@ -6244,12 +6952,12 @@
  }
 
  const ARMY_GEAR_CATALOG = [
- { id: "army_t1_weapon", tier: 1, kind: "str", name: "T1 Army Weapon", price: 50,  bonus: 1, icon: "⚔️", note: "+1 STR per wielding soldier (1 weapon/soldier)" },
- { id: "army_t1_shield", tier: 1, kind: "def", name: "T1 Army Shield", price: 50,  bonus: 1, icon: "🛡️", note: "+1 DEF per holding defender (1 shield/defender)" },
- { id: "army_t2_weapon", tier: 2, kind: "str", name: "T2 Army Weapon", price: 200, bonus: 2, icon: "🗡️", note: "+2 STR per wielding soldier (Market Tier 2)" },
- { id: "army_t2_shield", tier: 2, kind: "def", name: "T2 Army Shield", price: 200, bonus: 2, icon: "🔰", note: "+2 DEF per holding defender (Market Tier 2)" },
- { id: "army_t3_weapon", tier: 3, kind: "str", name: "T3 Army Weapon", price: 500, bonus: 3, icon: "🪓", note: "+3 STR per wielding soldier (Market Tier 3)" },
- { id: "army_t3_shield", tier: 3, kind: "def", name: "T3 Army Shield", price: 500, bonus: 3, icon: "🛡️", note: "+3 DEF per holding defender (Market Tier 3)" }
+ { id: "army_t1_weapon", tier: 1, kind: "str", name: "T1 Sword",  price: 50,  bonus: 1 },
+ { id: "army_t1_shield", tier: 1, kind: "def", name: "T1 Shield", price: 50,  bonus: 1 },
+ { id: "army_t2_weapon", tier: 2, kind: "str", name: "T2 Sword",  price: 200, bonus: 2 },
+ { id: "army_t2_shield", tier: 2, kind: "def", name: "T2 Shield", price: 200, bonus: 2 },
+ { id: "army_t3_weapon", tier: 3, kind: "str", name: "T3 Sword",  price: 500, bonus: 3 },
+ { id: "army_t3_shield", tier: 3, kind: "def", name: "T3 Shield", price: 500, bonus: 3 }
  ];
 
  function getPlayerArmyGearCounts(p) {
@@ -6331,7 +7039,6 @@
 
  function renderArmyGearMarket() {
  const ctrlEl = document.getElementById("market-tier-controls");
- const sumEl = document.getElementById("armorer-equipped-summary");
  const listEl = document.getElementById("armorer-list");
  if (!listEl) return;
 
@@ -6341,38 +7048,33 @@
  const req = getBuildingUpgradeReq("market");
 
  if (ctrlEl) {
- ctrlEl.innerHTML = `<span class="badge set">Market Tier ${marketTier} / 3</span>` + (req
- ? `<button type="button" class="upgrade-btn" onclick="onUpgradeBuilding('market')" title="Upgrade Market to Tier ${req.nextTier}: ${req.crowns} ♛ (+10 citizens)">Upgrade to T${req.nextTier} (${req.crowns} ♛)</button>`
+ ctrlEl.innerHTML = `<span class="badge set">Market T${marketTier}/3</span>` + (req
+ ? `<button type="button" class="upgrade-btn" style="padding:4px 8px;font-size:0.74rem" onclick="onUpgradeBuilding('market')">Upgrade T${req.nextTier} · ${req.crowns} ♛</button>`
  : `<span class="badge on">MAX T3</span>`);
  }
 
  const g = getPlayerArmyGearCounts(p);
- if (sumEl) {
- sumEl.innerHTML = `⚔️ Weapons equipped: <strong>${g.strEq.usedTotal} / ${g.strEq.units}</strong> soldiers (${g.strEq.ownedTotal} owned${g.strEq.unused > 0 ? `, <span style="color:var(--warn)">${g.strEq.unused} unused</span>` : ""}) &nbsp;·&nbsp; 🛡️ Shields equipped: <strong>${g.defEq.usedTotal} / ${g.defEq.units}</strong> defenders (${g.defEq.ownedTotal} owned${g.defEq.unused > 0 ? `, <span style="color:var(--warn)">${g.defEq.unused} unused</span>` : ""})`;
- }
-
- const ownedMap = {
- army_t1_weapon: g.t1Sw, army_t2_weapon: g.t2Sw, army_t3_weapon: g.t3Sw,
- army_t1_shield: g.t1Sh, army_t2_shield: g.t2Sh, army_t3_shield: g.t3Sh
+ const usageMap = {
+ army_t1_weapon: { used: g.strEq.usedT1, unused: Math.max(0, g.strEq.c1 - g.strEq.usedT1) },
+ army_t2_weapon: { used: g.strEq.usedT2, unused: Math.max(0, g.strEq.c2 - g.strEq.usedT2) },
+ army_t3_weapon: { used: g.strEq.usedT3, unused: Math.max(0, g.strEq.c3 - g.strEq.usedT3) },
+ army_t1_shield: { used: g.defEq.usedT1, unused: Math.max(0, g.defEq.c1 - g.defEq.usedT1) },
+ army_t2_shield: { used: g.defEq.usedT2, unused: Math.max(0, g.defEq.c2 - g.defEq.usedT2) },
+ army_t3_shield: { used: g.defEq.usedT3, unused: Math.max(0, g.defEq.c3 - g.defEq.usedT3) }
  };
 
  listEl.innerHTML = ARMY_GEAR_CATALOG.map(it => {
  const locked = marketTier < it.tier;
- const owned = ownedMap[it.id] || 0;
- const iconHtml = GEAR_SVG_ICONS[it.id] ? renderGearIcon(it.id) : it.icon;
+ const u = usageMap[it.id] || { used: 0, unused: 0 };
  return `
- <div class="row" style="${locked ? "opacity:0.6" : ""}">
- <div style="display:flex;align-items:center;gap:10px">
- <span class="item-icon">${iconHtml}</span>
- <div>
- <strong>${it.name}</strong> <span class="badge ${locked ? "off" : "set"}">T${it.tier}</span> <span class="muted">Owned: ${owned}</span>
- <div class="muted">${it.note}</div>
+ <div class="market-row" style="${locked ? "opacity:0.55" : ""}">
+ <div style="min-width:0">
+ <strong>${it.name}</strong> <span class="muted">- ${u.used} used, ${u.unused} unused</span>
  </div>
- </div>
- <div style="display:flex;align-items:center;gap:10px">
+ <div style="display:flex;align-items:center;gap:7px;flex-shrink:0">
  <span style="color:var(--accent);font-weight:700">${it.price} ♛</span>
  ${locked
- ? `<span class="badge off">Needs Market T${it.tier}</span>`
+ ? `<span class="badge off">T${it.tier}</span>`
  : `<button type="button" onclick="onBuyArmyGear('${it.id}')" ${curCrowns < it.price ? "disabled" : ""}>Buy</button>`}
  </div>
  </div>
@@ -6400,18 +7102,16 @@
  if (qty <= 0) return;
  const rCls = meta.rarity ? `rarity-${meta.rarity}` : "";
  rows.push(`
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px;min-width:0">
  <span class="item-icon">${renderGearIcon(key, meta.icon)}</span>
- <div>
- <strong class="${rCls}">${meta.name}</strong> <span class="muted">x${qty}</span>
- <div class="muted">Sells for ${meta.sellPrice} ♛ each · ${meta.desc}</div>
+ <div style="min-width:0">
+ <strong class="${rCls}">${meta.name}</strong> <span class="muted">×${qty} · ${meta.sellPrice}♛</span>
  </div>
  </div>
- <div style="display:flex;gap:6px;flex-wrap:wrap">
- <button type="button" class="secondary" onclick="onSellWorldItem('${key}', 1, false)">Sell 1</button>
- ${meta.sellPrice < 1 && qty >= 2 ? `<button type="button" class="secondary" onclick="onSellWorldItem('${key}', 2, false)">Sell 2 (1 ♛)</button>` : ""}
- ${qty > 1 ? `<button type="button" onclick="onSellWorldItem('${key}', ${qty}, false)">Sell All (${Math.round(qty * meta.sellPrice * 100) / 100} ♛)</button>` : ""}
+ <div style="display:flex;gap:4px;flex-shrink:0">
+ <button type="button" class="secondary" onclick="onSellWorldItem('${key}', 1, false)">1</button>
+ ${qty > 1 ? `<button type="button" onclick="onSellWorldItem('${key}', ${qty}, false)">All (${Math.round(qty * meta.sellPrice * 100) / 100}♛)</button>` : ""}
  </div>
  </div>
  `);
@@ -6425,18 +7125,15 @@
  const price = it.sellPrice || 25;
  const rCls = it.rarity ? `rarity-${it.rarity}` : "";
  rows.push(`
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px;min-width:0">
  <span class="item-icon">${renderGearIcon(it)}</span>
- <div>
- <strong class="${rCls}">${it.name}</strong>
- <div class="muted">Sells for ${price} ♛</div>
+ <div style="min-width:0"><strong class="${rCls}">${it.name}</strong> <span class="muted">${price}♛</span></div>
  </div>
- </div>
- <div>
+ <div style="flex-shrink:0">
  ${isEq
- ? `<span class="badge on">EQUIPPED</span>`
- : `<button type="button" onclick="onSellWorldItem('${id}', 1, true)">Sell (${price} ♛)</button>`}
+ ? `<span class="badge on">EQ</span>`
+ : `<button type="button" onclick="onSellWorldItem('${id}', 1, true)">Sell</button>`}
  </div>
  </div>
  `);
@@ -6447,17 +7144,14 @@
  if (lastDashboard && Array.isArray(lastDashboard.inventory)) {
  lastDashboard.inventory.forEach(i => {
  rows.push(`
- <div class="row">
- <div style="display:flex;align-items:center;gap:10px">
+ <div class="market-row">
+ <div style="display:flex;align-items:center;gap:7px;min-width:0">
  <span class="item-icon">${getItemIcon(i.item_id, i.slot)}</span>
- <div>
- <strong>${i.name}</strong> <span class="muted">x${i.quantity}</span>
- <div class="muted">Sells for ${i.sell_price} ♛ each</div>
+ <div style="min-width:0"><strong>${i.name}</strong> <span class="muted">×${i.quantity} · ${i.sell_price}♛</span></div>
  </div>
- </div>
- <div style="display:flex;gap:6px">
- <button type="button" class="secondary" onclick="onSellItem('${i.item_id}', 1)">Sell 1</button>
- ${i.quantity > 1 ? `<button type="button" onclick="onSellItem('${i.item_id}', ${i.quantity})">Sell All</button>` : ""}
+ <div style="display:flex;gap:4px;flex-shrink:0">
+ <button type="button" class="secondary" onclick="onSellItem('${i.item_id}', 1)">1</button>
+ ${i.quantity > 1 ? `<button type="button" onclick="onSellItem('${i.item_id}', ${i.quantity})">All</button>` : ""}
  </div>
  </div>
  `);
@@ -6543,35 +7237,35 @@
  const totalArmyDef = armyBaseDef + heroDef;
 
  document.getElementById("info-str-units").textContent = `+${g.strEq.units}`;
- document.getElementById("info-str-army").textContent = `${g.strEq.usedT1}/${g.strEq.c1} (+${g.strEq.usedT1})`;
+ document.getElementById("info-str-army").textContent = `+${g.strEq.usedT1}`;
  const t2SwRow = document.getElementById("info-str-t2-row");
  if (t2SwRow) t2SwRow.style.display = g.strEq.c2 > 0 ? "" : "none";
- document.getElementById("info-str-army-t2").textContent = `${g.strEq.usedT2}/${g.strEq.c2} (+${g.strEq.usedT2 * 2})`;
+ document.getElementById("info-str-army-t2").textContent = `+${g.strEq.usedT2 * 2}`;
  const t3SwRow = document.getElementById("info-str-t3-row");
  if (t3SwRow) t3SwRow.style.display = g.strEq.c3 > 0 ? "" : "none";
- document.getElementById("info-str-army-t3").textContent = `${g.strEq.usedT3}/${g.strEq.c3} (+${g.strEq.usedT3 * 3})`;
+ document.getElementById("info-str-army-t3").textContent = `+${g.strEq.usedT3 * 3}`;
  const unSwRow = document.getElementById("info-str-unused-row");
  if (unSwRow) unSwRow.style.display = g.strEq.unused > 0 ? "" : "none";
- document.getElementById("info-str-unused").textContent = `${g.strEq.unused} idle`;
+ document.getElementById("info-str-unused").textContent = `${g.strEq.unused}`;
 
  document.getElementById("info-def-units").textContent = `+${g.defEq.units}`;
- document.getElementById("info-def-army").textContent = `${g.defEq.usedT1}/${g.defEq.c1} (+${g.defEq.usedT1})`;
+ document.getElementById("info-def-army").textContent = `+${g.defEq.usedT1}`;
  const t2ShRow = document.getElementById("info-def-t2-row");
  if (t2ShRow) t2ShRow.style.display = g.defEq.c2 > 0 ? "" : "none";
- document.getElementById("info-def-army-t2").textContent = `${g.defEq.usedT2}/${g.defEq.c2} (+${g.defEq.usedT2 * 2})`;
+ document.getElementById("info-def-army-t2").textContent = `+${g.defEq.usedT2 * 2}`;
  const t3ShRow = document.getElementById("info-def-t3-row");
  if (t3ShRow) t3ShRow.style.display = g.defEq.c3 > 0 ? "" : "none";
- document.getElementById("info-def-army-t3").textContent = `${g.defEq.usedT3}/${g.defEq.c3} (+${g.defEq.usedT3 * 3})`;
+ document.getElementById("info-def-army-t3").textContent = `+${g.defEq.usedT3 * 3}`;
  const unShRow = document.getElementById("info-def-unused-row");
  if (unShRow) unShRow.style.display = g.defEq.unused > 0 ? "" : "none";
- document.getElementById("info-def-unused").textContent = `${g.defEq.unused} idle`;
+ document.getElementById("info-def-unused").textContent = `${g.defEq.unused}`;
 
  document.getElementById("d-total-str").textContent = totalArmyStr;
  document.getElementById("d-total-def").textContent = totalArmyDef;
  document.getElementById("info-str-gear").textContent = `+${gearStr + heroStr}`;
- document.getElementById("info-str-total").textContent = `${totalArmyStr} (${formatAtkRange(totalArmyStr)})`;
+ document.getElementById("info-str-total").textContent = `${totalArmyStr} · ${formatAtkRange(totalArmyStr)}`;
  document.getElementById("info-def-gear").textContent = `+${gearDef + heroDef}`;
- document.getElementById("info-def-total").textContent = `${totalArmyDef} (${calcDefPct(totalArmyDef)}% DR)`;
+ document.getElementById("info-def-total").textContent = `${totalArmyDef} · ${calcDefPct(totalArmyDef)}% DR`;
  } else {
  document.getElementById("d-total-str").textContent = heroStr;
  document.getElementById("d-total-def").textContent = heroDef;
@@ -6627,7 +7321,7 @@
  <div class="row">
  <div>
  <strong>🏛️ ${mainBldgName}</strong> <span class="muted">Lvl ${player.town_level}</span>
- <div class="muted">${untrained} Untrained Citizen(s) ready · +1 / hr</div>
+ <div class="muted">${untrained} Untrained · +1/hr</div>
  </div>
  <span class="badge on">1 / HR</span>
  </div>
@@ -6648,7 +7342,7 @@
  const req = getBuildingUpgradeReq(b.key);
  if (!req) return `<span class="badge on">MAX T6</span>`;
  const title = req.relicName ? `Upgrade to T${req.nextTier}: ${req.crowns} ♛ + ${req.relicName} (+10 citizens)` : `Upgrade to T${req.nextTier}: ${req.crowns} ♛ (+10 citizens)`;
- return `<button type="button" class="upgrade-btn" title="${title}" onclick="onUpgradeBuilding('${b.key}')">Upgrade (${req.crowns}♛${req.relicName ? "+Relic" : ""})</button>`;
+ return `<button type="button" class="upgrade-btn" title="${title}" onclick="onUpgradeBuilding('${b.key}')">T${req.nextTier} · ${req.crowns}♛${req.relicName ? "+Relic" : ""}</button>`;
  })()}
  </div>
  </div>
@@ -7290,8 +7984,9 @@
  el.innerHTML = tierOrder.map(t => {
  const bosses = Object.values(RAID_BOSS_META).filter(b => b.tier === t.key);
  return `
- <div style="margin-bottom:14px">
- <div class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">${t.label}</div>
+ <div style="margin-bottom:10px">
+ <div class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px">${t.label}</div>
+ <div class="raid-boss-grid">
  ${bosses.map(b => {
  const isActive = activeIds.has(b.id);
  const downRow = raidBossStates[b.id];
@@ -7318,6 +8013,7 @@
  </div>
  `;
  }).join("")}
+ </div>
  </div>
  `;
  }).join("");
@@ -7845,11 +8541,13 @@
  const applyEvent = (ev, animate) => {
  const isPlayer = ev.actor_type === "player";
  const line = document.createElement("div");
- line.className = "log-entry " + (isPlayer ? "log-player" : "log-boss");
+ const isPowered = !isPlayer && !!ev.powered;
+ line.className = "log-entry " + (isPlayer ? "log-player" : ("log-boss" + (isPowered ? " log-powered" : "")));
  const popClass = isPlayer ? "dmg-glow-player" : "dmg-glow-enemy";
  const highlighted = String(ev.text || "").replace(/(\d+\s*(?:damage|dmg))/i, `<span class="${popClass}">$1</span>`);
  const el = document.getElementById(isPlayer ? "log-left" : "log-right");
- line.innerHTML = `<span class="badge turn">T${ev.turn}</span> ${highlighted}`;
+ const pwrTag = isPowered ? `<span class="raid-powered-tag">⚡ ${ev.skill_name || "POWERED"}</span>` : "";
+ line.innerHTML = `<span class="badge turn">T${ev.turn}</span> ${pwrTag}${highlighted}`;
  el.appendChild(line);
  el.scrollTop = el.scrollHeight;
 
@@ -7989,6 +8687,7 @@
  } else {
  badge.classList.add("hidden");
  }
+ syncMobileNavBadges();
  }
 
  async function checkAtkLogUnread() {
@@ -8130,8 +8829,8 @@
  <img class="row-avatar" src="${pSrc}" alt="${npc.name}" />
  <div>
  <strong>${npc.name}</strong> <span class="badge set">NPC</span>
- ${isHiding ? `<span class="badge hiding" data-hiding-until="${hideIso}" style="margin-left:4px">HIDING (${hideRem})</span>` : ""}
- <div class="muted">Lv.${npc.level || 5} · ATK ${formatAtkRange(npc.str)} · DEF ${npc.def} (${calcDefPct(npc.def)}% DR) · ${npc.maxHp} HP · Reward: ${npc.rewardCrowns} ♛ + ${npc.rewardCitizens} citizens + PvP XP</div>
+ ${isHiding ? `<span class="badge hiding" data-hiding-until="${hideIso}" style="margin-left:4px">HIDING ${hideRem}</span>` : ""}
+ <div class="muted">Lv.${npc.level || 5} · ATK ${formatAtkRange(npc.str)} · DEF ${npc.def} · ${calcDefPct(npc.def)}% DR · ${npc.maxHp} HP · ${npc.rewardCrowns} ♛ + ${npc.rewardCitizens} citizens + PvP XP</div>
  </div>
  </div>
  <button type="button" onclick="onAttackNpcChallenger('${npc.id}')" ${isHiding ? "disabled" : ""}>${isHiding ? "Hiding" : "Attack"}</button>
@@ -8281,7 +8980,7 @@
  ? (scry.blocked
  ? `<div class="pvp-scry-box"><span class="scry-verdict-bad">🔮 ${scry.msg}</span></div>`
  : `<div class="pvp-scry-box">
- <span>🔮 <strong>ATK ${formatAtkRange(scry.str)}</strong> · <strong>DEF ${scry.def} (${calcDefPct(scry.def)}% DR)</strong> · <strong>HP ${scry.hp}</strong> · Hero Lv.${scry.lv}</span>
+ <span>🔮 <strong>ATK ${formatAtkRange(scry.str)}</strong> · <strong>DEF ${scry.def} · ${calcDefPct(scry.def)}% DR</strong> · <strong>HP ${scry.hp}</strong> · Lv.${scry.lv}</span>
  <span class="${scry.verdict.cls}">${scry.verdict.text}</span>
  </div>`)
  : "";
@@ -8292,7 +8991,7 @@
  <span class="hero-level-crest sm" title="Hero Level ${Math.max(1, Number(p.hero_level || 1))}">${Math.max(1, Number(p.hero_level || 1))}</span>
  <div>
  <strong>${p.nickname}</strong> <span class="badge">${p.race.toUpperCase()}</span>
- ${isHiding ? `<span class="badge hiding" data-hiding-until="${p.hiding_until}" style="margin-left:4px">HIDING (${hideRem})</span>` : ""}
+ ${isHiding ? `<span class="badge hiding" data-hiding-until="${p.hiding_until}" style="margin-left:4px">HIDING ${hideRem}</span>` : ""}
  <div class="muted">Hero Lv.${Math.max(1, Number(p.hero_level || 1))} · ⚔️ Army ${typeof p.total_army_units === "number" ? p.total_army_units : ((p.strength_units || 0) + (p.defense_units || 0) + (p.scry_units || 0))} · Town ${p.town_level || 1} · ${p.crowns ?? 0} ♛${typeof p.untrained_units === "number" ? ` · ${p.untrained_units} citizens` : ""}</div>
  </div>
  </div>
@@ -8426,7 +9125,7 @@
  }
  if (friedBtn) {
  friedBtn.classList.toggle("hidden", fried <= 0);
- friedBtn.textContent = `🍗 Fried (+4 HP · ${fried})`;
+ friedBtn.textContent = `🍗 Fried (+15 HP · ${fried})`;
  friedBtn.disabled = done || fried <= 0;
  }
  }
@@ -8435,7 +9134,7 @@
  if (!_activePvp || _activePvp.finished) return;
  const rpg = window.DimForestRPG;
  if (!rpg || !rpg.consumeWorldItem) return;
- const healAmt = itemKey === "fried_beetle_leg" ? 4 : 2;
+ const healAmt = itemKey === "fried_beetle_leg" ? 15 : 2;
  if (_activePvp.aHp >= _activePvp.aMax) return;
  if (!rpg.consumeWorldItem(itemKey, 1)) return;
 
@@ -9304,25 +10003,28 @@
  // - Require at least 1 Beetle Leg (+2 HP) to survive a Goblin (11 HP, 1 ATK, 1 DEF) while naked
  // XP & leveling values remain completely untouched.
  const ENEMY_TABLE = {
- beetle:          { name: "Forest Beetle",    level: 1,  hp: 4,  atk: 1, def: 0, xp: 10,  art: ART.beetle },
- moose:           { name: "Dim Forest Moose", level: 3,  hp: 10, atk: 1, def: 0, xp: 20,  art: ART.moose },
- goblin:          { name: "Autumn Goblin",    level: 4,  hp: 11, atk: 1, def: 1, xp: 18,  art: ART.goblin },
- bubble_dragon:   { name: "Bubble Dragon",    level: 5,  hero: true, hp: 25, atk: 3, def: 2, xp: 55,  frost: true, art: ART.bubbleDragon },
- small_wolf:      { name: "Small Wolf",       level: 5,  hp: 26, atk: 3, def: 2, xp: 50,  art: ART.smallWolf },
- thorned_vine:    { name: "Thorned Vine",     level: 6,  hp: 34, atk: 4, def: 3, xp: 70,  art: ART.thornedVine },
- longthorn_plant: { name: "Longthorn Plant",  level: 10, hero: true, hp: 95, atk: 8, def: 5, xp: 180, respawnMs: 15 * 60 * 1000, art: ART.longthornPlant },
- centaur:         { name: "Dune Centaur",      level: 7,  hp: 48,  atk: 5,  def: 3, xp: 90,  humanoid: true, art: ART.centaur },
- scorpion:        { name: "Desert Scorpion",   level: 8,  hp: 56,  atk: 6,  def: 4, xp: 110, poison: true,   art: ART.scorpion },
- vulture:         { name: "Carrion Vulture",   level: 8,  hp: 54,  atk: 7,  def: 3, xp: 115,                 art: ART.vulture },
- hyena:           { name: "Sand Hyena",        level: 9,  hp: 64,  atk: 7,  def: 4, xp: 130, fanged: true,   art: ART.hyena },
- thief:           { name: "Desert Thief",      level: 10, hp: 74,  atk: 9,  def: 5, xp: 155, humanoid: true, art: ART.thief },
- sand_goblin:     { name: "Sand Goblin",       level: 11, hp: 84,  atk: 10, def: 6, xp: 180, humanoid: true, art: ART.sandGoblin },
- serpent_of_sands:{ name: "Serpent of the Sands", level: 13, hero: true, hp: 145, atk: 13, def: 7, xp: 280, poison: true, art: ART.serpentOfSands },
- ash_hound:       { name: "Ash Hound",            level: 14, hp: 135, atk: 14, def: 7,  xp: 210, fire: true, art: ART.ashHound },
- basalt_imp:      { name: "Basalt Imp",           level: 15, hp: 155, atk: 16, def: 8,  xp: 245, fire: true, art: ART.basaltImp },
- magma_beetle:    { name: "Magma Beetle",         level: 16, hp: 180, atk: 17, def: 10, xp: 285, fire: true, art: ART.magmaBeetle },
- cinder_cultist:  { name: "Cinder Cultist",       level: 17, hp: 200, atk: 20, def: 9,  xp: 330, fire: true, dark: true, art: ART.cinderCultist },
- obsidian_sentinel:{ name: "Obsidian Sentinel",   level: 19, hp: 260, atk: 23, def: 13, xp: 420, fire: true, art: ART.obsidianSentinel }
+ beetle:          { name: "Forest Beetle",    level: 4,  hp: 4,  atk: 1, def: 0, xp: 10,  art: ART.beetle },
+ moose:           { name: "Dim Forest Moose", level: 6,  hp: 10, atk: 1, def: 0, xp: 20,  art: ART.moose },
+ goblin:          { name: "Autumn Goblin",    level: 7,  hp: 11, atk: 1, def: 1, xp: 18,  art: ART.goblin },
+ bubble_dragon:   { name: "Bubble Dragon",    level: 8,  hero: true, hp: 25, atk: 3, def: 2, xp: 55,  frost: true, art: ART.bubbleDragon },
+ guardian_dim_forest: { name: "Bramblefang, Forest Warden", level: 9, hero: true, portalGuardian: true, hp: 40, atk: 5, def: 3, xp: 95, art: ART.bubbleDragon },
+ small_wolf:      { name: "Small Wolf",       level: 8,  hp: 26, atk: 3, def: 2, xp: 50,  art: ART.smallWolf },
+ thorned_vine:    { name: "Thorned Vine",     level: 9,  hp: 34, atk: 4, def: 3, xp: 70,  art: ART.thornedVine },
+ longthorn_plant: { name: "Longthorn Plant",  level: 13, hero: true, hp: 95, atk: 8, def: 5, xp: 180, respawnMs: 15 * 60 * 1000, art: ART.longthornPlant },
+ guardian_crossway_dunes: { name: "Ironbark Colossus", level: 14, hero: true, portalGuardian: true, hp: 115, atk: 10, def: 6, xp: 220, art: ART.longthornPlant },
+ centaur:         { name: "Dune Centaur",      level: 10, hp: 48,  atk: 5,  def: 3, xp: 90,  humanoid: true, art: ART.centaur },
+ scorpion:        { name: "Desert Scorpion",   level: 11, hp: 56,  atk: 6,  def: 4, xp: 110, poison: true,   art: ART.scorpion },
+ vulture:         { name: "Carrion Vulture",   level: 11, hp: 54,  atk: 7,  def: 3, xp: 115,                 art: ART.vulture },
+ hyena:           { name: "Sand Hyena",        level: 12, hp: 64,  atk: 7,  def: 4, xp: 130, fanged: true,   art: ART.hyena },
+ thief:           { name: "Desert Thief",      level: 13, hp: 74,  atk: 9,  def: 5, xp: 155, humanoid: true, art: ART.thief },
+ sand_goblin:     { name: "Sand Goblin",       level: 14, hp: 84,  atk: 10, def: 6, xp: 180, humanoid: true, art: ART.sandGoblin },
+ serpent_of_sands:{ name: "Serpent of the Sands", level: 16, hero: true, hp: 145, atk: 13, def: 7, xp: 280, poison: true, art: ART.serpentOfSands },
+ guardian_crossway_rm: { name: "Ashen Gatekeeper", level: 17, hero: true, portalGuardian: true, hp: 175, atk: 15, def: 8, xp: 340, fire: true, art: ART.obsidianSentinel },
+ ash_hound:       { name: "Ash Hound",            level: 17, hp: 135, atk: 14, def: 7,  xp: 210, fire: true, art: ART.ashHound },
+ basalt_imp:      { name: "Basalt Imp",           level: 18, hp: 155, atk: 16, def: 8,  xp: 245, fire: true, art: ART.basaltImp },
+ magma_beetle:    { name: "Magma Beetle",         level: 19, hp: 180, atk: 17, def: 10, xp: 285, fire: true, art: ART.magmaBeetle },
+ cinder_cultist:  { name: "Cinder Cultist",       level: 20, hp: 200, atk: 20, def: 9,  xp: 330, fire: true, dark: true, art: ART.cinderCultist },
+ obsidian_sentinel:{ name: "Obsidian Sentinel",   level: 22, hp: 260, atk: 23, def: 13, xp: 420, fire: true, art: ART.obsidianSentinel }
  };
 
  const state = {
@@ -9400,6 +10102,7 @@
  chestOpened: false,
  bubbleFirstKillDone: false,
  defeatedBosses: { dim_forest: false, crossway: false },
+ defeatedGuardians: {},
  discoveredRaids: {},
  discoveredTiles: {},
  respawnDurations: {},
@@ -9582,6 +10285,7 @@
  name: "Southern Path — Thorned Crossway",
  desc: "The worn brown trail leads south toward the Thorned Crossway.",
  portalTo: { zone: "thorned_crossway", x: 8, y: 5, label: "Travel to Thorned Crossway" },
+ portalGuardian: "guardian_dim_forest",
  art: ART.path
  });
 
@@ -9646,12 +10350,14 @@
  portalTo: { zone: "dim_forest", x: 5, y: 9, label: "Travel to Dim Forest" }
  });
  Object.assign(TC_MAP["3,6"], {
- portalTo: { zone: "dunes", x: 0, y: 4, label: "Travel to The Dunes" }
+ portalTo: { zone: "dunes", x: 0, y: 4, label: "Travel to The Dunes" },
+ portalGuardian: "guardian_crossway_dunes"
  });
  Object.assign(TC_MAP["5,0"], {
  name: "Portal to Red Mountains",
  desc: "Scorching ash drifts down from the crimson peaks. Step through to enter the Red Mountains.",
- portalTo: { zone: "red_mountains", x: 5, y: 9, label: "Travel to Red Mountains" }
+ portalTo: { zone: "red_mountains", x: 5, y: 9, label: "Travel to Red Mountains" },
+ portalGuardian: "guardian_crossway_rm"
  });
 
  // NPCs: Jom at (8,2), Guard Marf at (3,2)
@@ -9967,7 +10673,7 @@
 
  // === v41: Retro Pixel World Sprites & Permanent Fog of War (1-Tile Radius) ===
  const PX_PALETTE = {"K": "#121014", "W": "#f8fafc", "C": "#f5e6c8", "S": "#cbd5e1", "D": "#64748b", "G": "#4ade80", "E": "#16a34a", "L": "#bef264", "R": "#ef4444", "M": "#991b1b", "O": "#f97316", "Y": "#fde047", "A": "#f59e0b", "B": "#38bdf8", "U": "#2563eb", "P": "#c084fc", "V": "#e879f9", "T": "#d6b485", "N": "#9a5b32", "H": "#5c341d"};
- const PX_WORLD_SPRITES = {"npc_glenn": ["............", ".....WWWW...", "....WCCCCW..", ".....CCKCC..", "..HHHHWWWW..", ".HHNNNNWWTT.", ".HNNNNNCCT.T", "..HNNNNN.T..", "..NNYYNN.T..", "...NN.NN.T..", "..HH..HH.T..", "............"], "npc_parisin": ["....EEEE....", "..GGEEEEGG..", "...GKGKGG...", "....GGGG....", "...HHHHHH...", "..HHEEEEHH..", "..HHEYYEHH..", "...HHHHHH...", "...HH..HH...", "...GG..GG...", "............", "............"], "npc_jom": ["....YYYY....", "..YYYYYYYY..", "...CCCCCC..S", "...CKCCKC.SS", "....CCCC...S", "..UUNNNNUU.N", "...UUUUUU..N", "...UUYYUU..N", "...UU..UU..N", "...HH..HH..N", "............", "............"], "npc_marf": ["....SSSS...S", "...SSSSSS..S", "...SKSSKS..S", "....CCCC...N", ".DDSSSSSS..N", ".DYSUSSSS..N", ".DYSUSSSS..N", ".DD.SSSS...N", "....DD.DD..N", "...DD..DD..N", "............", "............"], "npc_maata": ["...WWWWWW...", "..WWYYYYWW..", "...TKTTKT.S.", "....TTTT..S.", "..RRRRRRRR..", "..RRYYYYRR..", "...RRRRRR...", "...RRWWWR...", "...RR..RR...", "...HH..HH...", "............", "............"], "npc_kael": ["....SSSS....", "...SCCCCS...", "...CKCCKC...", "....CCCC....", "..RRRRRRRR..", "..RRYYYYRR..", "...RRRRRR...", "...RR..RR...", "..HH....HH..", "............", "............", "............"], "npc_vexa": ["....PPPP....", "..PPPPPPPP..", "...CKCCKC...", "....CCCC..O.", "..PPPPPPOOO.", "...PPPPPP.O.", "...PPYYPP...", "...PP..PP...", "..HH....HH..", "............", "............", "............"], "npc_dorin": ["....HHHH....", "...HCCCCH...", "...CKCCKC...", "...HHHHHH...", "..DDHHHHDD..", "..DDDDDDDD.S", "...DDYYDD.SS", "...DD..DD.S.", "..HH....HH..", "............", "............", "............"], "ash_hound": ["............", ".......DD...", "..O...DKKD..", ".OO..DDDDDD.", "..DDDDDDDD..", "..DDDDDDDD..", "...DD..DD...", "...DD..DD...", "............", "............", "............", "............"], "basalt_imp": ["..D......D..", "...D.RR.D...", "...RRRRRR...", "...RYRRYR...", "....RRRR....", "..MRRRRRRM..", "...MRRRRM...", "...MM..MM...", "..DD....DD..", "............", "............", "............"], "magma_beetle": ["............", "....OOOO....", "..OOMMMMOO..", ".OMMYMMYMMO.", ".OMMMMMMMMO.", ".OOMMMMMMOO.", "..OOMMMMOO..", "...DD..DD...", "............", "............", "............", "............"], "cinder_cultist": [".....PP.....", "....PPPP....", "...PPKKPP...", "...POKKOP...", "..PPPPPPPP..", "..PPOOOOPP..", "..PPPPPPPP..", "...PP..PP...", "..MM....MM..", "............", "............", "............"], "obsidian_sentinel": ["...PPPPPP...", "..PDDDDDDP..", "..PDOOOODP..", "..PDDDDDDP..", ".PPDDRRDDPP.", "..PDDDDDDP..", "..PDDDDDDP..", "...DD..DD...", "..PP....PP..", "............", "............", "............"], "ashen_warlord": ["..Y..YY..Y..", "..RRRRRRRR..", "..RROOOORR..", ".DRRRRRRRRD.", ".DDRRYYRRDD.", "..DRRRRRRD..", "...DD..DD...", "..MM....MM..", "............", "............", "............", "............"], "magma_golem": ["...OOOOOO...", "..OMMMMMMO..", "..OMYMMYMO..", ".OOMMMMMMOO.", ".OMMOOOOOMO.", ".OMMMMMMMMO.", "..MM....MM..", "..DD....DD..", "............", "............", "............", "............"], "cinder_drake": ["..R......R..", ".RRR....RRR.", ".RROORROORR.", "..RRYRRYRR..", "...RRRRRR...", "..RROOOORR..", "...RR..RR...", "....YYYY....", "............", "............", "............", "............"], "npc_fardar": ["....CCCC....", "...CKCCKC...", "...OOOOOO..D", "..OOOOOOODD.", "..HHOOOOHH.N", "..HHNNNNHH.N", "...NNNNNN..N", "...NNYYNN...", "...HH..HH...", "...HH..HH...", "............", "............"], "beetle": ["..L......L..", "...G....G...", "....GGGG....", ".G.GEEEEG.G.", "..GEELLGG...", ".GGEELLEGG..", "..GEELLGG...", ".G.GEEEEG.G.", "..G.GGGG.G..", ".G........G.", "............", "............"], "moose": ["C..C....C..C", ".CC..NN..CC.", "..CCNNNNCC..", "....NKNN....", "..NNNNNNNN..", ".NNNNTTNNNN.", ".NNNNNNNNNN.", "..NN....NN..", "..NN....NN..", "..HH....HH..", "............", "............"], "goblin": ["............", ".GG..GG..GG.", "..GGGGGGGG..", "...GKGKGG...", "....GGGG..S.", "..OORRRRO.S.", "..OORRRRO.N.", "...RRRRRR...", "...GG..GG...", "...HH..HH...", "............", "............"], "bubble_dragon": ["..W.....B...", ".B.....BB...", "BB...BBBB..B", "BBB.BBWBBBBB", ".BBBBBBBBBB.", "..BBBBBBBB..", "...BWWBBB...", "..BB....BB..", "..B......B..", ".....W......", "............", "............"], "wild_dragon": ["R..Y....Y..R", "RR.RRRRRR.RR", "RRRRKYKRRRRR", "RRRRRRRRRRRR", ".RRROOOORRR.", "..RROOOORR..", "...RRRRRR...", "..RR.RR.RR..", ".RR..RR..RR.", ".....RR.....", "............", "............"], "chest_closed": ["............", "..YYYYYYYY..", ".YNNNNNNNNY.", ".YNNNNNNNNY.", ".YYYYYYYYYY.", ".YNNYYYYNNY.", ".YNNYKKYNNY.", ".YNNNNNNNNY.", ".YYYYYYYYYY.", "............", "............", "............"], "chest_open": ["..DDDDDDDD..", ".DHHHHHHHH..", ".DKKKKKKKKD.", ".DDDDDDDDDD.", ".DHHHHHHHH..", ".DHHDDDDHHD.", ".DHHHHHHHH..", ".DDDDDDDDDD.", "............", "............", "............", "............"], "portal": ["....BBBB....", "..BBWWWWBB..", ".BWWBBBBWWB.", ".BWBYYYYBWB.", "BWBYYWWYYBWB", "BWBYYWWYYBWB", ".BWBYYYYBWB.", ".BWWBBBBWWB.", "..BBWWWWBB..", "....BBBB....", "............", "............"], "small_wolf": ["............", "..S..S......", "..SSSS......", ".SSWSSS.....", ".SSSSSSSSS..", "..SSSSSSSSS.", "..SSDDDDSS.S", "...SS...SS..", "...SS...SS..", "...DD...DD..", "............", "............"], "thorned_vine": ["....V..V....", "..V.PPPP.V..", "...PPVVPP...", ".V.PP..PP.V.", "..PPVVVVPP..", "...PPPPPP...", "..PP.PP.PP..", ".VPP.PP.PPV.", "..PP.PP.PP..", "...PPPPPP...", "............", "............"], "longthorn_plant": [".V..V..V..V.", "..VVPPPPVV..", ".VPPYYYYPPV.", ".PPYWWWWYPP.", ".PPYRRRRRPP.", "..PPYYYYPP..", "V..PPPPPP..V", ".VV.PPPP.VV.", "..PP.PP.PP..", ".PP..PP..PP.", "............", "............"], "centaur": ["....TT...Y..", "...TKTT..Y..", "...TTTT.YY..", "...NNNNYYY..", "..NNNNN..Y..", ".NNNNNNNN...", ".NNNNTTNN...", ".NN....NN...", ".NN....NN...", ".HH....HH...", "............", "............"], "scorpion": ["......YYY...", ".......AAY..", ".AA....AA...", "A..A..AAA...", ".AA.AAAAAA..", "...AAOAOAAA.", "..A.AAAAAA.A", ".A..AAAAAA..", "....A..A..A.", "............", "............", "............"], "vulture": ["....CCC.....", "...CKCCY....", "....CCCYY...", ".DD.HHH.DD..", "DDDHHHHHDDD.", "DDHHHHHHHDD.", ".D..HHH..D..", "....HHH.....", "...Y...Y....", "............", "............", "............"], "hyena": ["............", "..T..T......", "..TTTT......", ".TTKTTT.....", ".TTTHTTTTT..", "..TTHTHHTTT.", "..TTTTTTTT.T", "...TT...TT..", "...TT...TT..", "...HH...HH..", "............", "............"], "thief": ["....RRRR....", "...RRRRRR...", "...RKYYKR...", "...RRRRRR.S.", "..HHHHHHH.S.", "..HHHRRHH.S.", "...HHHHHH.N.", "...HH..HH...", "...DD..DD...", "............", "............", "............"], "sand_goblin": ["....SSSS....", ".TT.SSSS.TT.", "..TTTTTTTT..", "...TKTKTT..N", "....TTTT..NN", "..AAANNN..N.", "..AAANNN..N.", "...NNNNNN...", "...TT..TT...", "...HH..HH...", "............", "............"], "serpent_of_sands": ["....LLLL....", "...LKLLKL...", "...LLLLGG...", ".....GGGG...", "...GGLLGGG..", "..GGYYYYGG..", "..GGGGGGGG..", "...GGLLGGGG.", "..GGGGGGGGGG", ".LLLLLLLLLL.", "............", "............"], "mossback_troll": ["...GGGGGG...", "..GGEGGEGG..", "..GWGGGGWG..", ".GGGGGGGGGG.", ".GGEEEEEEGGN", "GGGEGGGGGGGN", "GG.GGGGGG.GN", "...GGGGGG..N", "...GG..GG...", "..HHH..HHH..", "............", "............"], "ruul_the_mummy": ["...YYYYYY...", "..CCCCCCCC..", "..CCBCCCBC..", "..CCCCCCCC..", ".CCCTTTTCCC.", ".CCTTCCCTCC.", "..CCCCCCCC..", "..CCCTTTCC..", "...CC..CC...", "...TT..TT...", "............", "............"]};
+ const PX_WORLD_SPRITES = {"npc_glenn": ["............", ".....WWWW...", "....WCCCCW..", ".....CCKCC..", "..HHHHWWWW..", ".HHNNNNWWTT.", ".HNNNNNCCT.T", "..HNNNNN.T..", "..NNYYNN.T..", "...NN.NN.T..", "..HH..HH.T..", "............"], "npc_parisin": ["....EEEE....", "..GGEEEEGG..", "...GKGKGG...", "....GGGG....", "...HHHHHH...", "..HHEEEEHH..", "..HHEYYEHH..", "...HHHHHH...", "...HH..HH...", "...GG..GG...", "............", "............"], "npc_jom": ["....YYYY....", "..YYYYYYYY..", "...CCCCCC..S", "...CKCCKC.SS", "....CCCC...S", "..UUNNNNUU.N", "...UUUUUU..N", "...UUYYUU..N", "...UU..UU..N", "...HH..HH..N", "............", "............"], "npc_marf": ["....SSSS...S", "...SSSSSS..S", "...SKSSKS..S", "....CCCC...N", ".DDSSSSSS..N", ".DYSUSSSS..N", ".DYSUSSSS..N", ".DD.SSSS...N", "....DD.DD..N", "...DD..DD..N", "............", "............"], "npc_maata": ["...WWWWWW...", "..WWYYYYWW..", "...TKTTKT.S.", "....TTTT..S.", "..RRRRRRRR..", "..RRYYYYRR..", "...RRRRRR...", "...RRWWWR...", "...RR..RR...", "...HH..HH...", "............", "............"], "guardian_dim_forest": ["..G......G..", ".GGG....GGG.", ".GGEGGGGEEG.", "..GGYGGYGG..", "...GGGGGG...", "..GGRRRRGG..", "..GGEEEEGG..", "...GG..GG...", "..HH....HH..", "............", "............", "............"], "guardian_crossway_dunes": ["...HHHHHH...", "..HHEEEEHH..", "..HHEYEYHH..", ".HHNNNNNNHH.", ".HNNEEEEENH.", "..HNNNNNNH..", "..HHNNNNHH..", "...HH..HH...", "..DD....DD..", "............", "............", "............"], "guardian_crossway_rm": ["..O..YY..O..", "..MMMMMMMM..", "..MMOOOOOM..", ".DMMMMMMMMD.", ".DDMMYYMMDD.", "..DMMMMMMD..", "...DD..DD...", "..RR....RR..", "............", "............", "............"], "npc_kael": ["....SSSS....", "...SCCCCS...", "...CKCCKC...", "....CCCC....", "..RRRRRRRR..", "..RRYYYYRR..", "...RRRRRR...", "...RR..RR...", "..HH....HH..", "............", "............", "............"], "npc_vexa": ["....PPPP....", "..PPPPPPPP..", "...CKCCKC...", "....CCCC..O.", "..PPPPPPOOO.", "...PPPPPP.O.", "...PPYYPP...", "...PP..PP...", "..HH....HH..", "............", "............", "............"], "npc_dorin": ["....HHHH....", "...HCCCCH...", "...CKCCKC...", "...HHHHHH...", "..DDHHHHDD..", "..DDDDDDDD.S", "...DDYYDD.SS", "...DD..DD.S.", "..HH....HH..", "............", "............", "............"], "ash_hound": ["............", ".......DD...", "..O...DKKD..", ".OO..DDDDDD.", "..DDDDDDDD..", "..DDDDDDDD..", "...DD..DD...", "...DD..DD...", "............", "............", "............", "............"], "basalt_imp": ["..D......D..", "...D.RR.D...", "...RRRRRR...", "...RYRRYR...", "....RRRR....", "..MRRRRRRM..", "...MRRRRM...", "...MM..MM...", "..DD....DD..", "............", "............", "............"], "magma_beetle": ["............", "....OOOO....", "..OOMMMMOO..", ".OMMYMMYMMO.", ".OMMMMMMMMO.", ".OOMMMMMMOO.", "..OOMMMMOO..", "...DD..DD...", "............", "............", "............", "............"], "cinder_cultist": [".....PP.....", "....PPPP....", "...PPKKPP...", "...POKKOP...", "..PPPPPPPP..", "..PPOOOOPP..", "..PPPPPPPP..", "...PP..PP...", "..MM....MM..", "............", "............", "............"], "obsidian_sentinel": ["...PPPPPP...", "..PDDDDDDP..", "..PDOOOODP..", "..PDDDDDDP..", ".PPDDRRDDPP.", "..PDDDDDDP..", "..PDDDDDDP..", "...DD..DD...", "..PP....PP..", "............", "............", "............"], "ashen_warlord": ["..Y..YY..Y..", "..RRRRRRRR..", "..RROOOORR..", ".DRRRRRRRRD.", ".DDRRYYRRDD.", "..DRRRRRRD..", "...DD..DD...", "..MM....MM..", "............", "............", "............", "............"], "magma_golem": ["...OOOOOO...", "..OMMMMMMO..", "..OMYMMYMO..", ".OOMMMMMMOO.", ".OMMOOOOOMO.", ".OMMMMMMMMO.", "..MM....MM..", "..DD....DD..", "............", "............", "............", "............"], "cinder_drake": ["..R......R..", ".RRR....RRR.", ".RROORROORR.", "..RRYRRYRR..", "...RRRRRR...", "..RROOOORR..", "...RR..RR...", "....YYYY....", "............", "............", "............", "............"], "npc_fardar": ["....CCCC....", "...CKCCKC...", "...OOOOOO..D", "..OOOOOOODD.", "..HHOOOOHH.N", "..HHNNNNHH.N", "...NNNNNN..N", "...NNYYNN...", "...HH..HH...", "...HH..HH...", "............", "............"], "beetle": ["..L......L..", "...G....G...", "....GGGG....", ".G.GEEEEG.G.", "..GEELLGG...", ".GGEELLEGG..", "..GEELLGG...", ".G.GEEEEG.G.", "..G.GGGG.G..", ".G........G.", "............", "............"], "moose": ["C..C....C..C", ".CC..NN..CC.", "..CCNNNNCC..", "....NKNN....", "..NNNNNNNN..", ".NNNNTTNNNN.", ".NNNNNNNNNN.", "..NN....NN..", "..NN....NN..", "..HH....HH..", "............", "............"], "goblin": ["............", ".GG..GG..GG.", "..GGGGGGGG..", "...GKGKGG...", "....GGGG..S.", "..OORRRRO.S.", "..OORRRRO.N.", "...RRRRRR...", "...GG..GG...", "...HH..HH...", "............", "............"], "bubble_dragon": ["..W.....B...", ".B.....BB...", "BB...BBBB..B", "BBB.BBWBBBBB", ".BBBBBBBBBB.", "..BBBBBBBB..", "...BWWBBB...", "..BB....BB..", "..B......B..", ".....W......", "............", "............"], "wild_dragon": ["R..Y....Y..R", "RR.RRRRRR.RR", "RRRRKYKRRRRR", "RRRRRRRRRRRR", ".RRROOOORRR.", "..RROOOORR..", "...RRRRRR...", "..RR.RR.RR..", ".RR..RR..RR.", ".....RR.....", "............", "............"], "chest_closed": ["............", "..YYYYYYYY..", ".YNNNNNNNNY.", ".YNNNNNNNNY.", ".YYYYYYYYYY.", ".YNNYYYYNNY.", ".YNNYKKYNNY.", ".YNNNNNNNNY.", ".YYYYYYYYYY.", "............", "............", "............"], "chest_open": ["..DDDDDDDD..", ".DHHHHHHHH..", ".DKKKKKKKKD.", ".DDDDDDDDDD.", ".DHHHHHHHH..", ".DHHDDDDHHD.", ".DHHHHHHHH..", ".DDDDDDDDDD.", "............", "............", "............", "............"], "portal": ["....BBBB....", "..BBWWWWBB..", ".BWWBBBBWWB.", ".BWBYYYYBWB.", "BWBYYWWYYBWB", "BWBYYWWYYBWB", ".BWBYYYYBWB.", ".BWWBBBBWWB.", "..BBWWWWBB..", "....BBBB....", "............", "............"], "small_wolf": ["............", "..S..S......", "..SSSS......", ".SSWSSS.....", ".SSSSSSSSS..", "..SSSSSSSSS.", "..SSDDDDSS.S", "...SS...SS..", "...SS...SS..", "...DD...DD..", "............", "............"], "thorned_vine": ["....V..V....", "..V.PPPP.V..", "...PPVVPP...", ".V.PP..PP.V.", "..PPVVVVPP..", "...PPPPPP...", "..PP.PP.PP..", ".VPP.PP.PPV.", "..PP.PP.PP..", "...PPPPPP...", "............", "............"], "longthorn_plant": [".V..V..V..V.", "..VVPPPPVV..", ".VPPYYYYPPV.", ".PPYWWWWYPP.", ".PPYRRRRRPP.", "..PPYYYYPP..", "V..PPPPPP..V", ".VV.PPPP.VV.", "..PP.PP.PP..", ".PP..PP..PP.", "............", "............"], "centaur": ["....TT...Y..", "...TKTT..Y..", "...TTTT.YY..", "...NNNNYYY..", "..NNNNN..Y..", ".NNNNNNNN...", ".NNNNTTNN...", ".NN....NN...", ".NN....NN...", ".HH....HH...", "............", "............"], "scorpion": ["......YYY...", ".......AAY..", ".AA....AA...", "A..A..AAA...", ".AA.AAAAAA..", "...AAOAOAAA.", "..A.AAAAAA.A", ".A..AAAAAA..", "....A..A..A.", "............", "............", "............"], "vulture": ["....CCC.....", "...CKCCY....", "....CCCYY...", ".DD.HHH.DD..", "DDDHHHHHDDD.", "DDHHHHHHHDD.", ".D..HHH..D..", "....HHH.....", "...Y...Y....", "............", "............", "............"], "hyena": ["............", "..T..T......", "..TTTT......", ".TTKTTT.....", ".TTTHTTTTT..", "..TTHTHHTTT.", "..TTTTTTTT.T", "...TT...TT..", "...TT...TT..", "...HH...HH..", "............", "............"], "thief": ["....RRRR....", "...RRRRRR...", "...RKYYKR...", "...RRRRRR.S.", "..HHHHHHH.S.", "..HHHRRHH.S.", "...HHHHHH.N.", "...HH..HH...", "...DD..DD...", "............", "............", "............"], "sand_goblin": ["....SSSS....", ".TT.SSSS.TT.", "..TTTTTTTT..", "...TKTKTT..N", "....TTTT..NN", "..AAANNN..N.", "..AAANNN..N.", "...NNNNNN...", "...TT..TT...", "...HH..HH...", "............", "............"], "serpent_of_sands": ["....LLLL....", "...LKLLKL...", "...LLLLGG...", ".....GGGG...", "...GGLLGGG..", "..GGYYYYGG..", "..GGGGGGGG..", "...GGLLGGGG.", "..GGGGGGGGGG", ".LLLLLLLLLL.", "............", "............"], "mossback_troll": ["...GGGGGG...", "..GGEGGEGG..", "..GWGGGGWG..", ".GGGGGGGGGG.", ".GGEEEEEEGGN", "GGGEGGGGGGGN", "GG.GGGGGG.GN", "...GGGGGG..N", "...GG..GG...", "..HHH..HHH..", "............", "............"], "ruul_the_mummy": ["...YYYYYY...", "..CCCCCCCC..", "..CCBCCCBC..", "..CCCCCCCC..", ".CCCTTTTCCC.", ".CCTTCCCTCC.", "..CCCCCCCC..", "..CCCTTTCC..", "...CC..CC...", "...TT..TT...", "............", "............"]};
  const PX_SVG_CACHE = {};
 
  function renderPixelTileSvg(spriteId) {
@@ -10094,8 +10800,11 @@
  return { spriteId: state.chestOpened ? "chest_open" : "chest_closed", tileKey, respawnUntil: 0, respawnDur: 0 };
  }
 
- // Portals
+ // Portals (show Portal Guardian sprite with danger outline until defeated)
  if (t.portalTo || t.placeholderPortal) {
+ if (t.portalGuardian && !state.defeatedGuardians[t.portalGuardian] && PX_WORLD_SPRITES[t.portalGuardian]) {
+ return { spriteId: t.portalGuardian, tileKey, respawnUntil: 0, respawnDur: 0, isUnique: true };
+ }
  return { spriteId: "portal", tileKey, respawnUntil: 0, respawnDur: 0 };
  }
 
@@ -10477,6 +11186,9 @@
  chestOpened: !!state.chestOpened,
  bubbleFirstKillDone: !!state.bubbleFirstKillDone,
  defeatedBosses: { ...state.defeatedBosses },
+ defeatedGuardians: { ...state.defeatedGuardians },
+ dodgeChance: getLeaderStats().dodgeChance || 0,
+ fullBlockChance: getLeaderStats().fullBlockChance || 0,
  raidKills: { ...state.raidKills },
  seenScryerHints: { ...state.seenScryerHints },
  quests: { ...state.quests },
@@ -10534,6 +11246,7 @@
  state.chestOpened = false;
  state.bubbleFirstKillDone = false;
  state.defeatedBosses = { dim_forest: false, crossway: false };
+ state.defeatedGuardians = {};
  state.raidKills = {};
  state.seenScryerHints = {};
  state.quests = { glenn: "not_started", glennHelm: "not_started", parisin: "not_started", jom: "not_started", marf: "not_started", maata: "not_started", parisinDunes: "not_started", fardar1: "not_started", fardar2: "not_started", kael: "not_started", vexa: "not_started", dorin: "not_started" };
@@ -10578,6 +11291,7 @@
  }
  if (typeof saved.blockCharges === "number") state.blockCharges = Math.max(0, Math.floor(saved.blockCharges));
  state.biggerBagOwned = !!saved.biggerBagOwned;
+ if (saved.defeatedGuardians && typeof saved.defeatedGuardians === "object") state.defeatedGuardians = { ...saved.defeatedGuardians };
  if (window.setBackpackExtraSlots) window.setBackpackExtraSlots(state.biggerBagOwned ? 15 : 0);
  if (saved.zone && ZONE_MAPS[saved.zone]) state.zone = saved.zone;
  if (typeof saved.px === "number" && typeof saved.py === "number") {
@@ -10855,7 +11569,7 @@
  const eatFried = document.getElementById("df-btn-eat-fried-top");
  if (eatFried) {
  eatFried.classList.toggle("hidden", state.inventory.fried_beetle_leg <= 0);
- eatFried.textContent = `Fried Leg (+4 HP · ${state.inventory.fried_beetle_leg})`;
+ eatFried.textContent = `Fried Leg (+15 HP · ${state.inventory.fried_beetle_leg})`;
  eatFried.disabled = state.inventory.fried_beetle_leg <= 0 || state.hp >= s.maxHp;
  }
  const medHpBtn = document.getElementById("df-btn-med-hp-top");
@@ -11063,7 +11777,15 @@
  btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.openNpc('parisin_dunes')">Talk to Parisin</button>`);
  }
  if (cur.portalTo) {
+ if (cur.portalGuardian && !state.defeatedGuardians[cur.portalGuardian]) {
+ const gTpl = ENEMY_TABLE[cur.portalGuardian];
+ const gName = gTpl ? gTpl.name : "Portal Guardian";
+ const gLv = gTpl ? gTpl.level : "?";
+ btns.push(`<button type="button" class="df-btn danger" onclick="DimForestRPG.startCombat('${cur.portalGuardian}')">⚔️ Challenge Portal Guardian: ${gName} (Lv.${gLv})</button>`);
+ btns.push(`<button type="button" class="df-btn" disabled title="Defeat ${gName} to unlock this portal">🔒 ${cur.portalTo.label}</button>`);
+ } else {
  btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.travelToZone('${cur.portalTo.zone}', ${cur.portalTo.x}, ${cur.portalTo.y})">${cur.portalTo.label}</button>`);
+ }
  }
  if (cur.placeholderPortal) {
  btns.push(`<button type="button" class="df-btn" disabled>${cur.placeholderPortal}</button>`);
@@ -11246,7 +11968,7 @@
  <div class="df-choices">
  ${finished ? "" : `
  <button type="button" class="df-btn" onclick="DimForestRPG.eatBeetleLeg(true)" ${state.inventory.beetle_leg <= 0 || state.hp >= s.maxHp ? "disabled" : ""}>Eat Beetle Leg (+2 HP · ${state.inventory.beetle_leg} left)</button>
- ${state.inventory.fried_beetle_leg > 0 ? `<button type="button" class="df-btn" onclick="DimForestRPG.eatFriedBeetleLeg(true)" ${state.hp >= s.maxHp ? "disabled" : ""}>Eat Fried Leg (+4 HP · ${state.inventory.fried_beetle_leg} left)</button>` : ""}
+ ${state.inventory.fried_beetle_leg > 0 ? `<button type="button" class="df-btn" onclick="DimForestRPG.eatFriedBeetleLeg(true)" ${state.hp >= s.maxHp ? "disabled" : ""}>Eat Fried Leg (+15 HP · ${state.inventory.fried_beetle_leg} left)</button>` : ""}
  ${(state.inventory.medium_potion || 0) > 0 ? `<button type="button" class="df-btn" onclick="DimForestRPG.useMediumPotion(true)" ${state.hp >= s.maxHp ? "disabled" : ""}>Med Potion (+50% · ${state.inventory.medium_potion} left)</button>` : ""}
  ${(state.inventory.full_health_potion || 0) > 0 ? `<button type="button" class="df-btn" onclick="DimForestRPG.useFullHealthPotion(true)" ${state.hp >= s.maxHp ? "disabled" : ""}>Full HP Potion (${state.inventory.full_health_potion} left)</button>` : ""}
  ${(state.inventory.block_potion || 0) > 0 ? `<button type="button" class="df-btn" onclick="DimForestRPG.useBlockPotion(true)">Block Potion (2 hits · ${state.inventory.block_potion} left)</button>` : ""}
@@ -11773,8 +12495,8 @@
  const s = getLeaderStats();
  if (state.hp >= s.maxHp) { log("Leader HP is already full."); render(); return; }
  state.inventory.fried_beetle_leg -= 1;
- state.hp = Math.min(s.maxHp, state.hp + 4);
- log(`Ate a Fried Beetle Leg (+4 HP). Leader HP: ${state.hp}/${s.maxHp}.`);
+ state.hp = Math.min(s.maxHp, state.hp + 15);
+ log(`Ate a Fried Beetle Leg (+15 HP). Leader HP: ${state.hp}/${s.maxHp}.`);
  if (inCombat && state.enemy) {
  clearAutoBattle();
  state.combatFx = { playerCls: "", enemyCls: "", playerPop: "", enemyPop: "", healPop: "+4 HP", frostTag: "", frostMega: false, seq: state.combatFx.seq + 1 };
@@ -11867,7 +12589,13 @@
  return;
  }
  const curTile = getCurrentMap()[`${state.px},${state.py}`];
- const queue = getTileEnemyQueue(curTile);
+ const isPortalGuardian = !!(ENEMY_TABLE[type] && ENEMY_TABLE[type].portalGuardian);
+ const queue = isPortalGuardian ? [{ type, unique: false }] : getTileEnemyQueue(curTile);
+ if (isPortalGuardian && state.defeatedGuardians[type]) {
+ setNotice("The Portal Guardian here has already been defeated. The portal is open!");
+ render();
+ return;
+ }
  if (queue.length <= 0) {
  setNotice("all the enemies here are defeated, but you have the feeling they'll return soon");
  render();
@@ -12056,7 +12784,11 @@
  const dead = state.enemy;
  state.combatOutcome = "won";
  pushCombatLog(`Defeated ${dead.name}!`);
- if (dead.type === "bubble_dragon") {
+ if (dead.portalGuardian) {
+ state.defeatedGuardians[dead.type] = true;
+ pushCombatLog(`🌀 Portal unlocked! You may now travel through to the next area!`);
+ saveRpgStateLocally(true);
+ } else if (dead.type === "bubble_dragon") {
  state.bubbleDragonSummoned = false;
  if (state.enemyTileKey) {
  state.tileEnemyQueues[state.enemyTileKey] = [];
@@ -13298,10 +14030,34 @@
 
  function renderJomStart() {
  if (state.quests.jom === "completed") {
+ const legs = state.inventory.beetle_leg || 0;
+ const choices = [];
+ if (legs > 0) {
+ choices.push({
+ label: `Fry all ${legs} Beetle Leg${legs === 1 ? "" : "s"} for free (+15 HP each)`,
+ primary: true,
+ action: () => {
+ const count = state.inventory.beetle_leg || 0;
+ if (count <= 0) return closeDialogue();
+ state.inventory.beetle_leg = 0;
+ state.inventory.fried_beetle_leg = (state.inventory.fried_beetle_leg || 0) + count;
+ saveRpgStateLocally(true);
+ setNotice(`Jom fried ${count} Beetle Leg${count === 1 ? "" : "s"} into Fried Beetle Legs (+15 HP each) for free!`);
  setDialogue({
  name: "Jom",
- text: "Thanks again for those seeds, friend! The farm is already looking healthier.",
- choices: [{ label: "Glad to help.", primary: true, action: closeDialogue }]
+ text: `Fresh off the skillet! Fried up all ${count} Beetle Leg${count === 1 ? "" : "s"} for you—on the house!`,
+ choices: [{ label: "Thanks, Jom!", primary: true, action: closeDialogue }]
+ });
+ }
+ });
+ }
+ choices.push({ label: "Glad to help.", action: closeDialogue });
+ setDialogue({
+ name: "Jom",
+ text: legs > 0
+ ? `Thanks again for those seeds, friend! I see you've got ${legs} Beetle Leg${legs === 1 ? "" : "s"}—want me to fry them up for free?`
+ : "Thanks again for those seeds, friend! Bring me any Beetle Legs and I'll fry them up for free (+15 HP each).",
+ choices
  });
  return;
  }
@@ -13936,6 +14692,7 @@
  state.chestOpened = false;
  state.bubbleFirstKillDone = false;
  state.defeatedBosses = { dim_forest: false, crossway: false };
+ state.defeatedGuardians = {};
  state.discoveredRaids = {};
  state.discoveredTiles = {};
  state.respawnDurations = {};
