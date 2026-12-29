@@ -194,15 +194,15 @@ const ownedTotal = c1 + c2 + c3 + c4 + c5;
 let bonus = 0, critPct = 0, blockPct = 0, reflectPct = 0, hpBonus = 0, gemFindPct = 0;
 if (kind === "def") {
 bonus = usedT5 * 7 + usedT4 * 6 + usedT3 * 5 + usedT2 * 4 + usedT1 * 2;
-blockPct = usedT5 * 0.04 + usedT4 * 0.03 + usedT3 * 0.02 + usedT2 * 0.02 + usedT1 * 0.01;
-reflectPct = usedT5 * 0.025 + usedT4 * 0.02 + usedT3 * 0.01;
+blockPct = usedT5 * 0.008 + usedT4 * 0.006 + usedT3 * 0.004 + usedT2 * 0.003 + usedT1 * 0.002;
+reflectPct = usedT5 * 0.005 + usedT4 * 0.004 + usedT3 * 0.002;
 } else if (kind === "scry") {
 bonus = usedT3 * 3 + usedT2 * 2 + usedT1 * 1;
 hpBonus = usedT3 * 4 + usedT2 * 2 + usedT1 * 1;
 gemFindPct = (u * 0.1) + (usedTotal * 0.01);
 } else {
 bonus = usedT5 * 10 + usedT4 * 7 + usedT3 * 6 + usedT2 * 4 + usedT1 * 2;
-critPct = usedT5 * 0.09 + usedT4 * 0.09 + usedT3 * 0.03 + usedT2 * 0.02 + usedT1 * 0.01;
+critPct = usedT5 * 0.015 + usedT4 * 0.012 + usedT3 * 0.008 + usedT2 * 0.005 + usedT1 * 0.003;
 }
 return {units: u,c1,c2,c3,c4,c5,usedT1,usedT2,usedT3,usedT4,usedT5,usedTotal,ownedTotal,unused: Math.max(0,ownedTotal - usedTotal),bonus,critPct,blockPct,reflectPct,hpBonus,gemFindPct };
 }
@@ -2206,7 +2206,7 @@ const MAIN_BUILDING_TIERS = {
 7:  {citizensPerHr: 26, mineBonus: 200, crowns: 10000, relicId: "relic_venomcrown_signet" },
 8:  {citizensPerHr: 31, mineBonus: 300, crowns: 15000, relicId: "relic_gilded_halo_crest" },
 9:  {citizensPerHr: 36, mineBonus: 400, crowns: 22000, relicId: "relic_volcanic_sovereign_seal" },
-10: {citizensPerHr: 41, mineBonus: 500, crowns: 32000, relicId: "relic_pyre_dominion_core" }
+10: {citizensPerHr: 41, mineBonus: 500, crowns: 10000, relicId: "relic_pyre_dominion_core" }
 };
 function getMainBuildingInfo(tierOverride = null) {
 const tier = Math.min(10,Math.max(1,tierOverride != null ? Number(tierOverride) : getBuildingTierV57("main")));
@@ -3291,7 +3291,8 @@ const totalDef = (defCount || 0) + (g.defEq.bonus || 0) + bDef + (s.def || 1);
 const totalHp = calcArmyHp(strCount || 0, defCount || 0, scryCount || 0, s.maxHp || 10, bHp, p.untrained_units || 0, g.scryEq.hpBonus || 0);
 const rawCritPct = Math.round(((s.critChance || 0) + (g.strEq.critPct || 0)) * 1000) / 10;
 const rawBlockPct = Math.round(((s.fullBlockChance || 0) + (g.defEq.blockPct || 0) + (rKey === "orc" ? 0.01 : 0)) * 1000) / 10;
-const rawDodgePct = Math.round((s.dodgeChance || 0) * 1000) / 10;
+const scryDodgeBonus = Math.min(0.10, (scryCount || 0) * 0.0005);
+const rawDodgePct = Math.round(((s.dodgeChance || 0) + scryDodgeBonus) * 1000) / 10;
 const rawReflectPct = Math.round((g.defEq.reflectPct || 0) * 1000) / 10;
 const critPct = Math.min(75, rawCritPct);
 const blockPct = Math.min(65, rawBlockPct);
@@ -6280,12 +6281,12 @@ return cls ? `<span class="${cls}" style="font-weight:700">${l.name}</span>` : l
 }).join(", ");
 const RAID_BOSS_XP = {
 wild_dragon: 1200,mossback_troll: 1200,
-bog_hydra: 3000,mire_wraith: 3200,ruul_the_mummy: 3400,ashen_warlord: 3500,
+bog_hydra: 3000,mire_wraith: 1000,ruul_the_mummy: 3400,ashen_warlord: 3500,
 magma_golem: 6800,cinder_drake: 7200,
 groffin_the_poisonous: 9500,polarif_the_golden: 9500,
 sir_grumdor: 12000
 };
-const tierXpFallback = {easy: 1200,medium: 3200,hard: 7000,super_hard: 9500,extreme: 12000 };
+const tierXpFallback = {easy: 1200,medium: 1000,hard: 7000,super_hard: 9500,extreme: 12000 };
 const raidXp = RAID_BOSS_XP[battle.boss_id] || tierXpFallback[battle.boss_tier || "easy"] || 1200;
 if (!battle._raidXpGranted && window.DimForestRPG && window.DimForestRPG.grantRawXp) {
 battle._raidXpGranted = true;
@@ -9019,8 +9020,8 @@ thornbarks_sword: {id: "thornbarks_sword",name: "Thornbark's Sword",icon: "🗡�
 thornbarks_shield: {id: "thornbarks_shield",name: "Thornbark's Shield",icon: "🛡️",slot: "offHand",offhandEligible: true,rarity: "epic",sellPrice: 270,atk: 1,frostAtk: 0,def: 5,hp: 11,fullBlockChance: 0.01,bonusNote: "(1% chance to block all dmg)" },
 the_dune_burden: {id: "the_dune_burden",name: "The Dune Burden",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "rare",sellPrice: 130,atk: 1,frostAtk: 0,def: 0,hp: 0,dodgeChance: 0.01,bonusNote: "(1% chance to dodge)" },
 sandfire: {id: "sandfire",name: "Sandfire",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "rare",sellPrice: 145,atk: 0,frostAtk: 0,fireAtk: 2,def: 0,hp: 0 },
-vulture_chestplate: {id: "vulture_chestplate",name: "Vulture Chestplate",icon: "🦺",slot: "chest",offhandEligible: false,rarity: "epic",sellPrice: 320,atk: 0,frostAtk: 0,def: 5,hp: 5,lifestealChance: 0.05,lifestealAmt: 10,bonusNote: "(5% chance to steal 10 HP)" },
-skull_of_bones: {id: "skull_of_bones",name: "Skull of Bones",icon: "💀",slot: "head",offhandEligible: false,rarity: "epic",sellPrice: 320,atk: 0,frostAtk: 0,def: 5,hp: 5,stunChance: 0.01,bonusNote: "(1% chance to stun 1 turn)" },
+vulture_chestplate: {id: "vulture_chestplate",name: "Vulture Chestplate",icon: "🦺",slot: "chest",offhandEligible: false,rarity: "epic",sellPrice: 100,atk: 0,frostAtk: 0,def: 5,hp: 5,lifestealChance: 0.05,lifestealAmt: 10,bonusNote: "(5% chance to steal 10 HP)" },
+skull_of_bones: {id: "skull_of_bones",name: "Skull of Bones",icon: "💀",slot: "head",offhandEligible: false,rarity: "epic",sellPrice: 100,atk: 0,frostAtk: 0,def: 5,hp: 5,stunChance: 0.01,bonusNote: "(1% chance to stun 1 turn)" },
 glaives_of_ahrmatus: {id: "glaives_of_ahrmatus",name: "The Glaives of Ahrmatus",icon: "⚔️",slot: "mainHand",offhandEligible: false,twoHanded: true,rarity: "mythic",sellPrice: 1500,atk: 50,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,adaptiveAtk: 20,def: 0,hp: 0,dodgeChance: 0.10,fullBlockChance: 0.10,doubleAttackChance: 0.10,bonusNote: "(2H · +20 Adaptive Elem · 10% double · 10% block · 10% dodge)" },
 frostfang_sovereign: {id: "frostfang_sovereign",name: "Frostfang, Blade of the Sovereign",icon: "❄️",slot: "mainHand",offhandEligible: false,rarity: "legendary",sellPrice: 1000,atk: 18,frostAtk: 7,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 0,hp: 4,doubleAttackChance: 0.08,bonusNote: "(8% chance of double attack)" },
 aegis_of_the_dawn: {id: "aegis_of_the_dawn",name: "Aegis of the Dawn",icon: "☀️",slot: "offHand",offhandEligible: true,rarity: "legendary",sellPrice: 1000,atk: 0,frostAtk: 0,fireAtk: 0,holyAtk: 6,poisonAtk: 0,def: 14,hp: 32,fullBlockChance: 0.08,bonusNote: "(8% chance to block all dmg)" },
@@ -9047,15 +9048,15 @@ cold_embrace: {id: "cold_embrace",name: "Cold Embrace",icon: "🧥",slot: "chest
 slippery_sandals: {id: "slippery_sandals",name: "Slippery Sandals",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 10,rarity: "set",setId: "frostbound",sellPrice: 240,atk: 0,frostAtk: 6,frostDef: 2,def: 5,hp: 15 },
 frostbite: {id: "frostbite",name: "Frostbite",icon: "❄️",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "set",setId: "frostbound",sellPrice: 260,atk: 0,frostAtk: 6,frostDef: 2,def: 4,hp: 14 },
 cinder_shroud: {id: "cinder_shroud",name: "Cinder Shroud",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 340,atk: 0,fireAtk: 10,fireDef: 3,def: 9,hp: 25 },
-scorched_mantle: {id: "scorched_mantle",name: "Scorched Mantle",icon: "🔥",slot: "shoulder",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 320,atk: 0,fireAtk: 8,fireDef: 2,def: 7,hp: 21 },
-emberbrand_buckler: {id: "emberbrand_buckler",name: "Emberbrand Buckler",icon: "🛡️",slot: "offHand",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 320,atk: 0,fireAtk: 7,fireDef: 2,def: 10,hp: 26 },
+scorched_mantle: {id: "scorched_mantle",name: "Scorched Mantle",icon: "🔥",slot: "shoulder",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 100,atk: 0,fireAtk: 8,fireDef: 2,def: 7,hp: 21 },
+emberbrand_buckler: {id: "emberbrand_buckler",name: "Emberbrand Buckler",icon: "🛡️",slot: "offHand",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 100,atk: 0,fireAtk: 7,fireDef: 2,def: 10,hp: 26 },
 metal_club: {id: "metal_club",name: "Metal Club",icon: "🏏",slot: "mainHand",offhandEligible: false,twoHanded: true,rarity: "common",sellPrice: 15,atk: 2,def: 0,hp: 0 },
 tattered_robe: {id: "tattered_robe",name: "Tattered Robe",icon: "🧥",slot: "chest",offhandEligible: false,rarity: "common",sellPrice: 12,atk: 0,def: 1,hp: 2 },
 dirty_hood: {id: "dirty_hood",name: "Dirty Hood",icon: "🪖",slot: "head",offhandEligible: false,rarity: "common",sellPrice: 10,atk: 0,def: 0,hp: 1 },
 rusted_ring: {id: "rusted_ring",name: "Rusted Ring",icon: "💍",slot: "feet",offhandEligible: false,rarity: "common",sellPrice: 10,atk: 1,def: 0,hp: 0 },
 club_of_blood_hunger: {id: "club_of_blood_hunger",name: "Club of Blood Hunger",icon: "🏏",slot: "mainHand",offhandEligible: false,twoHanded: true,rarity: "set",setId: "blood_hunger",sellPrice: 900,atk: 32,def: 2,hp: 8 },
-robe_of_blood_hunger: {id: "robe_of_blood_hunger",name: "Robe of Blood Hunger",icon: "🧥",slot: "chest",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 800,atk: 11,def: 5,hp: 15 },
-hood_of_blood_hunger: {id: "hood_of_blood_hunger",name: "Hood of Blood Hunger",icon: "🪖",slot: "head",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 800,atk: 10,def: 3,hp: 11 },
+robe_of_blood_hunger: {id: "robe_of_blood_hunger",name: "Robe of Blood Hunger",icon: "🧥",slot: "chest",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 100,atk: 11,def: 5,hp: 15 },
+hood_of_blood_hunger: {id: "hood_of_blood_hunger",name: "Hood of Blood Hunger",icon: "🪖",slot: "head",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 100,atk: 10,def: 3,hp: 11 },
 toe_ring_of_blood_hunger: {id: "toe_ring_of_blood_hunger",name: "Toe Ring of Blood Hunger",icon: "💍",slot: "feet",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 750,atk: 9,def: 2,hp: 8 },
 briarfang_stiletto: {id: "briarfang_stiletto",name: "Briarfang Stiletto",icon: "🗡️",slot: "weapon",offhandEligible: true,reqLevel: 8,rarity: "epic",sellPrice: 240,atk: 5,frostAtk: 0,fireAtk: 0,def: 0,hp: 0,critChance: 0.04,bonusNote: "(4% crit chance · 1.75x)" },
 rimebranch_guard: {id: "rimebranch_guard",name: "Rimebranch Guard",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "epic",sellPrice: 260,atk: 2,frostAtk: 2,fireAtk: 2,def: 4,hp: 12,fullBlockChance: 0.03,bonusNote: "(3% chance to block full hit)" },
@@ -9096,7 +9097,7 @@ obsidian_sentinel:{name: "Obsidian Sentinel",level: 22,hp: 260,atk: 23,def: 13,x
 frosty_mongrel: {name: "Frosty Mongrel",level: 12,hero: true,hp: 74,atk: 8,def: 4,xp: 155,frost: true,pureElement: "frost",frostImmune: true,art: ART.frostyMongrel },
 branded: {name: "Branded",level: 19,hero: true,hp: 192,atk: 18,def: 10,xp: 310,fire: true,pureElement: "fire",fireImmune: true,art: ART.cinderCultist },
 guardian_rm_swamp: {name: "Bogrot, Mire Warden",level: 23,hero: true,portalGuardian: true,hp: 310,atk: 26,def: 14,xp: 520,poison: true,dark: true,art: ART.swampMire },
-giant_beetle: {name: "Giant Beetle",level: 24,hp: 320,atk: 27,def: 15,xp: 490,art: ART.giantBeetle },
+giant_beetle: {name: "Giant Beetle",level: 24,hp: 100,atk: 27,def: 15,xp: 490,art: ART.giantBeetle },
 zombie_soldier: {name: "Zombie Soldier",level: 26,hp: 390,atk: 31,def: 17,xp: 580,undead: true,dark: true,art: ART.zombieSoldier },
 fiery_ooze: {name: "Fiery Ooze",level: 28,hp: 460,atk: 36,def: 18,xp: 680,fire: true,firePct: 0.45,weakToFrost: true,art: ART.fieryOoze }
 };
