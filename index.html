@@ -46,6 +46,7 @@ return __origGetById(id) || __dummy;
 // Paste your Supabase Project URL and Publishable Key here:
   const SUPABASE_URL = "https://ybmadvnbucwfzcfimhln.supabase.co";
     const SUPABASE_KEY = "sb_publishable_lGOEVkrjYTfcYs0WJJv_MQ_z3X7COhb";
+
 const REALM_EPOCH = "beta-v84";
 (function enforceRealmEpoch() {
 try {
@@ -3288,11 +3289,16 @@ const bHp = typeof calcBuildingHpBonus === "function" ? calcBuildingHpBonus(getB
 const totalStr = (strCount || 0) + (g.strEq.bonus || 0) + bStr + (s.atk || 1);
 const totalDef = (defCount || 0) + (g.defEq.bonus || 0) + bDef + (s.def || 1);
 const totalHp = calcArmyHp(strCount || 0, defCount || 0, scryCount || 0, s.maxHp || 10, bHp, p.untrained_units || 0, g.scryEq.hpBonus || 0);
-const critPct = Math.round(((s.critChance || 0) + (g.strEq.critPct || 0)) * 1000) / 10;
-const blockPct = Math.round(((s.fullBlockChance || 0) + (g.defEq.blockPct || 0) + (rKey === "orc" ? 0.01 : 0)) * 1000) / 10;
-const dodgePct = Math.round((s.dodgeChance || 0) * 1000) / 10;
-const reflectPct = Math.round((g.defEq.reflectPct || 0) * 1000) / 10;
+const rawCritPct = Math.round(((s.critChance || 0) + (g.strEq.critPct || 0)) * 1000) / 10;
+const rawBlockPct = Math.round(((s.fullBlockChance || 0) + (g.defEq.blockPct || 0) + (rKey === "orc" ? 0.01 : 0)) * 1000) / 10;
+const rawDodgePct = Math.round((s.dodgeChance || 0) * 1000) / 10;
+const rawReflectPct = Math.round((g.defEq.reflectPct || 0) * 1000) / 10;
+const critPct = Math.min(75, rawCritPct);
+const blockPct = Math.min(65, rawBlockPct);
+const dodgePct = Math.min(65, rawDodgePct);
+const reflectPct = Math.min(45, rawReflectPct);
 const gemPct = Math.round((g.scryEq.gemFindPct || 0) * 100) / 100;
+const fmtCappedStat = (capped, raw, cap) => raw > cap ? `${capped}% <span class="muted" style="font-size:0.72rem">(raw ${raw}%)</span>` : `${capped}%`;
 const power = calcKingdomPowerScore(totalHp, totalStr, totalDef, critPct, blockPct, dodgePct);
 const pEl = document.getElementById("d-kingdom-power");
 if (pEl) pEl.textContent = `⚔️ ${power.toLocaleString()}`;
@@ -3302,10 +3308,10 @@ listEl.innerHTML = `
  <div class="inv-stat-box"><span>🛡️ Total DEF</span><strong>${totalDef.toLocaleString()} (${calcDefPct(totalDef)}%)</strong></div>
  <div class="inv-stat-box"><span>❤️ Total HP</span><strong>${totalHp.toLocaleString()}</strong></div>
  <div class="inv-stat-box"><span>👑 Power Score</span><strong style="color:var(--accent)">${power.toLocaleString()}</strong></div>
- <div class="inv-stat-box"><span>💥 Crit Chance</span><strong>${critPct}%</strong></div>
- <div class="inv-stat-box"><span>🧱 Block Chance</span><strong>${blockPct}%</strong></div>
- <div class="inv-stat-box"><span>💨 Dodge Chance</span><strong>${dodgePct}%</strong></div>
- <div class="inv-stat-box"><span>↩️ Reflect / 💎 Gem</span><strong>${reflectPct}% / ${gemPct}%</strong></div>
+ <div class="inv-stat-box"><span>💥 Crit Chance</span><strong>${fmtCappedStat(critPct, rawCritPct, 75)}</strong></div>
+ <div class="inv-stat-box"><span>🧱 Block Chance</span><strong>${fmtCappedStat(blockPct, rawBlockPct, 65)}</strong></div>
+ <div class="inv-stat-box"><span>💨 Dodge Chance</span><strong>${fmtCappedStat(dodgePct, rawDodgePct, 65)}</strong></div>
+ <div class="inv-stat-box"><span>↩️ Reflect / 💎 Gem</span><strong>${reflectPct}%${rawReflectPct > 45 ? ` <span class="muted" style="font-size:0.7rem">(raw ${rawReflectPct}%)</span>` : ""} / ${gemPct}%</strong></div>
  </div>
  <div class="muted" style="margin-top:6px;font-size:0.74rem">Army: ${strCount || 0} STR · ${defCount || 0} DEF · ${scryCount || 0} ${getScryerMeta(rKey).plural}</div>`;
 }
