@@ -3657,8 +3657,7 @@ if (it.holyAtk) pills.push(`<span class="inv-stat-pill holy">+${it.holyAtk} Holy
 if (it.poisonAtk) pills.push(`<span class="inv-stat-pill poison">+${it.poisonAtk} Poison ATK</span>`);
 if (it.adaptiveAtk) pills.push(`<span class="inv-stat-pill special">+${it.adaptiveAtk} 🌈 Adaptive Elem</span>`);
 if (it.def) pills.push(`<span class="inv-stat-pill">+${it.def} DEF</span>`);
-if (it.frostDef) pills.push(`<span class="inv-stat-pill frost">+${it.frostDef} Frost DEF</span>`);
-if (it.fireDef) pills.push(`<span class="inv-stat-pill fire">+${it.fireDef} Fire DEF</span>`);
+if (it.elemBlockChance) pills.push(`<span class="inv-stat-pill frost">+${Math.round(Math.min(0.02,it.elemBlockChance) * 1000) / 10}% Elem Block</span>`);
 if (it.hp) pills.push(`<span class="inv-stat-pill">+${it.hp} HP</span>`);
 if (it.poisonResistPct) pills.push(`<span class="inv-stat-pill poison">-${it.poisonResistPct}% Poison/Dark</span>`);
 if (it.twoHanded) pills.push(`<span class="inv-stat-pill special">Two-Handed</span>`);
@@ -3676,8 +3675,7 @@ it.holyAtk ? `+${it.holyAtk}✨` : "",
 it.poisonAtk ? `+${it.poisonAtk}☠` : "",
 it.adaptiveAtk ? `+${it.adaptiveAtk}🌈` : "",
 it.def ? `+${it.def} DEF` : "",
-it.frostDef ? `+${it.frostDef}❄DEF` : "",
-it.fireDef ? `+${it.fireDef}🔥DEF` : "",
+it.elemBlockChance ? `+${Math.round(Math.min(0.02,it.elemBlockChance) * 1000) / 10}%✨BLK` : "",
 it.hp ? `+${it.hp} HP` : "",
 it.poisonResistPct ? `-${it.poisonResistPct}% PSN` : ""
 ].filter(Boolean).join(" · ");
@@ -4125,7 +4123,7 @@ if (s.critChance > 0) {
 passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#eab308"><span class="rarity-legendary" style="display:inline-flex;align-items:center">💥 Crit Chance (1.75×)</span><strong class="rarity-legendary">${Math.round(s.critChance * 100)}%</strong></div>`);
 }
 if (s.fullBlockChance > 0) {
-passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("thornbarks_shield","🛡️","stat-icon-inline")}Full Block</span><strong class="rarity-epic">${Math.round(s.fullBlockChance * 100)}%</strong></div>`);
+passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("thornbarks_shield","🛡️","stat-icon-inline")}Block</span><strong class="rarity-epic">${Math.round(Math.min(0.65,s.fullBlockChance) * 1000) / 10}%</strong></div>`);
 }
 if (s.lifestealChance > 0) {
 passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#8b4eb8"><span class="rarity-epic" style="display:inline-flex;align-items:center">${renderGearIcon("vulture_chestplate","🦺","stat-icon-inline")}Lifesteal</span><strong class="rarity-epic">${Math.round(s.lifestealChance * 100)}% · +${s.lifestealAmt} HP</strong></div>`);
@@ -4153,8 +4151,7 @@ statsStrip.innerHTML = `
  <div class="inv-stat-box"><span class="muted">Health</span><strong>${snap.hp} / ${s.maxHp}</strong></div>
  <div class="inv-stat-box"><span class="muted">Attack</span><strong>${formatAtkRange(s.atk)}${elemSummary ? ` ${elemSummary}` : ""}</strong></div>
  <div class="inv-stat-box"><span class="muted">Defense</span><strong>${s.def} <span class="muted">· ${calcDefPct(s.def)}% DR</span></strong></div>
- ${s.frostDef ? `<div class="inv-stat-box"><span class="rarity-rare">❄️ Frost DEF</span><strong class="rarity-rare">${s.frostDef} · ${calcElemDefPct(s.frostDef)}% DR</strong></div>` : ""}
- ${s.fireDef ? `<div class="inv-stat-box"><span style="color:#fdba74">🔥 Fire DEF</span><strong style="color:#fdba74">${s.fireDef} · ${calcElemDefPct(s.fireDef)}% DR</strong></div>` : ""}
+ ${s.elemBlockChance > 0 ? `<div class="inv-stat-box" style="grid-column:1/-1;border-color:#2b6cb0"><span class="rarity-rare">✨ Elemental Block</span><strong class="rarity-rare">${Math.round(Math.min(0.65,s.elemBlockChance) * 1000) / 10}%</strong></div>` : ""}
  ${passiveRows.join("")}
  `;
 }
@@ -6443,7 +6440,7 @@ if (typeof ev.boss_hp === "number") curBossHp = ev.boss_hp;
 } else if (ev.target_id && state[ev.target_id]) {
 const targetObj = state[ev.target_id];
 const prevHp = targetObj.hp;
-const dealt = (ev.special === "dodge" || ev.special === "block") ? 0 : (ev.damage || Math.max(0,prevHp - (ev.target_hp ?? 0)));
+const dealt = (ev.special === "dodge") ? 0 : (ev.damage || Math.max(0,prevHp - (ev.target_hp ?? 0)));
 if (ev.target_id === currentPlayerId && _activeRaidCtx && _activeRaidCtx.potionsUsed > 0) {
 targetObj.hp = Math.max(0,prevHp - dealt);
 if ((ev.target_hp ?? 0) <= 0 && targetObj.hp > 0) divergedLive = true;
@@ -6455,7 +6452,7 @@ triggerCardFx(bossCard,"df-lunge-left","","");
 if (ev.special === "dodge") {
 triggerCardFx(document.getElementById(`raid-card-${ev.target_id}`),"","DODGE!","heal-pop");
 } else if (ev.special === "block") {
-triggerCardFx(document.getElementById(`raid-card-${ev.target_id}`),"","BLOCK!","heal-pop");
+triggerCardFx(document.getElementById(`raid-card-${ev.target_id}`),dealt ? "df-hit-player" : "",dealt ? `BLOCK! -${dealt}` : "BLOCK!","heal-pop");
 } else {
 triggerCardFx(document.getElementById(`raid-card-${ev.target_id}`),"df-hit-player",dealt ? `-${dealt}` : "","enemy-hit");
 }
@@ -6515,11 +6512,15 @@ turn: turnNum,actor_type: "boss",powered: isPowered,skill_name: isPowered ? pwrS
 special: "dodge",target_id: t.id,target_hp: t.hp,damage: 0,boss_hp: curBossHp,
 text: `${t.nickname} dodges ${battle.boss_name}'s ${isPowered ? pwrSpec.name : "attack"}!`
 });
-} else if (Math.random() < (t.block_ch || 0)) {
+} else if (Math.random() < Math.min(0.65,t.block_ch || 0)) {
+let dmg = rollCombatDamage(isPowered ? bossAtk * 1.30 : bossAtk,t.def || 0);
+if ((t.hardened_pct || 0) > 0) dmg = Math.max(1,Math.round(dmg * (1 - t.hardened_pct)));
+dmg = Math.max(1,Math.round(dmg * 0.5));
+const newHp = Math.max(0,t.hp - dmg);
 out.push({
 turn: turnNum,actor_type: "boss",powered: isPowered,skill_name: isPowered ? pwrSpec.name : "",
-special: "block",target_id: t.id,target_hp: t.hp,damage: 0,boss_hp: curBossHp,
-text: `${t.nickname} blocks ${battle.boss_name}'s ${isPowered ? pwrSpec.name : "attack"}!`
+special: "block",target_id: t.id,target_hp: newHp,damage: dmg,boss_hp: curBossHp,
+text: `🛡️ ${t.nickname} blocks ${battle.boss_name}'s ${isPowered ? pwrSpec.name : "attack"} for ${dmg} damage!`
 });
 } else {
 let dmg = rollCombatDamage(isPowered ? bossAtk * 1.30 : bossAtk,t.def || 0);
@@ -7466,11 +7467,14 @@ if (!item) return null;
 const u = Math.max(0,Number(upg) || 0);
 if (u <= 0) return item;
 const clone = {...item,name: `${item.name} +${u}` };
-["atk","frostAtk","fireAtk","holyAtk","poisonAtk","adaptiveAtk","def","frostDef","fireDef","hp"].forEach(stat => {
+["atk","frostAtk","fireAtk","holyAtk","poisonAtk","adaptiveAtk","def","hp"].forEach(stat => {
 if ((clone[stat] || 0) > 0) clone[stat] += u * 2;
 });
-["dodgeChance","doubleAttackChance","fullBlockChance","critChance","lifestealChance","stunChance"].forEach(stat => {
+["dodgeChance","doubleAttackChance","critChance","lifestealChance","stunChance"].forEach(stat => {
 if ((clone[stat] || 0) > 0) clone[stat] = Math.round((clone[stat] + 0.01 * u) * 1000) / 1000;
+});
+["fullBlockChance","elemBlockChance"].forEach(stat => {
+if ((clone[stat] || 0) > 0) clone[stat] = Math.min(0.02,Math.round((clone[stat] + 0.005 * u) * 1000) / 1000);
 });
 if (clone.crownGainPct > 0) clone.crownGainPct += u * 2;
 if (clone.poisonResistPct > 0) clone.poisonResistPct += u * 2;
@@ -7486,8 +7490,7 @@ if (item.holyAtk) parts.push(`+${item.holyAtk}✨`);
 if (item.poisonAtk) parts.push(`+${item.poisonAtk}☠`);
 if (item.adaptiveAtk) parts.push(`+${item.adaptiveAtk}🌈`);
 if (item.def) parts.push(`+${item.def} DEF`);
-if (item.frostDef) parts.push(`+${item.frostDef}❄DEF`);
-if (item.fireDef) parts.push(`+${item.fireDef}🔥DEF`);
+if (item.elemBlockChance) parts.push(`+${Math.round(Math.min(0.02,item.elemBlockChance) * 1000) / 10}% Elem Block`);
 if (item.hp) parts.push(`+${item.hp} HP`);
 if (item.poisonResistPct) parts.push(`-${item.poisonResistPct}% PSN`);
 if (item.twoHanded) parts.push("2H");
@@ -7925,7 +7928,7 @@ startPvpLiveTimers();
 function getHeroStatsForPvp() {
 const rpg = window.DimForestRPG;
 if (!rpg || !rpg.getStateSnapshot) {
-return {atk: 1,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,adaptiveAtk: 0,frostDef: 0,fireDef: 0,def: 1,maxHp: 10,dodgeChance: 0,doubleAttackChance: 0,fullBlockChance: 0,critChance: 0,crownGainPct: 0 };
+return {atk: 1,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,adaptiveAtk: 0,frostDef: 0,fireDef: 0,elemBlockChance: 0,def: 1,maxHp: 10,dodgeChance: 0,doubleAttackChance: 0,fullBlockChance: 0,critChance: 0,crownGainPct: 0 };
 }
 const snap = rpg.getStateSnapshot();
 const s = snap.stats || {};
@@ -7938,6 +7941,7 @@ poisonAtk: s.poisonAtk || 0,
 adaptiveAtk: s.adaptiveAtk || 0,
 frostDef: s.frostDef || 0,
 fireDef: s.fireDef || 0,
+elemBlockChance: s.elemBlockChance || 0,
 def: s.def || 0,
 maxHp: s.maxHp || 10,
 pvpDmgMult: s.pvpDmgMult || 1,
@@ -8178,17 +8182,7 @@ triggerCardFx(document.getElementById("pvp-def-card"),"df-hit-enemy",popTxt,"pla
 if (_activePvp.dHp <= 0) return finishLive();
 _activePvp.phase = "defender";
 } else {
-if (window.DimForestRPG && window.DimForestRPG.consumeBlockCharge && window.DimForestRPG.consumeBlockCharge()) {
-const line = document.createElement("div");
-line.className = "log-entry log-heal";
-line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> Block Potion blocked ${defName}'s attack!`;
-right.appendChild(line);
-right.scrollTop = right.scrollHeight;
-if (animate) {
-triggerCardFx(document.getElementById("pvp-def-card"),"df-lunge-left","","");
-triggerCardFx(document.getElementById("pvp-atk-card"),"","BLOCKED!","heal-pop");
-}
-} else if (heroPassives.dodgeChance > 0 && Math.random() < heroPassives.dodgeChance) {
+if (heroPassives.dodgeChance > 0 && Math.random() < heroPassives.dodgeChance) {
 const line = document.createElement("div");
 line.className = "log-entry log-heal";
 line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> You dodged ${defName}'s attack!`;
@@ -8198,15 +8192,18 @@ if (animate) {
 triggerCardFx(document.getElementById("pvp-def-card"),"df-lunge-left","","");
 triggerCardFx(document.getElementById("pvp-atk-card"),"","DODGE!","heal-pop");
 }
-} else if (heroPassives.fullBlockChance > 0 && Math.random() < heroPassives.fullBlockChance) {
+} else if ((window.DimForestRPG && window.DimForestRPG.consumeBlockCharge && window.DimForestRPG.consumeBlockCharge()) || (heroPassives.fullBlockChance > 0 && Math.random() < Math.min(0.65,heroPassives.fullBlockChance))) {
+const dmg = Math.max(1,Math.round(rollDmg(cfg.defender_str,cfg.attacker_def,false) * 0.5));
+_activePvp.aHp = Math.max(0,_activePvp.aHp - dmg);
 const line = document.createElement("div");
 line.className = "log-entry log-heal";
-line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> Thornbark's Shield blocked ${defName}'s attack!`;
+line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> 🛡️ Blocked! ${defName} deals <span class="dmg-glow-enemy">${dmg} damage</span> to you`;
 right.appendChild(line);
 right.scrollTop = right.scrollHeight;
+setHpBar(document.getElementById("pvp-atk-hp-bar"),document.getElementById("pvp-atk-hp-text"),_activePvp.aHp,_activePvp.aMax);
 if (animate) {
 triggerCardFx(document.getElementById("pvp-def-card"),"df-lunge-left","","");
-triggerCardFx(document.getElementById("pvp-atk-card"),"","BLOCK!","heal-pop");
+triggerCardFx(document.getElementById("pvp-atk-card"),"df-hit-player",`BLOCK! -${dmg}`,"heal-pop");
 }
 } else {
 const dmg = rollDmg(cfg.defender_str,cfg.attacker_def,false);
@@ -8267,10 +8264,12 @@ log.push({
 turn,actor_type: "defender",damage: 0,attacker_hp: aHp,defender_hp: dHp,special: "dodge",
 text: `You dodged ${defenderName}'s attack!`
 });
-} else if (hpv.fullBlockChance > 0 && Math.random() < hpv.fullBlockChance) {
+} else if (hpv.fullBlockChance > 0 && Math.random() < Math.min(0.65,hpv.fullBlockChance)) {
+const dmgD = Math.max(1,Math.round(rollDmg(defStats.str,atkStats.def,false) * 0.5));
+aHp = Math.max(0,aHp - dmgD);
 log.push({
-turn,actor_type: "defender",damage: 0,attacker_hp: aHp,defender_hp: dHp,special: "block",
-text: `Thornbark's Shield blocked ${defenderName}'s attack!`
+turn,actor_type: "defender",damage: dmgD,attacker_hp: aHp,defender_hp: dHp,special: "block",
+text: `🛡️ Blocked! ${defenderName}'s army does ${dmgD} damage to you`
 });
 } else {
 const dmgD = rollDmg(defStats.str,atkStats.def,false);
@@ -9033,14 +9032,14 @@ vineweave_jerkin: {id: "vineweave_jerkin",name: "Vineweave Jerkin",icon: "🧥",
 goblin_lords_helm: {id: "goblin_lords_helm",name: "The Goblin Lord's Helm",icon: "👑",slot: "head",offhandEligible: false,rarity: "epic",sellPrice: 240,atk: 2,frostAtk: 0,def: 4,hp: 11,dodgeChance: 0.01,bonusNote: "(1% chance to dodge)" },
 goblin_lords_boots: {id: "goblin_lords_boots",name: "The Goblin Lord's Boots",icon: "🥾",slot: "feet",offhandEligible: false,rarity: "epic",sellPrice: 220,atk: 2,frostAtk: 0,def: 3,hp: 9,crownGainPct: 2,bonusNote: "(+2% crown gain)" },
 thornbarks_sword: {id: "thornbarks_sword",name: "Thornbark's Sword",icon: "🗡️",slot: "mainHand",offhandEligible: false,rarity: "epic",sellPrice: 280,atk: 5,frostAtk: 0,def: 1,hp: 4,doubleAttackChance: 0.02,bonusNote: "(2% chance of double attack)" },
-thornbarks_shield: {id: "thornbarks_shield",name: "Thornbark's Shield",icon: "🛡️",slot: "offHand",offhandEligible: true,rarity: "epic",sellPrice: 270,atk: 1,frostAtk: 0,def: 5,hp: 11,fullBlockChance: 0.01,bonusNote: "(1% chance to block all dmg)" },
+thornbarks_shield: {id: "thornbarks_shield",name: "Thornbark's Shield",icon: "🛡️",slot: "offHand",offhandEligible: true,rarity: "epic",sellPrice: 270,atk: 1,frostAtk: 0,def: 5,hp: 11,fullBlockChance: 0.01,bonusNote: "(1% chance to block)" },
 the_dune_burden: {id: "the_dune_burden",name: "The Dune Burden",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "rare",sellPrice: 130,atk: 1,frostAtk: 0,def: 0,hp: 0,dodgeChance: 0.01,bonusNote: "(1% chance to dodge)" },
 sandfire: {id: "sandfire",name: "Sandfire",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "rare",sellPrice: 145,atk: 0,frostAtk: 0,fireAtk: 2,def: 0,hp: 0 },
 vulture_chestplate: {id: "vulture_chestplate",name: "Vulture Chestplate",icon: "🦺",slot: "chest",offhandEligible: false,rarity: "epic",sellPrice: 100,atk: 0,frostAtk: 0,def: 5,hp: 5,lifestealChance: 0.05,lifestealAmt: 10,bonusNote: "(5% chance to steal 10 HP)" },
 skull_of_bones: {id: "skull_of_bones",name: "Skull of Bones",icon: "💀",slot: "head",offhandEligible: false,rarity: "epic",sellPrice: 100,atk: 0,frostAtk: 0,def: 5,hp: 5,stunChance: 0.01,bonusNote: "(1% chance to stun 1 turn)" },
-glaives_of_ahrmatus: {id: "glaives_of_ahrmatus",name: "The Glaives of Ahrmatus",icon: "⚔️",slot: "mainHand",offhandEligible: false,twoHanded: true,rarity: "mythic",sellPrice: 1500,atk: 50,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,adaptiveAtk: 20,def: 0,hp: 0,dodgeChance: 0.10,fullBlockChance: 0.10,doubleAttackChance: 0.10,bonusNote: "(2H · +20 Adaptive Elem · 10% double · 10% block · 10% dodge)" },
+glaives_of_ahrmatus: {id: "glaives_of_ahrmatus",name: "The Glaives of Ahrmatus",icon: "⚔️",slot: "mainHand",offhandEligible: false,twoHanded: true,rarity: "mythic",sellPrice: 1500,atk: 50,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,adaptiveAtk: 20,def: 0,hp: 0,dodgeChance: 0.10,fullBlockChance: 0.02,doubleAttackChance: 0.10,bonusNote: "(2H · +20 Adaptive Elem · 10% double · 2% block · 10% dodge)" },
 frostfang_sovereign: {id: "frostfang_sovereign",name: "Frostfang, Blade of the Sovereign",icon: "❄️",slot: "mainHand",offhandEligible: false,rarity: "legendary",sellPrice: 1000,atk: 18,frostAtk: 7,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 0,hp: 4,doubleAttackChance: 0.08,bonusNote: "(8% chance of double attack)" },
-aegis_of_the_dawn: {id: "aegis_of_the_dawn",name: "Aegis of the Dawn",icon: "☀️",slot: "offHand",offhandEligible: true,rarity: "legendary",sellPrice: 1000,atk: 0,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 14,hp: 32,fullBlockChance: 0.08,bonusNote: "(8% chance to block all dmg)" },
+aegis_of_the_dawn: {id: "aegis_of_the_dawn",name: "Aegis of the Dawn",icon: "☀️",slot: "offHand",offhandEligible: true,rarity: "legendary",sellPrice: 1000,atk: 0,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 14,hp: 32,fullBlockChance: 0.02,bonusNote: "(2% chance to block)" },
 emberheart_cuirass: {id: "emberheart_cuirass",name: "Emberheart Cuirass",icon: "🔥",slot: "chest",offhandEligible: false,rarity: "legendary",sellPrice: 1000,atk: 0,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 16,hp: 40,lifestealChance: 0.08,lifestealAmt: 15,bonusNote: "(8% chance to steal 15 HP)" },
 venomfang_medallion: {id: "venomfang_medallion",name: "Medallion of the Pale Viper",icon: "☠️",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "legendary",sellPrice: 1000,atk: 6,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 8,def: 6,hp: 20,stunChance: 0.06,bonusNote: "(6% chance to stun 1 turn)" },
 serpent_helm: {id: "serpent_helm",name: "Serpent Helm",icon: "🐍",slot: "head",offhandEligible: false,rarity: "uncommon",sellPrice: 60,atk: 0,frostAtk: 0,def: 0,hp: 0,poisonResistPct: 10,bonusNote: "(Reduce poison/dark dmg 10%)" },
@@ -9048,24 +9047,24 @@ serpent_chest: {id: "serpent_chest",name: "Serpent Chestguard",icon: "🐍",slot
 serpent_shoulder: {id: "serpent_shoulder",name: "Serpent Pauldrons",icon: "🐍",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "uncommon",sellPrice: 60,atk: 0,frostAtk: 0,def: 0,hp: 0,poisonResistPct: 10,bonusNote: "(Reduce poison/dark dmg 10%)" },
 serpent_boots: {id: "serpent_boots",name: "Serpent Boots",icon: "🐍",slot: "feet",offhandEligible: false,rarity: "uncommon",sellPrice: 60,atk: 0,frostAtk: 0,def: 0,hp: 0,poisonResistPct: 10,bonusNote: "(Reduce poison/dark dmg 10%)" },
 cinder_fang_blade: {id: "cinder_fang_blade",name: "Cinder Fang Blade",icon: "🗡️",slot: "mainHand",offhandEligible: false,reqLevel: 14,rarity: "rare",sellPrice: 220,atk: 9,frostAtk: 0,fireAtk: 4,def: 0,hp: 6 },
-basalt_bulwark: {id: "basalt_bulwark",name: "Basalt Bulwark",icon: "🛡️",slot: "offHand",offhandEligible: false,reqLevel: 14,rarity: "rare",sellPrice: 220,atk: 0,frostAtk: 0,def: 9,hp: 21,fullBlockChance: 0.04,bonusNote: "(4% chance to block full hit)" },
+basalt_bulwark: {id: "basalt_bulwark",name: "Basalt Bulwark",icon: "🛡️",slot: "offHand",offhandEligible: false,reqLevel: 14,rarity: "rare",sellPrice: 220,atk: 0,frostAtk: 0,def: 9,hp: 21,fullBlockChance: 0.02,bonusNote: "(2% chance to block)" },
 ashen_mantle: {id: "ashen_mantle",name: "Ashen Mantle",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 14,rarity: "epic",sellPrice: 360,atk: 4,frostAtk: 0,fireAtk: 0,def: 6,hp: 18 },
 volcanic_greaves: {id: "volcanic_greaves",name: "Volcanic Greaves",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 15,rarity: "epic",sellPrice: 380,atk: 3,frostAtk: 0,def: 7,hp: 22,crownGainPct: 12,bonusNote: "(+12% Crown gain)" },
 crown_of_embers: {id: "crown_of_embers",name: "Crown of Embers",icon: "👑",slot: "head",offhandEligible: false,reqLevel: 16,rarity: "epic",sellPrice: 440,atk: 5,frostAtk: 0,fireAtk: 0,def: 8,hp: 26,stunChance: 0.05,bonusNote: "(5% chance to stun 1 turn)" },
 magmaforged_pauldrons: {id: "magmaforged_pauldrons",name: "Magmaforged Pauldrons",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 6,frostAtk: 0,fireAtk: 0,def: 10,hp: 32 },
-caldera_stompers: {id: "caldera_stompers",name: "Caldera Stompers",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 5,frostAtk: 0,def: 11,hp: 34,fullBlockChance: 0.04,bonusNote: "(4% chance to block full hit)" },
+caldera_stompers: {id: "caldera_stompers",name: "Caldera Stompers",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 5,frostAtk: 0,def: 11,hp: 34,fullBlockChance: 0.02,bonusNote: "(2% chance to block)" },
 drakewing_visor: {id: "drakewing_visor",name: "Drakewing Visor",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 7,frostAtk: 0,fireAtk: 0,def: 10,hp: 30,stunChance: 0.06,bonusNote: "(6% chance to stun 1 turn)" },
-ashen_scale_buckler: {id: "ashen_scale_buckler",name: "Ashen Scale Buckler",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 13,hp: 36,fullBlockChance: 0.06,bonusNote: "(6% chance to block full hit)" },
+ashen_scale_buckler: {id: "ashen_scale_buckler",name: "Ashen Scale Buckler",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 13,hp: 36,fullBlockChance: 0.02,bonusNote: "(2% chance to block)" },
 pyre_heart_amulet: {id: "pyre_heart_amulet",name: "Pyre Heart Amulet",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 9,frostAtk: 0,fireAtk: 12,def: 8,hp: 35,lifestealChance: 0.10,lifestealAmt: 20,bonusNote: "(10% chance to steal 20 HP)" },
 obsidian_greatsword: {id: "obsidian_greatsword",name: "Obsidian Greatsword",icon: "⚔️",slot: "mainHand",offhandEligible: false,twoHanded: true,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 28,frostAtk: 0,fireAtk: 10,def: 7,hp: 28,doubleAttackChance: 0.10,bonusNote: "(2H · 10% chance to strike twice)" },
-heart_of_the_caldera: {id: "heart_of_the_caldera",name: "Heart of the Caldera",icon: "🌋",slot: "chest",offhandEligible: false,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 0,frostAtk: 0,fireAtk: 0,def: 20,fireDef: 5,hp: 55,lifestealChance: 0.10,lifestealAmt: 22,bonusNote: "(10% chance to steal 22 HP)" },
+heart_of_the_caldera: {id: "heart_of_the_caldera",name: "Heart of the Caldera",icon: "🌋",slot: "chest",offhandEligible: false,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 0,frostAtk: 0,fireAtk: 0,def: 20,elemBlockChance: 0.02,hp: 55,lifestealChance: 0.10,lifestealAmt: 22,bonusNote: "(10% chance to steal 22 HP)" },
 cinderclaw_blade: {id: "cinderclaw_blade",name: "Cinderclaw Blade",icon: "🗡️",slot: "mainHand",offhandEligible: false,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 22,frostAtk: 0,fireAtk: 11,def: 0,hp: 6,doubleAttackChance: 0.08,dodgeChance: 0.05,bonusNote: "(8% double atk · 5% dodge)" },
-cold_embrace: {id: "cold_embrace",name: "Cold Embrace",icon: "🧥",slot: "chest",offhandEligible: false,reqLevel: 10,rarity: "set",setId: "frostbound",sellPrice: 280,atk: 0,frostAtk: 0,frostDef: 3,def: 8,hp: 22 },
-slippery_sandals: {id: "slippery_sandals",name: "Slippery Sandals",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 10,rarity: "set",setId: "frostbound",sellPrice: 240,atk: 0,frostAtk: 0,frostDef: 2,def: 5,hp: 15 },
-frostbite: {id: "frostbite",name: "Frostbite",icon: "❄️",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "set",setId: "frostbound",sellPrice: 260,atk: 0,frostAtk: 6,frostDef: 2,def: 4,hp: 14 },
-cinder_shroud: {id: "cinder_shroud",name: "Cinder Shroud",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 340,atk: 0,fireAtk: 0,fireDef: 3,def: 9,hp: 25 },
-scorched_mantle: {id: "scorched_mantle",name: "Scorched Mantle",icon: "🔥",slot: "shoulder",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 100,atk: 0,fireAtk: 0,fireDef: 2,def: 7,hp: 21 },
-emberbrand_buckler: {id: "emberbrand_buckler",name: "Emberbrand Buckler",icon: "🛡️",slot: "offHand",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 100,atk: 0,fireAtk: 0,fireDef: 2,def: 10,hp: 26 },
+cold_embrace: {id: "cold_embrace",name: "Cold Embrace",icon: "🧥",slot: "chest",offhandEligible: false,reqLevel: 10,rarity: "set",setId: "frostbound",sellPrice: 280,atk: 0,frostAtk: 0,elemBlockChance: 0.015,def: 8,hp: 22 },
+slippery_sandals: {id: "slippery_sandals",name: "Slippery Sandals",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 10,rarity: "set",setId: "frostbound",sellPrice: 240,atk: 0,frostAtk: 0,elemBlockChance: 0.01,def: 5,hp: 15 },
+frostbite: {id: "frostbite",name: "Frostbite",icon: "❄️",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "set",setId: "frostbound",sellPrice: 260,atk: 0,frostAtk: 6,elemBlockChance: 0.01,def: 4,hp: 14 },
+cinder_shroud: {id: "cinder_shroud",name: "Cinder Shroud",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 340,atk: 0,fireAtk: 0,elemBlockChance: 0.015,def: 9,hp: 25 },
+scorched_mantle: {id: "scorched_mantle",name: "Scorched Mantle",icon: "🔥",slot: "shoulder",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 100,atk: 0,fireAtk: 0,elemBlockChance: 0.01,def: 7,hp: 21 },
+emberbrand_buckler: {id: "emberbrand_buckler",name: "Emberbrand Buckler",icon: "🛡️",slot: "offHand",offhandEligible: false,reqLevel: 16,rarity: "set",setId: "emberbrand",sellPrice: 100,atk: 0,fireAtk: 0,elemBlockChance: 0.01,def: 10,hp: 26 },
 metal_club: {id: "metal_club",name: "Metal Club",icon: "🏏",slot: "mainHand",offhandEligible: false,twoHanded: true,rarity: "common",sellPrice: 15,atk: 2,def: 0,hp: 0 },
 tattered_robe: {id: "tattered_robe",name: "Tattered Robe",icon: "🧥",slot: "chest",offhandEligible: false,rarity: "common",sellPrice: 12,atk: 0,def: 1,hp: 2 },
 dirty_hood: {id: "dirty_hood",name: "Dirty Hood",icon: "🪖",slot: "head",offhandEligible: false,rarity: "common",sellPrice: 10,atk: 0,def: 0,hp: 1 },
@@ -9075,17 +9074,17 @@ robe_of_blood_hunger: {id: "robe_of_blood_hunger",name: "Robe of Blood Hunger",i
 hood_of_blood_hunger: {id: "hood_of_blood_hunger",name: "Hood of Blood Hunger",icon: "🪖",slot: "head",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 100,atk: 10,def: 3,hp: 11,lifestealChance: 0.06,lifestealAmt: 8,lowHpFrenzyPct: 0.08,lowHpFrenzyThreshold: 0.40,bonusNote: "(6% steal 8 HP · +8% ATK <40% HP)" },
 toe_ring_of_blood_hunger: {id: "toe_ring_of_blood_hunger",name: "Toe Ring of Blood Hunger",icon: "💍",slot: "feet",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 750,atk: 9,def: 2,hp: 8,lifestealChance: 0.06,lifestealAmt: 8,lowHpFrenzyPct: 0.08,lowHpFrenzyThreshold: 0.40,bonusNote: "(6% steal 8 HP · +8% ATK <40% HP)" },
 briarfang_stiletto: {id: "briarfang_stiletto",name: "Briarfang Stiletto",icon: "🗡️",slot: "weapon",offhandEligible: true,reqLevel: 8,rarity: "epic",sellPrice: 240,atk: 5,frostAtk: 0,fireAtk: 0,def: 0,hp: 0,critChance: 0.04,bonusNote: "(4% crit chance · 1.75x)" },
-rimebranch_guard: {id: "rimebranch_guard",name: "Rimebranch Guard",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "epic",sellPrice: 260,atk: 2,frostAtk: 0,fireAtk: 0,def: 4,hp: 12,fullBlockChance: 0.03,bonusNote: "(3% chance to block full hit)" },
-heartwood_bastion: {id: "heartwood_bastion",name: "Heartwood Bastion",icon: "🛡️",slot: "chest",offhandEligible: false,reqLevel: 11,rarity: "legendary",sellPrice: 650,atk: 0,frostAtk: 0,fireAtk: 0,def: 11,hp: 28,fullBlockChance: 0.06,critChance: 0.03,bonusNote: "(6% full block · 3% crit)" },
+rimebranch_guard: {id: "rimebranch_guard",name: "Rimebranch Guard",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "epic",sellPrice: 260,atk: 2,frostAtk: 0,fireAtk: 0,def: 4,hp: 12,fullBlockChance: 0.02,bonusNote: "(2% chance to block)" },
+heartwood_bastion: {id: "heartwood_bastion",name: "Heartwood Bastion",icon: "🛡️",slot: "chest",offhandEligible: false,reqLevel: 11,rarity: "legendary",sellPrice: 650,atk: 0,frostAtk: 0,fireAtk: 0,def: 11,hp: 28,fullBlockChance: 0.02,critChance: 0.03,bonusNote: "(2% block · 3% crit)" },
 thornfrost_cleaver: {id: "thornfrost_cleaver",name: "Thornfrost Cleaver",icon: "🪓",slot: "mainHand",offhandEligible: false,reqLevel: 12,rarity: "legendary",sellPrice: 680,atk: 12,frostAtk: 4,fireAtk: 4,def: 0,hp: 8,critChance: 0.06,bonusNote: "(6% crit chance · 1.75x)" },
 glacier_cinder_treads: {id: "glacier_cinder_treads",name: "Glacier-Cinder Treads",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 16,rarity: "epic",sellPrice: 400,atk: 4,frostAtk: 0,fireAtk: 0,def: 8,hp: 24,critChance: 0.04,bonusNote: "(4% crit chance · 1.75x)" },
-obsidian_bulwark_helm: {id: "obsidian_bulwark_helm",name: "Obsidian Bulwark Helm",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 17,rarity: "epic",sellPrice: 420,atk: 2,frostAtk: 0,fireAtk: 0,def: 11,fireDef: 2,hp: 30,fullBlockChance: 0.05,bonusNote: "(5% chance to block full hit)" },
+obsidian_bulwark_helm: {id: "obsidian_bulwark_helm",name: "Obsidian Bulwark Helm",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 17,rarity: "epic",sellPrice: 420,atk: 2,frostAtk: 0,fireAtk: 0,def: 11,elemBlockChance: 0.01,hp: 30,fullBlockChance: 0.02,bonusNote: "(2% chance to block)" },
 shatterflame_pendant: {id: "shatterflame_pendant",name: "Shatterflame Pendant",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 18,rarity: "legendary",sellPrice: 920,atk: 7,frostAtk: 6,fireAtk: 6,def: 7,hp: 26,critChance: 0.08,bonusNote: "(8% crit chance · 1.75x)" },
-aegis_of_frozen_magma: {id: "aegis_of_frozen_magma",name: "Aegis of Frozen Magma",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 19,rarity: "legendary",sellPrice: 960,atk: 0,frostAtk: 0,fireAtk: 0,def: 16,frostDef: 3,fireDef: 3,hp: 42,fullBlockChance: 0.09,bonusNote: "(9% chance to block full hit)" },
+aegis_of_frozen_magma: {id: "aegis_of_frozen_magma",name: "Aegis of Frozen Magma",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 19,rarity: "legendary",sellPrice: 960,atk: 0,frostAtk: 0,fireAtk: 0,def: 16,elemBlockChance: 0.02,hp: 42,fullBlockChance: 0.02,bonusNote: "(2% chance to block)" },
 mireglass_dirk: {id: "mireglass_dirk",name: "Mireglass Dirk",icon: "🗡️",slot: "weapon",offhandEligible: true,reqLevel: 22,rarity: "epic",sellPrice: 520,atk: 13,frostAtk: 5,fireAtk: 5,def: 0,hp: 0,critChance: 0.06,bonusNote: "(6% crit chance · 1.75x)" },
-bog_iron_pauldrons: {id: "bog_iron_pauldrons",name: "Bog-Iron Pauldrons",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 23,rarity: "epic",sellPrice: 540,atk: 5,frostAtk: 0,fireAtk: 0,def: 14,frostDef: 3,fireDef: 3,hp: 38,fullBlockChance: 0.06,bonusNote: "(6% chance to block full hit)" },
+bog_iron_pauldrons: {id: "bog_iron_pauldrons",name: "Bog-Iron Pauldrons",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 23,rarity: "epic",sellPrice: 540,atk: 5,frostAtk: 0,fireAtk: 0,def: 14,elemBlockChance: 0.02,hp: 38,fullBlockChance: 0.02,bonusNote: "(2% chance to block)" },
 frostfire_executioner: {id: "frostfire_executioner",name: "Frostfire Executioner",icon: "🪓",slot: "mainHand",offhandEligible: false,twoHanded: true,reqLevel: 25,rarity: "legendary",sellPrice: 1150,atk: 24,frostAtk: 9,fireAtk: 9,def: 0,hp: 20,critChance: 0.12,bonusNote: "(2H · 12% crit chance · 1.75x)" },
-sunken_sovereigns_plate: {id: "sunken_sovereigns_plate",name: "Sunken Sovereign's Plate",icon: "🦺",slot: "chest",offhandEligible: false,reqLevel: 25,rarity: "legendary",sellPrice: 1150,atk: 4,frostAtk: 0,fireAtk: 0,def: 22,frostDef: 4,fireDef: 4,hp: 52,fullBlockChance: 0.10,critChance: 0.05,bonusNote: "(10% full block · 5% crit)" },
+sunken_sovereigns_plate: {id: "sunken_sovereigns_plate",name: "Sunken Sovereign's Plate",icon: "🦺",slot: "chest",offhandEligible: false,reqLevel: 25,rarity: "legendary",sellPrice: 1150,atk: 4,frostAtk: 0,fireAtk: 0,def: 22,elemBlockChance: 0.02,hp: 52,fullBlockChance: 0.02,critChance: 0.05,bonusNote: "(2% block · 5% crit)" },
 };
 const ENEMY_TABLE = {
 beetle: {name: "Forest Beetle",level: 4,hp: 4,atk: 1,def: 0,xp: 10,art: ART.beetle },
@@ -9744,11 +9743,14 @@ if (!base) return null;
 const upg = state.gearUpgrades[id] || 0;
 if (upg <= 0) return base;
 const clone = {...base,upgradeLevel: upg,name: `${base.name} +${upg}` };
-["atk","frostAtk","fireAtk","holyAtk","poisonAtk","adaptiveAtk","def","frostDef","fireDef","hp"].forEach(stat => {
+["atk","frostAtk","fireAtk","holyAtk","poisonAtk","adaptiveAtk","def","hp"].forEach(stat => {
 if ((clone[stat] || 0) > 0) clone[stat] += upg * 2;
 });
-["dodgeChance","doubleAttackChance","fullBlockChance","critChance","lifestealChance","stunChance"].forEach(stat => {
+["dodgeChance","doubleAttackChance","critChance","lifestealChance","stunChance"].forEach(stat => {
 if ((clone[stat] || 0) > 0) clone[stat] = Math.round((clone[stat] + 0.01 * upg) * 1000) / 1000;
+});
+["fullBlockChance","elemBlockChance"].forEach(stat => {
+if ((clone[stat] || 0) > 0) clone[stat] = Math.min(0.02,Math.round((clone[stat] + 0.005 * upg) * 1000) / 1000);
 });
 if (clone.crownGainPct > 0) clone.crownGainPct += upg * 2;
 if (clone.poisonResistPct > 0) clone.poisonResistPct += upg * 2;
@@ -9942,7 +9944,7 @@ render();
 }
 function getLeaderStats() {
 let bonusHp = 0,bonusAtk = 0,bonusFrost = 0,bonusFire = 0,bonusHoly = 0,bonusPoison = 0,bonusAdaptive = 0,bonusDef = 0,bonusFrostDef = 0,bonusFireDef = 0;
-let dodgeChance = 0,doubleAttackChance = 0,fullBlockChance = 0,critChance = 0,crownGainPct = 0;
+let dodgeChance = 0,doubleAttackChance = 0,fullBlockChance = 0,elemBlockChance = 0,critChance = 0,crownGainPct = 0;
 let lifestealChance = 0,lifestealAmt = 0,stunChance = 0,poisonResistPct = 0;
 Object.values(state.equipped).forEach(id => {
 if (!id || !ITEMS[id]) return;
@@ -9959,7 +9961,8 @@ bonusFrostDef += it.frostDef || 0;
 bonusFireDef += it.fireDef || 0;
 dodgeChance += it.dodgeChance || 0;
 doubleAttackChance += it.doubleAttackChance || 0;
-fullBlockChance += it.fullBlockChance || 0;
+fullBlockChance += Math.min(0.02,it.fullBlockChance || 0);
+elemBlockChance += Math.min(0.02,it.elemBlockChance || (((it.frostDef || 0) + (it.fireDef || 0)) * 0.005));
 critChance += it.critChance || 0;
 crownGainPct += it.crownGainPct || 0;
 if (it.lifestealChance) {
@@ -10009,6 +10012,7 @@ adaptiveAtk: bonusAdaptive,
 def: totalDef,
 frostDef: bonusFrostDef,
 fireDef: bonusFireDef,
+elemBlockChance: Math.min(0.65,Math.round(elemBlockChance * 10000) / 10000),
 frostSetCount,
 fireSetCount,
 frostSetActive,
@@ -10021,7 +10025,7 @@ pvpCrownsMult,
 pvpXpMult,
 dodgeChance,
 doubleAttackChance,
-fullBlockChance,
+fullBlockChance: Math.min(0.65,Math.round(fullBlockChance * 10000) / 10000),
 critChance,
 crownGainPct,
 lifestealChance,
@@ -10370,6 +10374,7 @@ statsPoisonAtk: getLeaderStats().poisonAtk || 0,
 statsAdaptiveAtk: getLeaderStats().adaptiveAtk || 0,
 statsFrostDef: getLeaderStats().frostDef || 0,
 statsFireDef: getLeaderStats().fireDef || 0,
+elemBlockChance: getLeaderStats().elemBlockChance || 0,
 poisonResistPct: getLeaderStats().poisonResistPct || 0,
 pvpDmgMult: getLeaderStats().pvpDmgMult || 1,
 pvpCrownsMult: getLeaderStats().pvpCrownsMult || 1,
@@ -12298,16 +12303,6 @@ healPop: "",
 seq: state.combatFx.seq + 1
 };
 pushCombatLog(`${state.enemy.name} is stunned and cannot attack!`);
-} else if (consumeBlockCharge()) {
-state.combatFx = {
-playerCls: "",
-enemyCls: "df-lunge-left",
-playerPop: "",
-enemyPop: "",
-healPop: "BLOCKED!",
-seq: state.combatFx.seq + 1
-};
-pushCombatLog(`Block Potion blocked ${state.enemy.name}'s attack! (${state.blockCharges} charge${state.blockCharges === 1 ? "" : "s"} left)`);
 } else if (s.dodgeChance > 0 && Math.random() < s.dodgeChance) {
 state.combatFx = {
 playerCls: "",
@@ -12318,44 +12313,37 @@ healPop: "DODGE!",
 seq: state.combatFx.seq + 1
 };
 pushCombatLog(`You dodged ${state.enemy.name}'s attack!`);
-} else if (s.fullBlockChance > 0 && Math.random() < s.fullBlockChance) {
-state.combatFx = {
-playerCls: "",
-enemyCls: "df-lunge-left",
-playerPop: "",
-enemyPop: "",
-healPop: "BLOCK!",
-seq: state.combatFx.seq + 1
-};
-const offIt = state.equipped.offHand ? ITEMS[state.equipped.offHand] : null;
-const blkSrc = (offIt && offIt.fullBlockChance) ? offIt.name : (state.race === "orc" ? "Orc resilience" : "Your shield");
-if (state.enemy.poison) {
-const psnAdd = Math.max(1,Math.round(state.enemy.atk * 0.33));
-state.playerPoison = (state.playerPoison || 0) + psnAdd;
-pushCombatLog(`${blkSrc} blocked physical damage, but ☠️ +${psnAdd} Poison seeped through! (Stack: ${state.playerPoison})`);
-} else {
-pushCombatLog(`${blkSrc} blocked ${state.enemy.name}'s attack!`);
-}
 } else {
 const rawRoll = Math.max(1,state.enemy.atk * (0.75 + Math.random() * 0.50));
-const elemMit = val => window.calcElemDefMitigation ? window.calcElemDefMitigation(val) : Math.min(0.75,Math.max(0,val || 0) * 0.10);
 const physMit = val => window.calcDefMitigation ? window.calcDefMitigation(val) : Math.min(0.75,Math.max(0,val || 0) / (Math.max(0,val || 0) + 100));
+const potBlocked = consumeBlockCharge();
+const physBlocked = potBlocked || (s.fullBlockChance > 0 && Math.random() < Math.min(0.65,s.fullBlockChance));
+const elemBlocked = potBlocked || (s.elemBlockChance > 0 && Math.random() < Math.min(0.65,s.elemBlockChance));
 let dmg = 1;
 let psnAdd = 0;
-if (state.enemy.pureElement === "frost") {
-dmg = Math.max(1,Math.round(rawRoll * (1 - elemMit(s.frostDef))));
-} else if (state.enemy.pureElement === "fire") {
-dmg = Math.max(1,Math.round(rawRoll * (1 - elemMit(s.fireDef))));
+let usedPhysBlk = false;
+let usedElemBlk = false;
+if (state.enemy.pureElement === "frost" || state.enemy.pureElement === "fire") {
+dmg = Math.max(1,Math.round(rawRoll));
+if (elemBlocked) { dmg = Math.max(1,Math.round(dmg * 0.5)); usedElemBlk = true; }
 } else if (state.enemy.firePct > 0) {
 const fShare = rawRoll * state.enemy.firePct;
 const pShare = rawRoll - fShare;
-dmg = Math.max(1,Math.round(pShare * (1 - physMit(s.def)) + fShare * (1 - elemMit(s.fireDef))));
+let pDmg = Math.max(1,Math.round(pShare * (1 - physMit(s.def))));
+let fDmg = Math.max(1,Math.round(fShare));
+if (physBlocked) { pDmg = Math.max(1,Math.round(pDmg * 0.5)); usedPhysBlk = true; }
+if (elemBlocked) { fDmg = Math.max(1,Math.round(fDmg * 0.5)); usedElemBlk = true; }
+dmg = pDmg + fDmg;
 } else if (state.enemy.poison) {
 psnAdd = Math.max(1,Math.round(rawRoll * 0.33));
-dmg = Math.max(1,Math.round((rawRoll * 0.67) * (1 - physMit(s.def))));
+if (elemBlocked) { psnAdd = Math.max(1,Math.round(psnAdd * 0.5)); usedElemBlk = true; }
+let pDmg = Math.max(1,Math.round((rawRoll * 0.67) * (1 - physMit(s.def))));
+if (physBlocked) { pDmg = Math.max(1,Math.round(pDmg * 0.5)); usedPhysBlk = true; }
+dmg = pDmg;
 state.playerPoison = (state.playerPoison || 0) + psnAdd;
 } else {
 dmg = Math.max(1,Math.round(rawRoll * (1 - physMit(s.def))));
+if (physBlocked) { dmg = Math.max(1,Math.round(dmg * 0.5)); usedPhysBlk = true; }
 }
 if ((state.playerHolyVuln || 0) > 0) dmg = Math.max(1,Math.round(dmg * 1.10));
 if (state.enemy.dark && !state.enemy.poison && s.poisonResistPct > 0) {
@@ -12364,15 +12352,17 @@ dmg = Math.max(1,Math.round(dmg * (1 - Math.min(0.8,s.poisonResistPct / 100))));
 state.hp = Math.max(0,state.hp - dmg);
 const didStun = state.hp > 0 && s.stunChance > 0 && Math.random() < s.stunChance;
 if (didStun) state.enemyStunnedTurns = 1;
+const anyBlock = usedPhysBlk || usedElemBlk;
+const blkTag = potBlocked ? `Block Potion (${state.blockCharges} left)` : (usedPhysBlk && usedElemBlk ? "Block & Elem Block" : (usedElemBlk ? "Elem Block" : "Blocked"));
 state.combatFx = {
 playerCls: "df-hit-player",
 enemyCls: "df-lunge-left",
 playerPop: didStun ? "STUN!" : "",
 enemyPop: `-${dmg}`,
-healPop: "",
+healPop: anyBlock ? (usedElemBlk && !usedPhysBlk ? "ELEM BLOCK!" : "BLOCK!") : "",
 seq: state.combatFx.seq + 1
 };
-pushCombatLog(`${state.enemy.name} hits you for ${dmg} damage${psnAdd > 0 ? ` & inflicts ☠️ +${psnAdd} Poison (Stack: ${state.playerPoison})` : ""}.`);
+pushCombatLog(`${state.enemy.name} hits you for ${dmg} damage${anyBlock ? ` (${blkTag})` : ""}${psnAdd > 0 ? ` & inflicts ☠️ +${psnAdd} Poison (Stack: ${state.playerPoison})` : ""}.`);
 if (didStun) pushCombatLog(`Counter Stun! ${state.enemy.name} is stunned for 1 turn!`);
 if (state.hp <= 0) {
 clearAutoBattle();
