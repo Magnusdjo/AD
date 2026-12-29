@@ -46,7 +46,6 @@ return __origGetById(id) || __dummy;
 // Paste your Supabase Project URL and Publishable Key here:
   const SUPABASE_URL = "https://ybmadvnbucwfzcfimhln.supabase.co";
     const SUPABASE_KEY = "sb_publishable_lGOEVkrjYTfcYs0WJJv_MQ_z3X7COhb";
-
 const REALM_EPOCH = "beta-v84";
 (function enforceRealmEpoch() {
 try {
@@ -5071,7 +5070,7 @@ document.getElementById("info-def-army-t3").textContent = `+${g.defEq.usedT3 * 3
 const unShRow = document.getElementById("info-def-unused-row");
 if (unShRow) unShRow.style.display = g.defEq.unused > 0 ? "" : "none";
 document.getElementById("info-def-unused").textContent = `${g.defEq.unused}`;
-const _kpEl = document.getElementById("d-kingdom-power"); if (_kpEl && window.calcKingdomPowerScore) { const _kp = window.calcKingdomPowerScore(typeof calcArmyHp === "function" ? calcArmyHp(p.strength_units||0,p.defense_units||0,p.scry_units||0,heroMaxHp||10,0,p.untrained_units||0,0) : (heroMaxHp||10), totalArmyStr, totalArmyDef, 0, 0, 0); _kpEl.textContent = `⚔️ ${_kp.toLocaleString()}`; }
+const _kpEl = document.getElementById("d-kingdom-power"); if (_kpEl && window.calcKingdomPowerScore) { const _hHp = (typeof heroMaxHp === "number" ? heroMaxHp : (p.hero_max_hp || 10)); const _kp = window.calcKingdomPowerScore(typeof calcArmyHp === "function" ? calcArmyHp(p.strength_units||0,p.defense_units||0,p.scry_units||0,_hHp,0,p.untrained_units||0,0) : _hHp, totalArmyStr, totalArmyDef, 0, 0, 0); _kpEl.textContent = `⚔️ ${_kp.toLocaleString()}`; }
 document.getElementById("info-str-gear").textContent = `+${gearStr + heroStr}`;
 document.getElementById("info-str-total").textContent = `${totalArmyStr} · ${formatAtkRange(totalArmyStr)}`;
 document.getElementById("info-def-gear").textContent = `+${gearDef + heroDef}`;
