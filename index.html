@@ -1422,7 +1422,7 @@ if (heading) heading.textContent = "✨ Choose Your Class";
 if (clsBadge) clsBadge.classList.add("hidden");
 const order = ["raid","world","pvp"];
 body.innerHTML = `
- <p class="subtitle" style="margin-bottom:10px">You reached Level 10! Pick a specialization for your <strong>${ts.race.toUpperCase()}</strong> hero. You earn 1 Talent Point per level from Lv. 10–29 (20 total, Lv. 30 cap). You can reset &amp; switch later using a <strong class="rarity-legendary">Tome of New Beginnings</strong> at Kael the Hungerer.</p>
+ <p class="subtitle" style="margin-bottom:10px">You reached Level 10! Pick a specialization for your <strong>${String(ts.race || "human").toUpperCase()}</strong> hero. You earn 1 Talent Point per level from Lv. 10–29 (20 total, Lv. 30 cap). You can reset &amp; switch later using a <strong class="rarity-legendary">Tome of New Beginnings</strong> at Kael the Hungerer.</p>
  <div class="class-pick-grid">
  ${order.map(cid => {
 const cm = CLASS_META[cid];
@@ -1447,7 +1447,7 @@ return;
 const cm = CLASS_META[ts.cls] || {icon: "✨",focus: "" };
 if (heading) heading.textContent = `${cm.icon} ${ts.className} Talents`;
 if (clsBadge) {
-clsBadge.textContent = `${ts.className.toUpperCase()} · ${cm.focus}`;
+clsBadge.textContent = `${String(ts.className || "").toUpperCase()} · ${cm.focus}`;
 clsBadge.classList.remove("hidden");
 }
 const tiers = TALENT_TREES[ts.cls] || [];
@@ -2295,7 +2295,7 @@ return;
 if (panel) panel.classList.remove("hidden");
 if (list) list.innerHTML = invites.map(r => `
  <div class="row">
- <div><strong>${r.boss_name}</strong> <span class="badge">${r.boss_tier.toUpperCase()}</span> <span class="turn-cost-pill">${getRaidTurnCost(r.boss_tier)} Turns</span></div>
+ <div><strong>${r.boss_name}</strong> <span class="badge">${String(r.boss_tier || "").toUpperCase()}</span> <span class="turn-cost-pill">${getRaidTurnCost(r.boss_tier)} Turns</span></div>
  <div style="display:flex;gap:6px">
  <button type="button" onclick="onRespondInvite('${r.party_id}', true)">Accept &amp; Join Lobby</button>
  <button type="button" class="secondary" onclick="onRespondInvite('${r.party_id}', false)">Decline</button>
@@ -5415,7 +5415,7 @@ function renderAll({player,equipment,inventory,officers,quests,shop }) {
 const mainBldgName = MAIN_BLDG_NAMES[player.race] || "Palace";
 const untrained = player.untrained_units || 0;
 document.getElementById("d-nickname").textContent = player.nickname;
-document.getElementById("d-race").textContent = player.race.toUpperCase();
+document.getElementById("d-race").textContent = String(player.race || "human").toUpperCase();
 applyRaceTheme(player.race);
 currentPortraitId = player.portrait || getSavedPortrait(currentPlayerId,player.race);
 savePortraitLocally(currentPlayerId,currentPortraitId);
@@ -5479,7 +5479,7 @@ document.getElementById("buildings-list").innerHTML = `
  <div class="muted">${untrained} Untrained${mainReq && mainReq.relicName ? ` · <span class="rarity-legendary">${mainReq.relicName}</span>` : ""}</div>
  </div>
  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
- <span class="badge on">+${mainInfo.citizensPerHr}/HR</span>
+ <span class="badge on">+${mainInfo.citizensPerHr}/DAY</span>
  ${mainUpgHtml}
  </div>
  </div>
@@ -5544,7 +5544,7 @@ const allQuestRows = [
  <div class="muted">${q.desc}</div>
  ${q.progress ? `<div class="muted" style="color:var(--accent)">${q.progress}</div>` : ""}
  </div>
- <span class="badge ${q.status === "completed" ? "on" : "set"}">${q.status.toUpperCase()}</span>
+ <span class="badge ${q.status === "completed" ? "on" : "set"}">${String(q.status || "active").toUpperCase()}</span>
  </div>
  `),
 ...activeList.map(q => {
@@ -5556,7 +5556,7 @@ return `
  <div class="muted">${q.desc}</div>
  ${st === "active" ? `<div class="muted" style="color:var(--accent)">Progress: ${q.progress}</div>` : ""}
  </div>
- <span class="badge ${st === "completed" ? "on" : "set"}">${st.toUpperCase()}</span>
+ <span class="badge ${st === "completed" ? "on" : "set"}">${String(st || "active").toUpperCase()}</span>
  </div>
  `;
 })
@@ -8440,7 +8440,7 @@ return `
  <img class="row-avatar" src="${pSrc}" alt="${p.nickname}" />
  <span class="hero-level-crest sm" title="Hero Level ${Math.max(1,Number(p.hero_level || 1))}">${Math.max(1,Number(p.hero_level || 1))}</span>
  <div style="min-width:0">
- <strong>${p.nickname}</strong> <span class="badge">${p.race.toUpperCase()}</span>
+ <strong>${p.nickname}</strong> <span class="badge">${String(p.race || "human").toUpperCase()}</span>
  ${isHiding ? `<span class="badge hiding" data-hiding-until="${p.hiding_until}" style="margin-left:4px">HIDING ${hideRem}</span>` : ""}
  ${revRem ? `<span class="badge revenge" style="margin-left:4px" title="+${revPts * 4}% ATK/DEF/HP Revenge active">🔥 REVENGE +${revPts * 4}% (${revRem})</span>` : ""}
  ${hitsHr > 0 ? `<span class="badge ${hitCapped ? "off" : ""}" style="margin-left:4px">${hitsHr}/${maxHitsHr} hits/hr</span>` : ""}
@@ -11185,7 +11185,7 @@ state.defeatedBosses = {dim_forest: false,crossway: false };
 state.defeatedGuardians = {};
 state.raidKills = {};
 state.seenScryerHints = {};
-state.quests = {glenn: "not_started",glennDelivery: "not_started",glennHelm: "not_started",parisin: "not_started",jom: "not_started",marf: "not_started",maata: "not_started",parisinDunes: "not_started",fardar1: "not_started",fardar2: "not_started",kael: "not_started",vexa: "not_started",dorin: "not_started",lucina: "not_started",arod: "not_started",bh_club: "not_started",bh_robe: "not_started",bh_hood: "not_started",bh_ring: "not_started" };
+state.quests = {glenn: "not_started",glennDelivery: "not_started",glennHelm: "not_started",parisin: "not_started",jom: "not_started",marf: "not_started",maata: "not_started",parisinDunes: "not_started",fardar1: "not_started",fardar2: "not_started",kael: "not_started",vexa: "not_started",dorin: "not_started",lucina: "not_started",arod: "not_started",bh_club: "not_started",bh_robe: "not_started",bh_hood: "not_started",bh_ring: "not_started",mondaWater: "not_started",mondaFeed: "not_started",mondaScroll: "not_started",mondaGhouls: "not_started",gonadaIntro: "not_started",kurakaBoots: "not_started",kurakaGloves: "not_started",kurakaShoulders: "not_started",kurakaHelm: "not_started",kurakaChest: "not_started" };
 state.maataDefeated = false;
 state.fardarSeenIntro = false;
 state.fardarFreeUpgrade = false;
@@ -11276,7 +11276,9 @@ state.defeatedBosses = {...state.defeatedBosses,...saved.defeatedBosses };
 if (saved.raidKills && typeof saved.raidKills === "object") state.raidKills = {...saved.raidKills };
 if (saved.seenScryerHints && typeof saved.seenScryerHints === "object") state.seenScryerHints = {...saved.seenScryerHints };
 if (saved.quests && typeof saved.quests === "object") {
-state.quests = {...state.quests,...saved.quests };
+Object.keys(saved.quests).forEach(k => {
+if (typeof saved.quests[k] === "string" && saved.quests[k]) state.quests[k] = saved.quests[k];
+});
 }
 [
 "keyDroppedOnce","chestOpened","bubbleFirstKillDone","bubbleBloodDroppedOnce","snakeBloodDroppedOnce","maataDefeated",
@@ -14772,8 +14774,7 @@ state.quests.kael = "completed";
 awardQuestCrowns("red_mountains","Scout Kael");
 gainXp(250);
 addGearDrop("cinder_fang_blade",false);
-if (window.awardPlayerCrowns) window.awardPlayerCrowns(200);
-setNotice("Completed Scout Kael's quest! Received Cinder Fang Blade & 200 ♛.");
+setNotice("Completed Scout Kael's quest! Received Cinder Fang Blade & 1,400 ♛.");
 closeDialogue();
 } }
 ] : [{label: "Leave",action: closeDialogue }]
@@ -14804,8 +14805,7 @@ state.quests.vexa = "completed";
 awardQuestCrowns("red_mountains","Pyromancer Vexa");
 gainXp(400);
 addGearDrop("ashen_mantle",false);
-if (window.awardPlayerCrowns) window.awardPlayerCrowns(350);
-setNotice("Completed Pyromancer Vexa's quest! Received Ashen Mantle & 350 ♛.");
+setNotice("Completed Pyromancer Vexa's quest! Received Ashen Mantle & 1,400 ♛.");
 closeDialogue();
 } }
 ] : [{label: "Leave",action: closeDialogue }]
@@ -14836,8 +14836,7 @@ state.quests.dorin = "completed";
 awardQuestCrowns("red_mountains","Forgemaster Dorin");
 gainXp(600);
 addGearDrop("volcanic_greaves",false);
-if (window.awardPlayerCrowns) window.awardPlayerCrowns(500);
-setNotice("Completed Forgemaster Dorin's quest! Received Volcanic Greaves & 500 ♛.");
+setNotice("Completed Forgemaster Dorin's quest! Received Volcanic Greaves & 1,400 ♛.");
 closeDialogue();
 } }
 ] : [{label: "Leave",action: closeDialogue }]
@@ -15558,8 +15557,7 @@ awardQuestCrowns("dunes","Smith Fardar");
 addBagDrop("white_gem",2);
 addBagDrop("blue_crystal",2);
 gainXp(250);
-if (window.awardPlayerCrowns) window.awardPlayerCrowns(150,{isMarket: false });
-setNotice("Completed Fardar's metal quest! +250 XP, +150 ♛, 2 White Gems & 2 Blue Crystals.");
+setNotice("Completed Fardar's metal quest! +250 XP, +900 ♛, 2 White Gems & 2 Blue Crystals.");
 setDialogue({
 name: "Smith Fardar",
 text: "You've saved my village twice over, stranger! Take these gems and crowns — my forge is always open to you.",
@@ -15631,7 +15629,17 @@ q.arod === "completed",
 q.bh_club === "completed",
 q.bh_robe === "completed",
 q.bh_hood === "completed",
-q.bh_ring === "completed"
+q.bh_ring === "completed",
+q.mondaWater === "completed",
+q.mondaFeed === "completed",
+q.mondaScroll === "completed",
+q.mondaGhouls === "completed",
+q.gonadaIntro === "completed",
+q.kurakaBoots === "completed",
+q.kurakaGloves === "completed",
+q.kurakaShoulders === "completed",
+q.kurakaHelm === "completed",
+q.kurakaChest === "completed"
 ];
 const questsTotal = questDoneChecks.length;
 const questsCompleted = questDoneChecks.filter(Boolean).length;
@@ -15651,11 +15659,11 @@ if (state.quests.maata !== "not_started") out.push({title: "Khan Maata: Desert T
 if (state.quests.parisinDunes !== "not_started") out.push({title: "Parisin: Serpent of the Sands",zone: "The Dunes",status: state.quests.parisinDunes,desc: "Bring 2 Animal Pelts, 2 Jagged Teeth, 2 Vulture Hearts.",progress: state.quests.parisinDunes === "active" ? `Pelts ${getAnimalPeltCount()}/2 · Teeth ${state.inventory.jagged_teeth}/2 · Hearts ${state.inventory.vulture_heart}/2` : "" });
 if (state.quests.fardar1 !== "not_started") out.push({title: "Smith Fardar: Lost Toys",zone: "The Dunes",status: state.quests.fardar1,desc: "Recover 5 Small Dolls (Sand Goblins) and 3 Children's Tools (Centaurs).",progress: state.quests.fardar1 === "active" ? `Dolls ${state.inventory.childrens_doll}/5 · Tools ${state.inventory.childrens_tool}/3` : "" });
 if (state.quests.fardar2 !== "not_started") out.push({title: "Smith Fardar: Stolen Metal",zone: "The Dunes",status: state.quests.fardar2,desc: "Bring 20 Broken Weapons & Armor from Desert Thieves.",progress: state.quests.fardar2 === "active" ? `${state.inventory.thief_metal}/20 Metal` : "" });
-if (state.quests.mondaWater !== "not_started") out.push({title: "Monda: Find Water for the Stranger",zone: "The Dunes",status: state.quests.mondaWater,desc: "Bring 1 Water Pouch from Centaurs, Sand Goblins, or Thieves.",progress: state.quests.mondaWater === "active" ? `${state.inventory.water_pouch || 0}/1 Water Pouch` : "" });
-if (state.quests.mondaFeed !== "not_started") out.push({title: "Monda: Feed Monda",zone: "The Dunes",status: state.quests.mondaFeed,desc: "Bring 5 Scorpion Spice & 5 Vulture Meat to Monda.",progress: state.quests.mondaFeed === "active" ? `Spice ${state.inventory.scorpion_spice || 0}/5 · Meat ${state.inventory.vulture_meat || 0}/5` : "" });
-if (state.quests.mondaScroll !== "not_started") out.push({title: "Monda: Getting Back Home",zone: "The Dunes",status: state.quests.mondaScroll,desc: "Defeat the Ashen Warlord Raid Boss to recover Monda's Kuraka Home Scroll.",progress: state.quests.mondaScroll === "active" ? `${state.inventory.home_scroll || 0}/1 Home Scroll` : "" });
-if (state.quests.mondaGhouls !== "not_started") out.push({title: "Monda: Clear the Dune Tunnels",zone: "Dune Tunnels",status: state.quests.mondaGhouls,desc: "Defeat 10 Tunnel Ghouls in the Dune Tunnels and report to Monda at (8,1).",progress: state.quests.mondaGhouls === "active" ? `${state.tunnelGhoulKills || 0}/10 Tunnel Ghouls` : "" });
-if (state.quests.gonadaIntro !== "not_started") out.push({title: "Gonada: Kuraka Clan Blessing",zone: "Dune Tunnels",status: state.quests.gonadaIntro,desc: "Speak to Gonada in the northern chamber (4,0) of the Dune Tunnels.",progress: "" });
+if (state.quests.mondaWater && state.quests.mondaWater !== "not_started") out.push({title: "Monda: Find Water for the Stranger",zone: "The Dunes",status: state.quests.mondaWater,desc: "Bring 1 Water Pouch from Centaurs, Sand Goblins, or Thieves.",progress: state.quests.mondaWater === "active" ? `${state.inventory.water_pouch || 0}/1 Water Pouch` : "" });
+if (state.quests.mondaFeed && state.quests.mondaFeed !== "not_started") out.push({title: "Monda: Feed Monda",zone: "The Dunes",status: state.quests.mondaFeed,desc: "Bring 5 Scorpion Spice & 5 Vulture Meat to Monda.",progress: state.quests.mondaFeed === "active" ? `Spice ${state.inventory.scorpion_spice || 0}/5 · Meat ${state.inventory.vulture_meat || 0}/5` : "" });
+if (state.quests.mondaScroll && state.quests.mondaScroll !== "not_started") out.push({title: "Monda: Getting Back Home",zone: "The Dunes",status: state.quests.mondaScroll,desc: "Defeat the Ashen Warlord Raid Boss to recover Monda's Kuraka Home Scroll.",progress: state.quests.mondaScroll === "active" ? `${state.inventory.home_scroll || 0}/1 Home Scroll` : "" });
+if (state.quests.mondaGhouls && state.quests.mondaGhouls !== "not_started") out.push({title: "Monda: Clear the Dune Tunnels",zone: "Dune Tunnels",status: state.quests.mondaGhouls,desc: "Defeat 10 Tunnel Ghouls in the Dune Tunnels and report to Monda at (8,1).",progress: state.quests.mondaGhouls === "active" ? `${state.tunnelGhoulKills || 0}/10 Tunnel Ghouls` : "" });
+if (state.quests.gonadaIntro && state.quests.gonadaIntro !== "not_started") out.push({title: "Gonada: Kuraka Clan Blessing",zone: "Dune Tunnels",status: state.quests.gonadaIntro,desc: "Speak to Gonada in the northern chamber (4,0) of the Dune Tunnels.",progress: "" });
 KURAKA_CRAFT_RECIPES.forEach(rec => {const st = state.quests[rec.qKey] || "not_started";if (st !== "not_started") out.push({title: `Nailo: ${rec.title}`,zone: "Dune Tunnels",status: st,desc: rec.reqs.map(r => `${r.n} ${r.lbl}`).join(", "),progress: st === "active" ? rec.reqs.map(r => `${r.lbl} ${state.inventory[r.k] || 0}/${r.n}`).join(" · ") : "" });});
 if (state.quests.kael !== "not_started") out.push({title: "Scout Kael: Clear the Foothills",zone: "Red Mountains",status: state.quests.kael,desc: "Bring 6 Ash Cores from Ash Hounds & Basalt Imps.",progress: state.quests.kael === "active" ? `${state.inventory.ash_core || 0}/6 Ash Cores` : "" });
 BLOOD_HUNGER_PIECES.forEach(p => {
@@ -16530,7 +16538,7 @@ state.scryerModalOpen = false;
 state.seenScryerHints = {};
 state.turns = 10;
 state.lastTurnRegenAt = Date.now();
-state.quests = {glenn: "not_started",glennDelivery: "not_started",glennHelm: "not_started",parisin: "not_started",jom: "not_started",marf: "not_started",maata: "not_started",parisinDunes: "not_started",fardar1: "not_started",fardar2: "not_started",kael: "not_started",vexa: "not_started",dorin: "not_started",lucina: "not_started",arod: "not_started",bh_club: "not_started",bh_robe: "not_started",bh_hood: "not_started",bh_ring: "not_started" };
+state.quests = {glenn: "not_started",glennDelivery: "not_started",glennHelm: "not_started",parisin: "not_started",jom: "not_started",marf: "not_started",maata: "not_started",parisinDunes: "not_started",fardar1: "not_started",fardar2: "not_started",kael: "not_started",vexa: "not_started",dorin: "not_started",lucina: "not_started",arod: "not_started",bh_club: "not_started",bh_robe: "not_started",bh_hood: "not_started",bh_ring: "not_started",mondaWater: "not_started",mondaFeed: "not_started",mondaScroll: "not_started",mondaGhouls: "not_started",gonadaIntro: "not_started",kurakaBoots: "not_started",kurakaGloves: "not_started",kurakaShoulders: "not_started",kurakaHelm: "not_started",kurakaChest: "not_started" };
 state.maataDefeated = false;
 state.fardarSeenIntro = false;
 state.fardarFreeUpgrade = false;
