@@ -13333,12 +13333,12 @@ clearAutoBattle();
 const dead = state.enemy;
 state.combatOutcome = "won";
 pushCombatLog(`Defeated ${dead.name}!`);
+if (dead.type === "tunnel_ghoul" && (state.tunnelGhoulKills || 0) >= 10) refreshDuneTunnelsDynamicTiles();
 if (dead.portalGuardian) {
 state.defeatedGuardians[dead.type] = true;
 pushCombatLog(`🌀 Portal unlocked! You may now travel through to the next area!`);
 saveRpgStateLocally(true);
-} else if (dead.type === "tunnel_ghoul" && (state.tunnelGhoulKills || 0) >= 10) refreshDuneTunnelsDynamicTiles();
-if (dead.type === "bubble_dragon") {
+} else if (dead.type === "bubble_dragon") {
 state.bubbleDragonSummoned = false;
 if (state.quests.parisin === "summoned" || state.quests.parisin === "active") state.quests.parisin = "completed";
 if (state.enemyTileKey) {
@@ -15421,23 +15421,13 @@ action: () => performFardarUpgrade("necklace",false)
 }
 }
 if (!choices.length) {
-choices.push({label: "Equip a Main Hand, Off Hand, or Necklace first",action: () => renderFardarStart() });
+choices.push({label: "Equip a Main Hand, Off Hand, or Necklace first",action: () => renderFardarMenu() });
 }
-choices.push({label: "Back",action: renderFardarStart });
+choices.push({label: "Back",action: renderFardarMenu });
 choices.push({label: "Leave",action: closeDialogue });
 setDialogue({
 name: "Smith Fardar",
 text: `💎 ${wg} · 🔷 ${bc} · 🔩 ${ss}`,
-choices
-});
-}
-} else {
-choices.push({label: "Necklace: Empty (equip a Necklace to upgrade with Steel Scrap)",action: () => {setNotice("Equip a Necklace first.");render();} });
-}
-choices.push({label: "Back",action: renderFardarMenu });
-setDialogue({
-name: "Smith Fardar",
-text: `I can temper Main Hand, Off Hand (Gems), and Necklaces (Steel Scrap) all the way up to +${FARDAR_MAX_UPG} (+2 stats per level)! You have: ${wg} White Gems · ${bc} Blue Crystals · ${ss} Steel Scrap.${hasFree ? " (1 FREE +1 weapon/offhand upgrade ready!)" : ""}`,
 choices
 });
 }
