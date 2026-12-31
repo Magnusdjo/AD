@@ -2489,10 +2489,12 @@ return {stored: clampSafeCrowns(s.stored || 0),tier,usesToday,maxUses: tier,rema
 }
 function getArmyHourlyCrownIncome(p) {
 const pl = p || (lastDashboard && lastDashboard.player) || {};
-return Math.max(0,Number(pl.untrained_units || 0)) * 10
-+ Math.max(0,Number(pl.strength_units || 0)) * 15
-+ Math.max(0,Number(pl.defense_units || 0)) * 15
-+ Math.max(0,Number(pl.scry_units || 0)) * 20;
+const totalUnits = Math.max(0,Number(pl.untrained_units || 0))
++ Math.max(0,Number(pl.strength_units || 0))
++ Math.max(0,Number(pl.defense_units || 0))
++ Math.max(0,Number(pl.scry_units || 0))
++ Math.max(0,Number(pl.mine_units || 0));
+return Math.floor(totalUnits / 10);
 }
 function getMiningGemHourlyDesc(tier,eqMult) {
 const t = Math.max(1,Math.min(6,Number(tier || 1)));
@@ -3159,9 +3161,7 @@ const tm = document.getElementById(prefix + "-timer");
 if (bar) bar.style.width = citPct + "%";
 if (tm) tm.textContent = `in ${citStr}`;
 });
-const _totalUnitsForCrowns = (p.untrained_units || 0) + (p.strength_units || 0) + (p.defense_units || 0) + (p.scry_units || 0) + (p.mine_units || 0);
-const unitHourlyCrowns = Math.floor(_totalUnitsForCrowns / 10);
-const hourlyProd = (isMinesUnlocked() ? getMineHourlyProduction() : 0) + unitHourlyCrowns;
+const hourlyProd = isMinesUnlocked() ? getMineHourlyProduction() : 0;
 if (currentPlayerId && !window._dailySafeGemsSyncedOnce) {
 window._dailySafeGemsSyncedOnce = true;
 sb.rpc("sync_daily_safe_gems",{p_player_id: currentPlayerId }).then(({data}) => {
@@ -10347,6 +10347,13 @@ art: ART.ruulMummy
 });
 });
 function refreshDuneTunnelsDynamicTiles() {
+if (state.quests.mondaWater === "completed") {
+DUNES_MAP["2,1"].name = "Monda's Rest";
+DUNES_MAP["2,1"].desc = "Monda stands tall in the desert sun, her mohawk swaying in the breeze.";
+} else {
+DUNES_MAP["2,1"].name = "Sun-Baked Hollow — Stranger";
+DUNES_MAP["2,1"].desc = "An orc with a wild mohawk lies parched in the desert sand.";
+}
 if (state.duneTunnelsOpen) {
 Object.assign(DUNES_MAP["0,2"],{
 name: "Dune Tunnels Entrance",
@@ -10718,6 +10725,7 @@ state.grumdorSummoned = false;
 }
 if (bossId === "ashen_warlord" && state.quests.mondaScroll === "active" && (state.inventory.home_scroll || 0) < 1) {
 state.inventory.home_scroll = 1;
+saveRpgStateLocally(true);
 setNotice("📜 Ashen Warlord dropped Monda's Kuraka Home Scroll!");
 }
 render();
@@ -12104,6 +12112,19 @@ btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.op
 if (cur.npc === "arod") {
 btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.openNpc('arod')">Talk to Arod the Grey</button>`);
 }
+if (cur.npc === "monda") {
+const mondaBtnTxt = state.quests.mondaWater === "completed" ? "Talk to Monda" : "Approach the parched orc";
+btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.openNpc('monda')">${mondaBtnTxt}</button>`);
+}
+if (cur.npc === "monda_tunnels") {
+btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.openNpc('monda_tunnels')">Talk to Monda</button>`);
+}
+if (cur.npc === "gonada") {
+btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.openNpc('gonada')">Talk to Gonada</button>`);
+}
+if (cur.npc === "nailo") {
+btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.openNpc('nailo')">Talk to Nailo</button>`);
+}
 if (cur.portalTo) {
 if (cur.portalGuardian && !state.defeatedGuardians[cur.portalGuardian]) {
 const gTpl = ENEMY_TABLE[cur.portalGuardian];
@@ -12964,7 +12985,11 @@ hungerer: {zone: "red_mountains",x: 4,y: 7,name: "Kael the Hungerer" },
 vexa: {zone: "red_mountains",x: 2,y: 5,name: "Pyromancer Vexa" },
 dorin: {zone: "red_mountains",x: 7,y: 4,name: "Forgemaster Dorin" },
 lucina: {zone: "swamplands",x: 7,y: 4,name: "Lucina the Dryad" },
-arod: {zone: "swamplands",x: 3,y: 5,name: "Arod the Grey" }
+arod: {zone: "swamplands",x: 3,y: 5,name: "Arod the Grey" },
+monda: {zone: "dunes",x: 2,y: 1,name: "Monda" },
+monda_tunnels: {zone: "dune_tunnels",x: 2,y: 8,name: "Monda" },
+gonada: {zone: "dune_tunnels",x: 4,y: 0,name: "Gonada" },
+nailo: {zone: "dune_tunnels",x: 5,y: 0,name: "Nailo" }
 };
 const dest = spawns[state.lastNpc] || spawns.glenn;
 state.zone = dest.zone;
