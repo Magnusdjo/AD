@@ -3434,10 +3434,10 @@ function launchInteractivePvpBattle(cfg) {
     }
     updatePvpHealButtons();
   };
-  const scheduleLivePvp = () => {
+  const scheduleLivePvp = (isFirst = false) => {
     if (!_activePvp || _activePvp.finished) return;
     const hasPsnPending = _activePvp.phase === "poison" && ((_activePvp.aPoison || 0) > 0 || (_activePvp.dPoison || 0) > 0);
-    const delay = hasPsnPending ? 950 : 700;
+    const delay = isFirst ? 1050 : (hasPsnPending ? 950 : 750);
     pvpBattleTimer = setTimeout(() => {
         stepRound(true);
         if (_activePvp && !_activePvp.finished) {
@@ -3446,7 +3446,7 @@ function launchInteractivePvpBattle(cfg) {
             _activePvp.turn += 1;
             if (_activePvp.turn > 30) return finishLive();
           }
-          scheduleLivePvp();
+          scheduleLivePvp(false);
         }
       },delay);
   };
@@ -3454,7 +3454,7 @@ function launchInteractivePvpBattle(cfg) {
     if (pvpBattleTimer) {clearInterval(pvpBattleTimer);clearTimeout(pvpBattleTimer);pvpBattleTimer = null;}
     while (!_activePvp.finished) stepRound(false);
   };
-  scheduleLivePvp();
+  scheduleLivePvp(true);
 }
 function simulateClientPvp(defenderName,atkStats,defStats,defenderCrowns,defenderUntrained) {
   let aHp = atkStats.maxHp;
@@ -3839,19 +3839,24 @@ function launchPvpBattleWindow(battle) {
     showOutcome();
   };
   if (!events.length) return showOutcome();
-  const schedulePvpReplay = () => {
+  const schedulePvpReplay = (isFirst = false) => {
     if (idx >= events.length) {
-      pvpBattleTimer = null;
-      return showOutcome();
+      const lingerMs = !battle.won ? 1200 : 450;
+      pvpBattleTimer = setTimeout(() => {
+        pvpBattleTimer = null;
+        showOutcome();
+      },lingerMs);
+      return;
     }
     const nextEv = events[idx];
     const nextIsPsn = nextEv && /^☠️\s*Poison/i.test(String(nextEv.text || ""));
+    const delay = isFirst ? 1050 : (nextIsPsn ? 950 : 750);
     pvpBattleTimer = setTimeout(() => {
         applyEv(events[idx++],true);
-        schedulePvpReplay();
-      },nextIsPsn ? 950 : 720);
+        schedulePvpReplay(false);
+      },delay);
   };
-  schedulePvpReplay();
+  schedulePvpReplay(true);
 }
 async function exitPvpBattleToTown() {
   if (pvpBattleTimer) {clearInterval(pvpBattleTimer);clearTimeout(pvpBattleTimer);pvpBattleTimer = null;}

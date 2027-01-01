@@ -1405,7 +1405,7 @@
         const _gActive = !t.portalGuardian
         ? false
         : (t.portalGuardian === "guardian_dim_forest"
-          ? (!state.arolarOpenedPortal && state.quests.arolar !== "completed" && !state.defeatedGuardians.guardian_dim_forest)
+          ? (state.quests.arolar === "active" && !state.arolarOpenedPortal && !state.defeatedGuardians.guardian_dim_forest)
           : (t.portalGuardian === "guardian_crossway_dunes"
             ? (state.quests.tifiri2 === "active" && !state.tifiriOpenedPortal && !state.defeatedGuardians.guardian_crossway_dunes)
             : !state.defeatedGuardians[t.portalGuardian]));
@@ -1849,7 +1849,7 @@
         talents: {...(state.talents || {}) },
         xpToNext: state.xpToNext,
         baseHp: state.baseHp,
-        hp: state.hp,
+        hp: (state.combatOutcome === "dying" || state.combatOutcome === "lost") ? getLeaderStats().maxHp : state.hp,
         baseAtk: state.baseAtk,
         baseDef: state.baseDef,
         equipped: {...state.equipped },
@@ -3072,14 +3072,17 @@
         if (cur.portalGuardian === "guardian_dim_forest") {
           if (state.arolarOpenedPortal || state.quests.arolar === "completed") {
             btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.travelToZone('${cur.portalTo.zone}', ${cur.portalTo.x}, ${cur.portalTo.y})">${cur.portalTo.label}</button>`);
-          } else if (!state.defeatedGuardians.guardian_dim_forest) {
+          } else if (state.quests.arolar === "active" && !state.defeatedGuardians.guardian_dim_forest) {
             const gTpl = ENEMY_TABLE.guardian_dim_forest;
             tileDesc = "A towering mechanical stone giant blocks the southern portal. Defeat it to claim its Earth Core for Arolar at (5,6).";
             btns.push(`<button type="button" class="df-btn danger" onclick="DimForestRPG.startCombat('guardian_dim_forest')">⚔️ Challenge ${gTpl.name} (Lv.${gTpl.level} · 2× Hits/Turn)</button>`);
             btns.push(`<button type="button" class="df-btn" disabled>🔒 ${cur.portalTo.label}</button>`);
-          } else {
+          } else if (state.defeatedGuardians.guardian_dim_forest) {
             tileDesc = "The Ironclad Stone Construct lies shattered. Bring the Earth Core back to Arolar at (5,6) to open this portal.";
             btns.push(`<button type="button" class="df-btn" disabled>🔒 Return Earth Core to Arolar (5,6)</button>`);
+          } else {
+            tileDesc = "The southern portal sleeps behind ancient stone seals. Speak with Arolar to the north at (5,6) to learn how to awaken the guardian and open it.";
+            btns.push(`<button type="button" class="df-btn" disabled>🔒 Speak to Arolar (5,6) First</button>`);
           }
         } else if (cur.portalGuardian === "guardian_crossway_dunes") {
           if (state.tifiriOpenedPortal || state.quests.tifiri2 === "completed") {
@@ -3209,10 +3212,11 @@
       const barColor = pct => pct > 55 ? "#98c379" : (pct > 25 ? "#e5c07b" : "#e06c75");
       let badgeText = "IN COMBAT";
       let badgeCls = "badge set";
+      const isDying = state.combatOutcome === "dying";
       if (state.combatOutcome === "won") {badgeText = "VICTORY";badgeCls = "badge on";}
-      else if (state.combatOutcome === "lost") {badgeText = "DEFEATED";badgeCls = "badge off";}
+      else if (state.combatOutcome === "lost" || isDying) {badgeText = "DEFEATED";badgeCls = "badge off";}
       else if (state.combatOutcome === "fled") {badgeText = "FLED";badgeCls = "badge";}
-      const finished = !!state.combatOutcome;
+      const finished = !!state.combatOutcome && !isDying;
       const formatCombatLine = (line) => {
         let out = String(line);
         if (/^☠️ Poison/i.test(out)) {
@@ -3296,7 +3300,7 @@
 
  <div class="df-combat-actions">
  <div class="df-choices">
- ${finished ? "" : (() => {
+ ${(finished || isDying) ? "" : (() => {
             const _prefs = window.getCombatPrefs ? window.getCombatPrefs() : {hotkeySwap: false,spaceHeal: false};
             const _topHealKey = getTopOwnedHealKey();
             const _hm = _topHealKey && window.HEAL_ITEM_META && window.HEAL_ITEM_META[_topHealKey];
@@ -3329,11 +3333,14 @@
                 : `<button type="button" class="df-btn" onclick="DimForestRPG.fleeBetweenEnemies()">Flee (50%)</button>`}
  </div>`;
             }
+            const backLbl = state.combatOutcome === "lost" && state.respawnDestName
+              ? `← Respawn at ${state.respawnDestName} (Full HP)`
+              : "← Back";
             return `<div class="df-combat-finish-btns" style="display:flex;gap:8px;flex-wrap:wrap;">
- <button type="button" class="df-btn primary" onclick="DimForestRPG.exitCombat()">← Back</button>
+ <button type="button" class="df-btn primary" onclick="DimForestRPG.exitCombat()">${backLbl}</button>
  </div>`;
         })()
-        : `<span class="muted">${state.awaitingPoisonTick ? "☠️ Poison ticking… React with Heal or Antidote!" : `Auto-battle active… (${state.combatTurn === "player" ? "Your turn" : e.name + "'s turn"})`}</span>`
+        : `<span class="muted" style="${isDying ? "color:var(--error);font-weight:700" : ""}">${isDying ? "💀 You have fallen! (0 HP) — Preparing retreat…" : (state.awaitingPoisonTick ? "☠️ Poison ticking… React with Heal or Antidote!" : `Auto-battle active… (${state.combatTurn === "player" ? "Your turn" : e.name + "'s turn"})`)}</span>`
       }
  </div>
  `;
@@ -3840,9 +3847,19 @@
     function eatFriedBeetleLeg(inCombat = false) { return useHealItem("fried_beetle_leg",inCombat); }
     function eatGiantBeetleLeg(inCombat = false) { return useHealItem("giant_beetle_leg",inCombat); }
     function eatFriedGiantBeetleLeg(inCombat = false) { return useHealItem("fried_giant_beetle_leg",inCombat); }
+    function triggerPlayerDefeat() {
+      clearAutoBattle();
+      state.hp = 0;
+      state.playerPoison = 0;
+      state.combatOutcome = "dying";
+      render();
+      state.defeatLingerTimer = setTimeout(() => {
+        state.defeatLingerTimer = null;
+        if (!state.enemy || state.combatOutcome !== "dying") return;
+        respawnAtLastNpc();
+      },1600);
+    }
     function respawnAtLastNpc() {
-      const s = getLeaderStats();
-      state.hp = s.maxHp;
       const spawns = {
         glenn: {zone: "dim_forest",x: 0,y: 0,name: "Glenn" },
         parisin: {zone: "dim_forest",x: 2,y: 6,name: "Parisin" },
@@ -3870,8 +3887,10 @@
       state.prevPx = dest.x;
       state.prevPy = dest.y;
       discoverAround(state.zone,state.px,state.py,1);
+      state.hp = 0;
+      state.respawnDestName = dest.name;
       state.combatOutcome = "lost";
-      pushCombatLog(`Defeated. Returned to ${dest.name} with full HP.`);
+      pushCombatLog(`💀 Defeated! Click Respawn to return to ${dest.name} with full HP.`);
       render();
     }
     function clearAutoBattle() {
@@ -3886,6 +3905,10 @@
       if (state.poisonTickTimer) {
         clearTimeout(state.poisonTickTimer);
         state.poisonTickTimer = null;
+      }
+      if (state.defeatLingerTimer) {
+        clearTimeout(state.defeatLingerTimer);
+        state.defeatLingerTimer = null;
       }
       state.awaitingPoisonTick = false;
     }
@@ -3980,6 +4003,16 @@
       const isPortalGuardian = !!(ENEMY_TABLE[type] && ENEMY_TABLE[type].portalGuardian);
       const isSpecialFight = isPortalGuardian || type === "dugal";
       const queue = isSpecialFight ? [{type,unique: false }] : getTileEnemyQueue(curTile);
+      if (type === "guardian_dim_forest" && state.quests.arolar !== "active") {
+        setNotice("Speak to Arolar at (5,6) and accept his quest to summon the Ironclad Stone Construct first.");
+        render();
+        return;
+      }
+      if (type === "guardian_crossway_dunes" && state.quests.tifiri2 !== "active") {
+        setNotice("Complete Tifiri's tasks at (3,5) to summon the Tempest Wind Construct first.");
+        render();
+        return;
+      }
       if (isPortalGuardian && state.defeatedGuardians[type]) {
         setNotice("The Portal Guardian here has already been defeated. The portal is open!");
         render();
@@ -4038,7 +4071,7 @@
       ];
       render();
       scrollWorldFocus("combat");
-      scheduleNextTurn(480);
+      scheduleNextTurn(1150);
     }
     function enemyTurn() {
       if (!state.enemy || state.combatOutcome) return;
@@ -4159,8 +4192,7 @@
           if (totalPsnAdd > 0) state.playerPoison = (state.playerPoison || 0) + totalPsnAdd;
         }
         if (state.hp <= 0) {
-          clearAutoBattle();
-          respawnAtLastNpc();
+          triggerPlayerDefeat();
           return;
         }
         if (totalPhysDmg > 0 && totalElemDmg > 0) {
@@ -4186,8 +4218,7 @@
                 seq: state.combatFx.seq + 1
               };
               if (state.hp <= 0) {
-                clearAutoBattle();
-                respawnAtLastNpc();
+                triggerPlayerDefeat();
                 return;
               }
               finishEnemyTurnPoisonStage(s);
@@ -4342,8 +4373,7 @@
         pPsnPop = `☠️ -${pPsnDmg}`;
         pushCombatLog(`☠️ Poison deals ${pPsnDmg} Poison damage to you${pRes > 0 ? ` (-${pRes}% resist)` : ""} (Next stack: ${state.playerPoison}).`);
         if (state.hp <= 0) {
-          clearAutoBattle();
-          respawnAtLastNpc();
+          triggerPlayerDefeat();
           return;
         }
       }
@@ -4493,7 +4523,7 @@
         pushCombatLog(`You tried to flee from ${state.enemy.name}, but failed!`);
         state.combatTurn = "enemy";
         render();
-        scheduleNextTurn(450);
+        scheduleNextTurn(700);
       }
     }
     function fleeBetweenEnemies() {
@@ -4621,8 +4651,14 @@
     }
     function exitCombat() {
       if (!state.enemy) return;
+      const wasDefeated = state.combatOutcome === "lost" || state.combatOutcome === "dying" || state.hp <= 0;
       clearAutoBattle();
       clearCombatFx();
+      if (wasDefeated) {
+        state.hp = getLeaderStats().maxHp;
+        state.playerPoison = 0;
+      }
+      state.respawnDestName = "";
       state.enemy = null;
       state.enemyTileKey = null;
       state.combatOutcome = null;
