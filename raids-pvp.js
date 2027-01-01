@@ -232,14 +232,17 @@ async function refreshLobby() {
   document.getElementById("lobby-waiting-note").classList.toggle("hidden",!!data.is_leader);
   if (data.is_leader) renderLobbyInviteSuggestions(members);
   const isGauntletLobby = data.boss_id === "death_gauntlet";
-  const minReq = isGauntletLobby ? 4 : 2;
+  const adminSoloOk = typeof isAdminUser === "function" && isAdminUser();
+  const minReq = adminSoloOk ? 1 : (isGauntletLobby ? 4 : 2);
   const maxCap = isGauntletLobby ? 6 : 4;
   const startBtn = document.getElementById("btn-start-raid");
   if (startBtn) {
     startBtn.disabled = joinedCount < minReq || joinedCount > maxCap || !!_raidSyncTimer;
     startBtn.textContent = joinedCount < minReq
     ? `⚔️ Start Raid (Need ${minReq}+ · ${joinedCount}/${maxCap})`
-    : `⚔️ Start Raid (${joinedCount}/${maxCap})`;
+    : (adminSoloOk && joinedCount === 1
+      ? `⚡ Start Raid Solo (Admin · 1/${maxCap})`
+      : `⚔️ Start Raid (${joinedCount}/${maxCap})`);
   }
   if (!data.is_leader && activePartyId && !_raidSyncTimer) {
     try {
@@ -261,15 +264,16 @@ async function refreshLobby() {
 async function onCreateRaid(bossId) {
   const meta = RAID_BOSS_META[bossId];
   const rpg = window.DimForestRPG;
+  const adminBypass = typeof isAdminUser === "function" && isAdminUser();
   const standingBoss = rpg && rpg.getCurrentRaidBoss ? rpg.getCurrentRaidBoss() : null;
-  if (bossId === "death_gauntlet") {
+  if (bossId === "death_gauntlet" && !adminBypass) {
     const snap = rpg && rpg.getStateSnapshot ? rpg.getStateSnapshot() : null;
     const killedGrumdor = !!(snap && snap.raidKills && snap.raidKills.sir_grumdor > 0);
     if (!killedGrumdor) {
       return showDashMsg("Defeat Sir Grumdor the Everflame first to unlock the Death Gauntlet Grotto!","error");
     }
   }
-  const isDiscovered = !meta || !meta.requiresDiscovery || (rpg && rpg.isRaidDiscovered && rpg.isRaidDiscovered(bossId));
+  const isDiscovered = adminBypass || !meta || !meta.requiresDiscovery || (rpg && rpg.isRaidDiscovered && rpg.isRaidDiscovered(bossId));
   if (standingBoss !== bossId && !isDiscovered) {
     return showDashMsg(`Meet ${meta ? meta.name : bossId} in ${meta && meta.worldHint ? meta.worldHint : "the World"} first to unlock starting this raid from the Raid tab.`,"error");
   }
@@ -277,7 +281,7 @@ async function onCreateRaid(bossId) {
     return showDashMsg("You are already in an active raid.","error");
   }
   const cost = meta ? getRaidTurnCost(meta.tier) : 8;
-  if (bossId === "sir_grumdor" && !(rpg && rpg.isGrumdorSummoned && rpg.isGrumdorSummoned())) {
+  if (!adminBypass && bossId === "sir_grumdor" && !(rpg && rpg.isGrumdorSummoned && rpg.isGrumdorSummoned())) {
     return showDashMsg("Summon Sir Grumdor the Everflame at Arod the Grey using 1 Spectral Eye first.","error");
   }
   const st = raidBossStates[bossId];
@@ -304,18 +308,18 @@ function getRaidTurnCost(tier) {
 }
 window.getRaidTurnCost = getRaidTurnCost;
 const RAID_BOSS_META = {
-  wild_dragon: {id: "wild_dragon",name: "Wild Dragon",tier: "easy",turnCost: 3,emoji: "🐉",hp: 460,atk: 26,def: 10,crowns: 625,requiresDiscovery: true,worldHint: "Dim Forest",loot: ["Dim Forest, Dunes & Crossway Rares","Crossway Epics","Gems","Potions"] },
-  mossback_troll: {id: "mossback_troll",name: "Mosshide Troll",tier: "easy",turnCost: 3,emoji: "👹",hp: 420,atk: 28,def: 9,crowns: 700,requiresDiscovery: true,worldHint: "The Dunes",loot: ["Dim Forest, Dunes & Crossway Rares","Crossway Epics","Gems","Potions"] },
-  ruul_the_mummy: {id: "ruul_the_mummy",name: "Ruul the Mummy",tier: "medium",turnCost: 8,emoji: "🤕",hp: 880,atk: 48,def: 17,crowns: 1625,requiresDiscovery: true,worldHint: "The Dunes",undead: true,loot: ["Yellow Epics","Tier 5 Relics","Potions"] },
-  bog_hydra: {id: "bog_hydra",name: "Bog Hydra",tier: "medium",turnCost: 8,emoji: "🐍",hp: 900,atk: 34,def: 18,crowns: 1500,requiresDiscovery: true,worldHint: "The Swamplands",poison: true,loot: ["Yellow Epics","Hydra Fang Totem","Sunken Vein Crystal"] },
-  mire_wraith: {id: "mire_wraith",name: "Mire Wraith",tier: "medium",turnCost: 8,emoji: "👻",hp: 840,atk: 48,def: 16,crowns: 1550,requiresDiscovery: true,worldHint: "Thorned Crossway",undead: true,dark: true,loot: ["Yellow Epics","Mirebound Crest","Spectral Eye"] },
-  ashen_warlord: {id: "ashen_warlord",name: "Ashen Warlord",tier: "medium",turnCost: 8,emoji: "⚔️",hp: 1050,atk: 52,def: 20,crowns: 1875,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Red Mountains Rares","Yellow Epics","Building Relics"] },
-  magma_golem: {id: "magma_golem",name: "Magma Golem",tier: "hard",turnCost: 15,emoji: "🌋",hp: 3200,atk: 108,def: 36,crowns: 3500,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Obsidian Greatsword","Heart of the Caldera","Magmaforged Pauldrons","Caldera Stompers"] },
-  cinder_drake: {id: "cinder_drake",name: "Cinder Drake",tier: "hard",turnCost: 15,emoji: "🔥",hp: 3000,atk: 114,def: 32,crowns: 3750,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Pyre Heart Amulet","Cinderclaw Blade","Drakewing Visor","Ashen Scale Buckler"] },
-  groffin_the_poisonous: {id: "groffin_the_poisonous",name: "Groffin the Poisonous",tier: "super_hard",turnCost: 22,emoji: "☠️",hp: 4667,atk: 66,def: 52,crowns: 5500,poison: true,requiresDiscovery: true,worldHint: "The Swamplands",loot: ["Venomcrown Signet (T7 Main)","Swamplands Gear","Potions","Gems"] },
-  polarif_the_golden: {id: "polarif_the_golden",name: "Polarif the Golden",tier: "super_hard",turnCost: 22,emoji: "✨",hp: 4800,atk: 132,def: 50,crowns: 5500,holy: true,requiresDiscovery: true,worldHint: "The Swamplands",loot: ["Gilded Halo Crest (T8 Main)","Swamplands Gear","Potions","Gems"] },
-  sir_grumdor: {id: "sir_grumdor",name: "Sir Grumdor the Everflame",tier: "extreme",turnCost: 30,emoji: "☄️",hp: 6400,atk: 162,def: 72,crowns: 7500,fire: true,weakToFrost: true,requiresDiscovery: true,summonOnly: true,worldHint: "The Swamplands (Arod)",loot: ["Orange Legendaries","Hard & Super-Hard Relics","Potions"] },
-  death_gauntlet: {id: "death_gauntlet",name: "Death Gauntlet Grotto",tier: "gauntlet",turnCost: 35,emoji: "🕳️",hp: 14080,atk: 356,def: 158,crowns: 100000,requiresGrumdorKill: true,minPlayers: 4,maxPlayers: 6,loot: ["100,000 ♛","The Glaives of Ahrmatus","Godlike Crown, Aegis & Greaves of Dragoncrown"] }
+  wild_dragon: {id: "wild_dragon",name: "Wild Dragon",tier: "easy",turnCost: 3,emoji: "🐉",hp: 460,atk: 26,def: 10,crowns: 200,requiresDiscovery: true,worldHint: "Dim Forest",loot: ["Dim Forest, Crossway & Dunes Rares (Blue)","Gems","Potions"] },
+  mossback_troll: {id: "mossback_troll",name: "Mosshide Troll",tier: "easy",turnCost: 3,emoji: "👹",hp: 420,atk: 28,def: 9,crowns: 200,requiresDiscovery: true,worldHint: "The Dunes",loot: ["Dim Forest, Crossway & Dunes Rares (Blue)","Gems","Potions"] },
+  ruul_the_mummy: {id: "ruul_the_mummy",name: "Ruul the Mummy",tier: "medium",turnCost: 8,emoji: "🤕",hp: 880,atk: 48,def: 17,crowns: 400,requiresDiscovery: true,worldHint: "The Dunes",undead: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Tier 5 Relics"] },
+  bog_hydra: {id: "bog_hydra",name: "Bog Hydra",tier: "medium",turnCost: 8,emoji: "🐍",hp: 900,atk: 34,def: 18,crowns: 400,requiresDiscovery: true,worldHint: "The Swamplands",poison: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Hydra Fang Totem"] },
+  mire_wraith: {id: "mire_wraith",name: "Mire Wraith",tier: "medium",turnCost: 8,emoji: "👻",hp: 840,atk: 48,def: 16,crowns: 400,requiresDiscovery: true,worldHint: "Thorned Crossway",undead: true,dark: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Spectral Eye"] },
+  ashen_warlord: {id: "ashen_warlord",name: "Ashen Warlord",tier: "medium",turnCost: 8,emoji: "⚔️",hp: 1050,atk: 52,def: 20,crowns: 400,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Building Relics"] },
+  magma_golem: {id: "magma_golem",name: "Magma Golem",tier: "hard",turnCost: 15,emoji: "🌋",hp: 3200,atk: 108,def: 36,crowns: 600,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Obsidian Greatsword (Yellow)","Heart of the Caldera (Yellow)","Red Mtns+ Rares & Epics"] },
+  cinder_drake: {id: "cinder_drake",name: "Cinder Drake",tier: "hard",turnCost: 15,emoji: "🔥",hp: 3000,atk: 114,def: 32,crowns: 600,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Pyre Heart Amulet (Yellow)","Cinderclaw Blade (Yellow)","Red Mtns+ Rares & Epics"] },
+  groffin_the_poisonous: {id: "groffin_the_poisonous",name: "Groffin the Poisonous",tier: "super_hard",turnCost: 22,emoji: "☠️",hp: 4667,atk: 66,def: 52,crowns: 800,poison: true,requiresDiscovery: true,worldHint: "The Swamplands",loot: ["Groffin's Blightfang Cleaver (Yellow)","Red Mtns+ Rares & Swamplands/Tunnels Epics","Venomcrown Signet"] },
+  polarif_the_golden: {id: "polarif_the_golden",name: "Polarif the Golden",tier: "super_hard",turnCost: 22,emoji: "✨",hp: 4800,atk: 132,def: 50,crowns: 800,holy: true,requiresDiscovery: true,worldHint: "The Swamplands",loot: ["Polarif's Radiant Aegis (Yellow)","Red Mtns+ Rares & Swamplands/Tunnels Epics","Gilded Halo Crest"] },
+  sir_grumdor: {id: "sir_grumdor",name: "Sir Grumdor the Everflame",tier: "extreme",turnCost: 30,emoji: "☄️",hp: 6400,atk: 162,def: 72,crowns: 1000,fire: true,weakToFrost: true,requiresDiscovery: true,summonOnly: true,worldHint: "The Swamplands (Arod)",loot: ["All Yellow Legendaries","1/100 Mythics (Glaives, Bahalo Scepter, Sunless Bulwark)","All Relics"] },
+  death_gauntlet: {id: "death_gauntlet",name: "Death Gauntlet Grotto",tier: "gauntlet",turnCost: 35,emoji: "🕳️",hp: 14080,atk: 356,def: 158,crowns: 100000,requiresGrumdorKill: true,minPlayers: 4,maxPlayers: 6,loot: ["100,000 ♛","Godlike Crown, Aegis & Greaves of Dragoncrown","1/100 Mythics (Glaives, Bahalo Scepter, Sunless Bulwark)"] }
 };
 async function renderRaidingTab() {
   const el = document.getElementById("raiding-boss-list");
@@ -341,9 +345,10 @@ async function renderRaidingTab() {
             const downMs = (downRow && downRow.defeated_until) ? (new Date(downRow.defeated_until).getTime() - Date.now()) : 0;
             const isDown = downMs > 0;
             const downSec = isDown ? Math.max(1,Math.ceil(downMs / 1000)) : 0;
-            const discovered = !b.requiresDiscovery || (rpg && rpg.isRaidDiscovered && rpg.isRaidDiscovered(b.id));
+            const adminBypass = typeof isAdminUser === "function" && isAdminUser();
+            const discovered = adminBypass || !b.requiresDiscovery || (rpg && rpg.isRaidDiscovered && rpg.isRaidDiscovered(b.id));
             const effCost = getRaidTurnCost(b.tier);
-            const canLaunch = discovered && !isDown && !activePartyId && (!b.summonOnly || grumdorUp);
+            const canLaunch = discovered && !isDown && !activePartyId && (adminBypass || !b.summonOnly || grumdorUp);
             const traitTag = b.poison ? " · ☠️ 1/3 Poison DoT" : (b.holy ? " · ✨ 1/3 Holy (+10% Vuln)" : "");
             return `
  <div class="row" style="flex-wrap:wrap;${discovered ? "" : "opacity:0.65"}">
@@ -388,7 +393,8 @@ function renderDeathGauntletPanel() {
   if (!panel || !btn) return;
   const rpg = window.DimForestRPG;
   const snap = rpg && rpg.getStateSnapshot ? rpg.getStateSnapshot() : null;
-  const killedGrumdor = !!(snap && snap.raidKills && snap.raidKills.sir_grumdor > 0);
+  const adminBypass = typeof isAdminUser === "function" && isAdminUser();
+  const killedGrumdor = adminBypass || !!(snap && snap.raidKills && snap.raidKills.sir_grumdor > 0);
   const effCost = getRaidTurnCost("gauntlet");
   if (costPill) costPill.textContent = `${effCost}T`;
   const downRow = raidBossStates["death_gauntlet"];
@@ -937,76 +943,97 @@ function launchBattleWindow(battle) {
   syncPartyCardsAndScoreboard();
   const events = Array.isArray(battle.battle_log) ? battle.battle_log : [];
   let idx = 0;
-  const EASY_RAID_RARE_POOL = ["goblin_lords_helm","goblin_lords_boots","vulture_chestplate","skull_of_bones","briarfang_stiletto","rimebranch_guard"];
-  const EASY_RAID_EPIC_POOL = ["heartwood_bastion","thornfrost_cleaver"];
+  const EASY_RAID_RARE_POOL = [
+    "frost_dagger","frost_armor","frost_shield","mossweave_hood","chest_of_dim_courage","boots_of_evergreen","mossgrip_gloves",
+    "bramblehide_helm","vineweave_jerkin","goblin_lords_helm","goblin_lords_boots","thornbarks_sword","thornbarks_shield",
+    "briarfang_stiletto","rimebranch_guard","the_dune_burden","sandfire","vulture_chestplate","skull_of_bones"
+  ];
+  const MEDIUM_RAID_RARE_POOL = [
+    "the_dune_burden","sandfire","vulture_chestplate","skull_of_bones",
+    "cinder_fang_blade","basalt_bulwark","cinderweave_gloves","ashen_mantle","volcanic_greaves","crown_of_embers",
+    "magmaforged_pauldrons","caldera_stompers","drakewing_visor","ashen_scale_buckler","glacier_cinder_treads","obsidian_bulwark_helm"
+  ];
   const MEDIUM_RAID_EPIC_POOL = ["frostfang_sovereign","aegis_of_the_dawn","emberheart_cuirass","venomfang_medallion"];
-  const HARD_RAID_LEGENDARY_POOL = ["obsidian_greatsword","heart_of_the_caldera","pyre_heart_amulet","cinderclaw_blade"];
-  const HARD_RAID_EPIC_POOL = ["shatterflame_pendant","aegis_of_frozen_magma"];
+  const RED_MOUNTAINS_UP_RARE_POOL = [
+    "cinder_fang_blade","basalt_bulwark","cinderweave_gloves","ashen_mantle","volcanic_greaves","crown_of_embers",
+    "magmaforged_pauldrons","caldera_stompers","drakewing_visor","ashen_scale_buckler","glacier_cinder_treads","obsidian_bulwark_helm"
+  ];
+  const RED_MOUNTAINS_UP_EPIC_POOL = [
+    "shatterflame_pendant","aegis_of_frozen_magma","mireglass_dirk","bog_iron_pauldrons",
+    "frostfire_executioner","sunken_sovereigns_plate","sandfang_sabre","chitinous_carapace_shield"
+  ];
+  const ALL_LEGENDARY_POOL = [
+    "obsidian_greatsword","heart_of_the_caldera","pyre_heart_amulet","cinderclaw_blade",
+    "groffins_blightfang_cleaver","polarifs_radiant_aegis"
+  ];
+  const RAID_MYTHIC_POOL = ["glaives_of_ahrmatus","scepter_of_buried_bahalo","bulwark_of_sunless_tomb"];
   const V57_RAID_LOOT_TABLES = {
     wild_dragon: {
-      easyEpics: EASY_RAID_EPIC_POOL,
       gear: EASY_RAID_RARE_POOL,
       relics: [],
       extras: ["white_gem","black_orb","blue_crystal","turn_potion","full_health_potion","army_t2_weapon","army_t2_shield"]
     },
     mossback_troll: {
-      easyEpics: EASY_RAID_EPIC_POOL,
       gear: EASY_RAID_RARE_POOL,
       relics: [],
       extras: ["white_gem","black_orb","blue_crystal","turn_potion","full_health_potion","army_t2_weapon","army_t2_shield"]
     },
     bog_hydra: {
       epics: MEDIUM_RAID_EPIC_POOL,
+      rares: MEDIUM_RAID_RARE_POOL,
       relics: ["relic_hydra_fang_totem","relic_sunken_vein_crystal","relic_cursed_war_ankh","relic_gilded_scarab_key"],
       extras: ["turn_potion","full_health_potion","block_potion","white_gem","blue_crystal","black_orb"]
     },
     mire_wraith: {
       epics: MEDIUM_RAID_EPIC_POOL,
+      rares: MEDIUM_RAID_RARE_POOL,
       relics: ["relic_mirebound_crest","relic_spectral_eye","relic_pharaoh_aegis_seal","relic_sandglass_relic"],
       extras: ["block_potion","turn_potion","full_health_potion","white_gem","blue_crystal","black_orb"]
     },
     ruul_the_mummy: {
       epics: MEDIUM_RAID_EPIC_POOL,
+      rares: MEDIUM_RAID_RARE_POOL,
       relics: ["relic_cursed_war_ankh","relic_pharaoh_aegis_seal","relic_sandglass_relic","relic_gilded_scarab_key"],
       extras: ["turn_potion","full_health_potion","white_gem","blue_crystal","black_orb"]
     },
     ashen_warlord: {
       epics: MEDIUM_RAID_EPIC_POOL,
-      rares: ["cinder_fang_blade","basalt_bulwark","ashen_mantle","volcanic_greaves","crown_of_embers"],
+      rares: MEDIUM_RAID_RARE_POOL,
       relics: ["relic_hydra_fang_totem","relic_mirebound_crest","relic_spectral_eye","relic_sunken_vein_crystal","relic_cursed_war_ankh","relic_pharaoh_aegis_seal"],
       extras: ["turn_potion","full_health_potion"]
     },
     magma_golem: {
       legendaries: ["obsidian_greatsword","heart_of_the_caldera"],
-      hardEpics: HARD_RAID_EPIC_POOL,
-      rares: ["magmaforged_pauldrons","caldera_stompers","glacier_cinder_treads","obsidian_bulwark_helm"],
+      hardEpics: RED_MOUNTAINS_UP_EPIC_POOL,
+      rares: RED_MOUNTAINS_UP_RARE_POOL,
       relics: ["relic_molten_warcore","relic_magma_forge_ingot","relic_volcanic_sovereign_seal","relic_cursed_war_ankh","relic_gilded_scarab_key"],
       extras: ["full_health_potion","turn_potion","white_gem","blue_crystal","black_orb"]
     },
     cinder_drake: {
       legendaries: ["pyre_heart_amulet","cinderclaw_blade"],
-      hardEpics: HARD_RAID_EPIC_POOL,
-      rares: ["drakewing_visor","ashen_scale_buckler","glacier_cinder_treads","obsidian_bulwark_helm"],
+      hardEpics: RED_MOUNTAINS_UP_EPIC_POOL,
+      rares: RED_MOUNTAINS_UP_RARE_POOL,
       relics: ["relic_cinderplate_heart","relic_emberseer_prism","relic_pyre_dominion_core","relic_pharaoh_aegis_seal","relic_sandglass_relic"],
       extras: ["full_health_potion","block_potion","white_gem","blue_crystal","black_orb"]
     },
     groffin_the_poisonous: {
-      legendaries: ["glaives_of_ahrmatus"],
-      hardEpics: ["frostfire_executioner","sunken_sovereigns_plate"],
-      rares: ["mireglass_dirk","bog_iron_pauldrons"],
+      legendaries: ["groffins_blightfang_cleaver","groffins_blightfang_cleaver","obsidian_greatsword","heart_of_the_caldera"],
+      hardEpics: RED_MOUNTAINS_UP_EPIC_POOL,
+      rares: RED_MOUNTAINS_UP_RARE_POOL,
       relics: ["relic_venomcrown_signet","relic_venomcrown_signet","relic_molten_warcore","relic_magma_forge_ingot","relic_hydra_fang_totem","relic_cursed_war_ankh"],
       extras: ["full_health_potion","turn_potion","block_potion","white_gem","blue_crystal","black_orb"]
     },
     polarif_the_golden: {
-      legendaries: ["glaives_of_ahrmatus"],
-      hardEpics: ["frostfire_executioner","sunken_sovereigns_plate"],
-      rares: ["mireglass_dirk","bog_iron_pauldrons"],
+      legendaries: ["polarifs_radiant_aegis","polarifs_radiant_aegis","pyre_heart_amulet","cinderclaw_blade"],
+      hardEpics: RED_MOUNTAINS_UP_EPIC_POOL,
+      rares: RED_MOUNTAINS_UP_RARE_POOL,
       relics: ["relic_gilded_halo_crest","relic_gilded_halo_crest","relic_cinderplate_heart","relic_emberseer_prism","relic_mirebound_crest","relic_pharaoh_aegis_seal"],
       extras: ["full_health_potion","turn_potion","block_potion","white_gem","blue_crystal","black_orb"]
     },
     sir_grumdor: {
-      legendaries: HARD_RAID_LEGENDARY_POOL,
-      rares: ["magmaforged_pauldrons","caldera_stompers","drakewing_visor","ashen_scale_buckler","glacier_cinder_treads","obsidian_bulwark_helm"],
+      legendaries: ALL_LEGENDARY_POOL,
+      hardEpics: RED_MOUNTAINS_UP_EPIC_POOL,
+      rares: RED_MOUNTAINS_UP_RARE_POOL,
       relics: ["relic_molten_warcore","relic_cinderplate_heart","relic_emberseer_prism","relic_magma_forge_ingot","relic_venomcrown_signet","relic_gilded_halo_crest","relic_volcanic_sovereign_seal","relic_pyre_dominion_core"],
       extras: ["full_health_potion","turn_potion","block_potion","white_gem","blue_crystal","black_orb"],
       extreme: true
@@ -1022,26 +1049,31 @@ function launchBattleWindow(battle) {
     for (let i = 0;i < n;i++) {
       const r = Math.random();
       if (cfg.extreme) {
-        if (r < 0.30) out.push(pick(cfg.legendaries));
-        else if (r < 0.55) out.push(pick(cfg.rares));
-        else if (r < 0.80) out.push(pick(cfg.relics));
+        if (r < 0.28) out.push(pick(cfg.legendaries));
+        else if (r < 0.48) out.push(pick(cfg.hardEpics));
+        else if (r < 0.64) out.push(pick(cfg.rares));
+        else if (r < 0.84) out.push(pick(cfg.relics));
         else out.push(pick(cfg.extras));
       } else if (cfg.legendaries) {
-        if (r < 0.14) out.push(pick(cfg.legendaries));
-        else if (cfg.hardEpics && r < 0.26) out.push(pick(cfg.hardEpics));
-        else if (r < 0.52) out.push(pick(cfg.rares));
+        if (r < 0.16) out.push(pick(cfg.legendaries));
+        else if (cfg.hardEpics && r < 0.34) out.push(pick(cfg.hardEpics));
+        else if (r < 0.56) out.push(pick(cfg.rares));
         else if (r < 0.80) out.push(pick(cfg.relics));
         else out.push(pick(cfg.extras));
       } else if (cfg.epics) {
         if (r < 0.16) out.push(pick(cfg.epics));
-        else if (cfg.rares && r < 0.44) out.push(pick(cfg.rares));
+        else if (cfg.rares && r < 0.46) out.push(pick(cfg.rares));
         else if (cfg.relics && cfg.relics.length && r < 0.74) out.push(pick(cfg.relics));
         else out.push(pick(cfg.extras));
       } else {
-        if (cfg.easyEpics && r < 0.08) out.push(pick(cfg.easyEpics));
-        else if (r < 0.40) out.push(pick(cfg.gear));
+        if (r < 0.44) out.push(pick(cfg.gear));
         else out.push(pick(cfg.extras));
       }
+    }
+    if (cfg.extreme) {
+      RAID_MYTHIC_POOL.forEach(mid => {
+        if (Math.random() < 0.01) out.push(mid);
+      });
     }
     return out;
   }
@@ -1114,11 +1146,13 @@ function launchBattleWindow(battle) {
         let claimedLoot = null;
         if (battle.boss_id === "death_gauntlet") {
           claimedLoot = [
-            "glaives_of_ahrmatus",
             "godlike_crown_dragoncrown",
             "godlike_aegis_dragoncrown",
             "godlike_greaves_dragoncrown"
           ];
+          RAID_MYTHIC_POOL.forEach(mid => {
+            if (Math.random() < 0.01) claimedLoot.push(mid);
+          });
         } else {
           if (currentPlayerId) {
             try {
@@ -3370,7 +3404,7 @@ function launchInteractivePvpBattle(cfg) {
       if (_activePvp.dHp > 0 && (_activePvp.dPoison || 0) > 0) {
         const pDmgD = Math.max(1,_activePvp.dPoison);
         _activePvp.dHp = Math.max(0,_activePvp.dHp - pDmgD);
-        _activePvp.dPoison = Math.max(0,_activePvp.dPoison - 1);
+        _activePvp.dPoison = Math.floor(_activePvp.dPoison / 2);
         const line = document.createElement("div");
         line.className = "log-entry log-player";
         line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> ☠️ Poison ticks on ${defName} for <span class="df-dmg-poison">${pDmgD} Poison</span> (Next stack: ${_activePvp.dPoison})`;
@@ -3384,7 +3418,7 @@ function launchInteractivePvpBattle(cfg) {
         const pRes = Math.min(80,Math.max(0,heroPassives.poisonResistPct || 0));
         const pDmgA = Math.max(1,Math.round(_activePvp.aPoison * (1 - pRes / 100)));
         _activePvp.aHp = Math.max(0,_activePvp.aHp - pDmgA);
-        _activePvp.aPoison = Math.max(0,_activePvp.aPoison - 1);
+        _activePvp.aPoison = Math.floor(_activePvp.aPoison / 2);
         const line = document.createElement("div");
         line.className = "log-entry log-boss";
         line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> ☠️ Poison deals <span class="df-dmg-poison">${pDmgA} Poison</span> to you (Next stack: ${_activePvp.aPoison})`;

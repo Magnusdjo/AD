@@ -303,19 +303,19 @@
       mossgrip_gloves: {id: "mossgrip_gloves",name: "Mossgrip Gloves",icon: "🧤",slot: "gloves",offhandEligible: false,rarity: "rare",sellPrice: 85,atk: 0,frostAtk: 0,def: 1,hp: 2,critChance: 0.01,bonusNote: "(1% crit chance)" },
       bramblehide_helm: {id: "bramblehide_helm",name: "Bramblehide Helm",icon: "🪖",slot: "head",offhandEligible: false,rarity: "rare",sellPrice: 95,atk: 0,frostAtk: 0,def: 2,hp: 5 },
       vineweave_jerkin: {id: "vineweave_jerkin",name: "Vineweave Jerkin",icon: "🧥",slot: "chest",offhandEligible: false,rarity: "rare",sellPrice: 105,atk: 0,frostAtk: 0,def: 4,hp: 10 },
-      goblin_lords_helm: {id: "goblin_lords_helm",name: "The Goblin Lord's Helm",icon: "👑",slot: "head",offhandEligible: false,rarity: "epic",sellPrice: 240,atk: 0,frostAtk: 0,def: 3,hp: 7,dodgeChance: 0.01,bonusNote: "(1% chance to dodge)" },
-      goblin_lords_boots: {id: "goblin_lords_boots",name: "The Goblin Lord's Boots",icon: "🥾",slot: "feet",offhandEligible: false,rarity: "epic",sellPrice: 220,atk: 0,frostAtk: 0,def: 3,hp: 7,crownGainPct: 2,bonusNote: "(+2% crown gain)" },
-      thornbarks_sword: {id: "thornbarks_sword",name: "Thornbark's Sword",icon: "🗡️",slot: "mainHand",offhandEligible: false,rarity: "epic",sellPrice: 280,atk: 5,frostAtk: 0,def: 1,hp: 4,doubleAttackChance: 0.02,bonusNote: "(2% chance of double attack)" },
-      thornbarks_shield: {id: "thornbarks_shield",name: "Thornbark's Shield",icon: "🛡️",slot: "offHand",offhandEligible: true,rarity: "epic",sellPrice: 270,atk: 0,frostAtk: 0,def: 4,hp: 10,fullBlockChance: 0.01,bonusNote: "(1% Phys block)" },
+      goblin_lords_helm: {id: "goblin_lords_helm",name: "The Goblin Lord's Helm",icon: "👑",slot: "head",offhandEligible: false,rarity: "rare",sellPrice: 240,atk: 0,frostAtk: 0,def: 3,hp: 7,dodgeChance: 0.01,bonusNote: "(1% chance to dodge)" },
+      goblin_lords_boots: {id: "goblin_lords_boots",name: "The Goblin Lord's Boots",icon: "🥾",slot: "feet",offhandEligible: false,rarity: "rare",sellPrice: 220,atk: 0,frostAtk: 0,def: 3,hp: 7,crownGainPct: 2,bonusNote: "(+2% crown gain)" },
+      thornbarks_sword: {id: "thornbarks_sword",name: "Thornbark's Sword",icon: "🗡️",slot: "mainHand",offhandEligible: false,rarity: "rare",sellPrice: 280,atk: 5,frostAtk: 0,def: 1,hp: 4,doubleAttackChance: 0.02,bonusNote: "(2% chance of double attack)" },
+      thornbarks_shield: {id: "thornbarks_shield",name: "Thornbark's Shield",icon: "🛡️",slot: "offHand",offhandEligible: true,rarity: "rare",sellPrice: 270,atk: 0,frostAtk: 0,def: 4,hp: 10,fullBlockChance: 0.01,bonusNote: "(1% Phys block)" },
       the_dune_burden: {id: "the_dune_burden",name: "The Dune Burden",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "rare",sellPrice: 130,atk: 0,frostAtk: 0,def: 2,hp: 5,dodgeChance: 0.01,bonusNote: "(1% chance to dodge)" },
       sandfire: {id: "sandfire",name: "Sandfire",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "rare",sellPrice: 145,atk: 2,frostAtk: 0,fireAtk: 2,def: 0,hp: 0 },
-      vulture_chestplate: {id: "vulture_chestplate",name: "Vulture Chestplate",icon: "🦺",slot: "chest",offhandEligible: false,rarity: "epic",sellPrice: 100,atk: 0,frostAtk: 0,def: 8,hp: 20,lifestealChance: 0.05,lifestealAmt: 10,bonusNote: "(5% chance to steal 10 HP)" },
-      skull_of_bones: {id: "skull_of_bones",name: "Skull of Bones",icon: "💀",slot: "head",offhandEligible: false,rarity: "epic",sellPrice: 100,atk: 0,frostAtk: 0,def: 4,hp: 10,stunChance: 0.01,bonusNote: "(1% chance to stun 1 turn)" },
-      glaives_of_ahrmatus: {id: "glaives_of_ahrmatus",name: "The Glaives of Ahrmatus",icon: "⚔️",slot: "mainHand",offhandEligible: false,twoHanded: true,rarity: "mythic",sellPrice: 1500,atk: 50,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,adaptiveAtk: 20,def: 0,hp: 0,dodgeChance: 0.10,fullBlockChance: 0.02,doubleAttackChance: 0.10,bonusNote: "(2H · +20 Adaptive Elem · 10% double · 2% Phys block · 10% dodge)" },
-      frostfang_sovereign: {id: "frostfang_sovereign",name: "Frostfang, Blade of the Sovereign",icon: "❄️",slot: "mainHand",offhandEligible: false,rarity: "legendary",sellPrice: 1000,atk: 18,frostAtk: 7,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 0,hp: 4,doubleAttackChance: 0.08,bonusNote: "(8% chance of double attack)" },
-      aegis_of_the_dawn: {id: "aegis_of_the_dawn",name: "Aegis of the Dawn",icon: "☀️",slot: "offHand",offhandEligible: true,rarity: "legendary",sellPrice: 1000,atk: 0,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 11,hp: 28,fullBlockChance: 0.02,bonusNote: "(2% Phys block)" },
-      emberheart_cuirass: {id: "emberheart_cuirass",name: "Emberheart Cuirass",icon: "🔥",slot: "chest",offhandEligible: false,rarity: "legendary",sellPrice: 1000,atk: 0,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 16,hp: 40,lifestealChance: 0.08,lifestealAmt: 15,bonusNote: "(8% chance to steal 15 HP)" },
-      venomfang_medallion: {id: "venomfang_medallion",name: "Medallion of the Pale Viper",icon: "☠️",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "legendary",sellPrice: 1000,atk: 6,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 8,def: 6,hp: 20,stunChance: 0.06,bonusNote: "(6% chance to stun 1 turn)" },
+      vulture_chestplate: {id: "vulture_chestplate",name: "Vulture Chestplate",icon: "🦺",slot: "chest",offhandEligible: false,rarity: "rare",sellPrice: 100,atk: 0,frostAtk: 0,def: 8,hp: 20,lifestealChance: 0.05,lifestealAmt: 10,bonusNote: "(5% chance to steal 10 HP)" },
+      skull_of_bones: {id: "skull_of_bones",name: "Skull of Bones",icon: "💀",slot: "head",offhandEligible: false,rarity: "rare",sellPrice: 100,atk: 0,frostAtk: 0,def: 4,hp: 10,stunChance: 0.01,bonusNote: "(1% chance to stun 1 turn)" },
+      glaives_of_ahrmatus: {id: "glaives_of_ahrmatus",name: "The Glaives of Ahrmatus",icon: "⚔️",slot: "mainHand",offhandEligible: false,twoHanded: true,rarity: "mythic",sellPrice: 1800,atk: 56,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,adaptiveAtk: 24,def: 0,hp: 0,dodgeChance: 0.10,fullBlockChance: 0.02,doubleAttackChance: 0.12,bonusNote: "(2H · +24 Adaptive Elem · 12% double · 2% Phys block · 10% dodge)" },
+      frostfang_sovereign: {id: "frostfang_sovereign",name: "Frostfang, Blade of the Sovereign",icon: "❄️",slot: "mainHand",offhandEligible: false,rarity: "epic",sellPrice: 1000,atk: 18,frostAtk: 7,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 0,hp: 4,doubleAttackChance: 0.08,bonusNote: "(8% chance of double attack)" },
+      aegis_of_the_dawn: {id: "aegis_of_the_dawn",name: "Aegis of the Dawn",icon: "☀️",slot: "offHand",offhandEligible: true,rarity: "epic",sellPrice: 1000,atk: 0,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 11,hp: 28,fullBlockChance: 0.02,bonusNote: "(2% Phys block)" },
+      emberheart_cuirass: {id: "emberheart_cuirass",name: "Emberheart Cuirass",icon: "🔥",slot: "chest",offhandEligible: false,rarity: "epic",sellPrice: 1000,atk: 0,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 0,def: 16,hp: 40,lifestealChance: 0.08,lifestealAmt: 15,bonusNote: "(8% chance to steal 15 HP)" },
+      venomfang_medallion: {id: "venomfang_medallion",name: "Medallion of the Pale Viper",icon: "☠️",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "epic",sellPrice: 1000,atk: 6,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 8,def: 6,hp: 20,stunChance: 0.06,bonusNote: "(6% chance to stun 1 turn)" },
       serpent_helm: {id: "serpent_helm",name: "Serpent Helm",icon: "🐍",slot: "head",offhandEligible: false,rarity: "uncommon",sellPrice: 60,atk: 0,frostAtk: 0,def: 3,hp: 8,poisonResistPct: 10,bonusNote: "(Reduce poison/dark dmg 10%)" },
       serpent_chest: {id: "serpent_chest",name: "Serpent Chestguard",icon: "🐍",slot: "chest",offhandEligible: false,rarity: "uncommon",sellPrice: 60,atk: 0,frostAtk: 0,def: 6,hp: 16,poisonResistPct: 10,bonusNote: "(Reduce poison/dark dmg 10%)" },
       serpent_shoulder: {id: "serpent_shoulder",name: "Serpent Pauldrons",icon: "🐍",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "uncommon",sellPrice: 60,atk: 0,frostAtk: 0,def: 1,hp: 3,poisonResistPct: 10,bonusNote: "(Reduce poison/dark dmg 10%)" },
@@ -323,17 +323,17 @@
       cinder_fang_blade: {id: "cinder_fang_blade",name: "Cinder Fang Blade",icon: "🗡️",slot: "mainHand",offhandEligible: false,reqLevel: 14,rarity: "rare",sellPrice: 220,atk: 9,frostAtk: 0,fireAtk: 4,def: 0,hp: 6 },
       basalt_bulwark: {id: "basalt_bulwark",name: "Basalt Bulwark",icon: "🛡️",slot: "offHand",offhandEligible: false,reqLevel: 14,rarity: "rare",sellPrice: 220,atk: 0,frostAtk: 0,def: 11,hp: 28,fullBlockChance: 0.02,bonusNote: "(2% Phys block)" },
       cinderweave_gloves: {id: "cinderweave_gloves",name: "Cinderweave Gloves",icon: "🧤",slot: "gloves",offhandEligible: false,reqLevel: 15,rarity: "rare",sellPrice: 210,atk: 0,frostAtk: 0,def: 3,hp: 8,critChance: 0.02,bonusNote: "(2% crit chance)" },
-      ashen_mantle: {id: "ashen_mantle",name: "Ashen Mantle",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 14,rarity: "epic",sellPrice: 360,atk: 0,frostAtk: 0,fireAtk: 0,def: 3,hp: 8 },
-      volcanic_greaves: {id: "volcanic_greaves",name: "Volcanic Greaves",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 15,rarity: "epic",sellPrice: 380,atk: 0,frostAtk: 0,def: 8,hp: 20,crownGainPct: 12,bonusNote: "(+12% Crown gain)" },
-      crown_of_embers: {id: "crown_of_embers",name: "Crown of Embers",icon: "👑",slot: "head",offhandEligible: false,reqLevel: 16,rarity: "epic",sellPrice: 440,atk: 0,frostAtk: 0,fireAtk: 0,def: 8,hp: 20,stunChance: 0.05,bonusNote: "(5% chance to stun 1 turn)" },
-      magmaforged_pauldrons: {id: "magmaforged_pauldrons",name: "Magmaforged Pauldrons",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 4,hp: 11 },
-      caldera_stompers: {id: "caldera_stompers",name: "Caldera Stompers",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 0,frostAtk: 0,def: 10,hp: 27 },
-      drakewing_visor: {id: "drakewing_visor",name: "Drakewing Visor",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 10,hp: 27,stunChance: 0.06,bonusNote: "(6% chance to stun 1 turn)" },
-      ashen_scale_buckler: {id: "ashen_scale_buckler",name: "Ashen Scale Buckler",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 18,rarity: "epic",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 14,hp: 38,fullBlockChance: 0.02,bonusNote: "(2% Phys block)" },
-      pyre_heart_amulet: {id: "pyre_heart_amulet",name: "Pyre Heart Amulet",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 9,frostAtk: 0,fireAtk: 12,def: 8,hp: 35,lifestealChance: 0.10,lifestealAmt: 20,bonusNote: "(10% chance to steal 20 HP)" },
-      obsidian_greatsword: {id: "obsidian_greatsword",name: "Obsidian Greatsword",icon: "⚔️",slot: "mainHand",offhandEligible: false,twoHanded: true,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 28,frostAtk: 0,fireAtk: 10,def: 7,hp: 28,doubleAttackChance: 0.10,bonusNote: "(2H · 10% chance to strike twice)" },
-      heart_of_the_caldera: {id: "heart_of_the_caldera",name: "Heart of the Caldera",icon: "🌋",slot: "chest",offhandEligible: false,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 0,frostAtk: 0,fireAtk: 0,def: 20,elemBlockChance: 0.02,hp: 55,lifestealChance: 0.10,lifestealAmt: 22,bonusNote: "(10% chance to steal 22 HP · 2% Elem block)" },
-      cinderclaw_blade: {id: "cinderclaw_blade",name: "Cinderclaw Blade",icon: "🗡️",slot: "mainHand",offhandEligible: false,reqLevel: 20,rarity: "mythic",sellPrice: 1200,atk: 22,frostAtk: 0,fireAtk: 11,def: 0,hp: 6,doubleAttackChance: 0.08,dodgeChance: 0.05,bonusNote: "(8% double atk · 5% dodge)" },
+      ashen_mantle: {id: "ashen_mantle",name: "Ashen Mantle",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 14,rarity: "rare",sellPrice: 360,atk: 0,frostAtk: 0,fireAtk: 0,def: 3,hp: 8 },
+      volcanic_greaves: {id: "volcanic_greaves",name: "Volcanic Greaves",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 15,rarity: "rare",sellPrice: 380,atk: 0,frostAtk: 0,def: 8,hp: 20,crownGainPct: 12,bonusNote: "(+12% Crown gain)" },
+      crown_of_embers: {id: "crown_of_embers",name: "Crown of Embers",icon: "👑",slot: "head",offhandEligible: false,reqLevel: 16,rarity: "rare",sellPrice: 440,atk: 0,frostAtk: 0,fireAtk: 0,def: 8,hp: 20,stunChance: 0.05,bonusNote: "(5% chance to stun 1 turn)" },
+      magmaforged_pauldrons: {id: "magmaforged_pauldrons",name: "Magmaforged Pauldrons",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 18,rarity: "rare",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 4,hp: 11 },
+      caldera_stompers: {id: "caldera_stompers",name: "Caldera Stompers",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 18,rarity: "rare",sellPrice: 420,atk: 0,frostAtk: 0,def: 10,hp: 27 },
+      drakewing_visor: {id: "drakewing_visor",name: "Drakewing Visor",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 18,rarity: "rare",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 10,hp: 27,stunChance: 0.06,bonusNote: "(6% chance to stun 1 turn)" },
+      ashen_scale_buckler: {id: "ashen_scale_buckler",name: "Ashen Scale Buckler",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 18,rarity: "rare",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 14,hp: 38,fullBlockChance: 0.02,bonusNote: "(2% Phys block)" },
+      pyre_heart_amulet: {id: "pyre_heart_amulet",name: "Pyre Heart Amulet",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 20,rarity: "legendary",sellPrice: 1200,atk: 12,frostAtk: 0,fireAtk: 16,def: 10,hp: 46,lifestealChance: 0.12,lifestealAmt: 26,bonusNote: "(12% chance to steal 26 HP)" },
+      obsidian_greatsword: {id: "obsidian_greatsword",name: "Obsidian Greatsword",icon: "⚔️",slot: "mainHand",offhandEligible: false,twoHanded: true,reqLevel: 20,rarity: "legendary",sellPrice: 1200,atk: 34,frostAtk: 0,fireAtk: 14,def: 9,hp: 36,doubleAttackChance: 0.11,bonusNote: "(2H · 11% chance to strike twice)" },
+      heart_of_the_caldera: {id: "heart_of_the_caldera",name: "Heart of the Caldera",icon: "🌋",slot: "chest",offhandEligible: false,reqLevel: 20,rarity: "legendary",sellPrice: 1200,atk: 0,frostAtk: 0,fireAtk: 0,def: 25,elemBlockChance: 0.02,hp: 68,lifestealChance: 0.12,lifestealAmt: 28,bonusNote: "(12% chance to steal 28 HP · 2% Elem block)" },
+      cinderclaw_blade: {id: "cinderclaw_blade",name: "Cinderclaw Blade",icon: "🗡️",slot: "mainHand",offhandEligible: false,reqLevel: 20,rarity: "legendary",sellPrice: 1200,atk: 28,frostAtk: 0,fireAtk: 15,def: 0,hp: 14,doubleAttackChance: 0.10,dodgeChance: 0.07,bonusNote: "(10% double atk · 7% dodge)" },
       cold_embrace: {id: "cold_embrace",name: "Cold Embrace",icon: "🧥",slot: "chest",offhandEligible: false,reqLevel: 10,rarity: "set",setId: "frostbound",sellPrice: 280,atk: 0,frostAtk: 0,elemBlockChance: 0.015,def: 8,hp: 22 },
       slippery_sandals: {id: "slippery_sandals",name: "Slippery Sandals",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 10,rarity: "set",setId: "frostbound",sellPrice: 240,atk: 0,frostAtk: 0,def: 4,hp: 11 },
       frostbite: {id: "frostbite",name: "Frostbite",icon: "❄️",slot: "necklace",offhandEligible: false,reqLevel: 15,rarity: "set",setId: "frostbound",sellPrice: 260,atk: 0,frostAtk: 6,elemBlockChance: 0.01,def: 4,hp: 14 },
@@ -348,23 +348,29 @@
       robe_of_blood_hunger: {id: "robe_of_blood_hunger",name: "Robe of Blood Hunger",icon: "🧥",slot: "chest",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 750,atk: 0,def: 20,hp: 50,hpRegen: 4,lifestealChance: 0.08,lifestealAmt: 12,bonusNote: "(+4 HP regen/turn · 8% steal 12 HP)" },
       hood_of_blood_hunger: {id: "hood_of_blood_hunger",name: "Hood of Blood Hunger",icon: "🪖",slot: "head",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 650,atk: 0,def: 10,hp: 25,hpRegen: 2,lifestealChance: 0.06,lifestealAmt: 10,bonusNote: "(+2 HP regen/turn · 6% steal 10 HP)" },
       toe_ring_of_blood_hunger: {id: "toe_ring_of_blood_hunger",name: "Toe Ring of Blood Hunger",icon: "💍",slot: "feet",offhandEligible: false,rarity: "set",setId: "blood_hunger",sellPrice: 650,atk: 0,def: 10,hp: 25,hpRegen: 2,lifestealChance: 0.06,lifestealAmt: 10,bonusNote: "(+2 HP regen/turn · 6% steal 10 HP)" },
-      briarfang_stiletto: {id: "briarfang_stiletto",name: "Briarfang Stiletto",icon: "🗡️",slot: "weapon",offhandEligible: true,reqLevel: 8,rarity: "epic",sellPrice: 240,atk: 5,frostAtk: 0,fireAtk: 0,def: 0,hp: 0,critChance: 0.04,bonusNote: "(4% crit chance · 1.75x)" },
-      rimebranch_guard: {id: "rimebranch_guard",name: "Rimebranch Guard",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "epic",sellPrice: 260,atk: 0,frostAtk: 0,fireAtk: 0,def: 2,hp: 6,fullBlockChance: 0.02,bonusNote: "(2% Phys block)" },
-      heartwood_bastion: {id: "heartwood_bastion",name: "Heartwood Bastion",icon: "🛡️",slot: "chest",offhandEligible: false,reqLevel: 11,rarity: "legendary",sellPrice: 650,atk: 0,frostAtk: 0,fireAtk: 0,def: 11,hp: 28,fullBlockChance: 0.02,critChance: 0.03,bonusNote: "(2% Phys block · 3% crit)" },
-      thornfrost_cleaver: {id: "thornfrost_cleaver",name: "Thornfrost Cleaver",icon: "🪓",slot: "mainHand",offhandEligible: false,reqLevel: 12,rarity: "legendary",sellPrice: 680,atk: 12,frostAtk: 4,fireAtk: 4,def: 0,hp: 8,critChance: 0.06,bonusNote: "(6% crit chance · 1.75x)" },
-      glacier_cinder_treads: {id: "glacier_cinder_treads",name: "Glacier-Cinder Treads",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 16,rarity: "epic",sellPrice: 400,atk: 0,frostAtk: 0,fireAtk: 0,def: 9,hp: 22,critChance: 0.04,bonusNote: "(4% crit chance · 1.75x)" },
-      obsidian_bulwark_helm: {id: "obsidian_bulwark_helm",name: "Obsidian Bulwark Helm",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 17,rarity: "epic",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 9,hp: 24 },
-      shatterflame_pendant: {id: "shatterflame_pendant",name: "Shatterflame Pendant",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 18,rarity: "legendary",sellPrice: 920,atk: 7,frostAtk: 6,fireAtk: 6,def: 7,hp: 26,critChance: 0.08,bonusNote: "(8% crit chance · 1.75x)" },
-      aegis_of_frozen_magma: {id: "aegis_of_frozen_magma",name: "Aegis of Frozen Magma",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 19,rarity: "legendary",sellPrice: 960,atk: 0,frostAtk: 0,fireAtk: 0,def: 14,elemBlockChance: 0.02,hp: 38,fullBlockChance: 0.02,bonusNote: "(2% Phys & Elem block)" },
+      briarfang_stiletto: {id: "briarfang_stiletto",name: "Briarfang Stiletto",icon: "🗡️",slot: "weapon",offhandEligible: true,reqLevel: 8,rarity: "rare",sellPrice: 240,atk: 5,frostAtk: 0,fireAtk: 0,def: 0,hp: 0,critChance: 0.04,bonusNote: "(4% crit chance · 1.75x)" },
+      rimebranch_guard: {id: "rimebranch_guard",name: "Rimebranch Guard",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 10,rarity: "rare",sellPrice: 260,atk: 0,frostAtk: 0,fireAtk: 0,def: 2,hp: 6,fullBlockChance: 0.02,bonusNote: "(2% Phys block)" },
+      heartwood_bastion: {id: "heartwood_bastion",name: "Heartwood Bastion",icon: "🛡️",slot: "chest",offhandEligible: false,reqLevel: 11,rarity: "epic",sellPrice: 650,atk: 0,frostAtk: 0,fireAtk: 0,def: 11,hp: 28,fullBlockChance: 0.02,critChance: 0.03,bonusNote: "(2% Phys block · 3% crit)" },
+      thornfrost_cleaver: {id: "thornfrost_cleaver",name: "Thornfrost Cleaver",icon: "🪓",slot: "mainHand",offhandEligible: false,reqLevel: 12,rarity: "epic",sellPrice: 680,atk: 12,frostAtk: 4,fireAtk: 4,def: 0,hp: 8,critChance: 0.06,bonusNote: "(6% crit chance · 1.75x)" },
+      glacier_cinder_treads: {id: "glacier_cinder_treads",name: "Glacier-Cinder Treads",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 16,rarity: "rare",sellPrice: 400,atk: 0,frostAtk: 0,fireAtk: 0,def: 9,hp: 22,critChance: 0.04,bonusNote: "(4% crit chance · 1.75x)" },
+      obsidian_bulwark_helm: {id: "obsidian_bulwark_helm",name: "Obsidian Bulwark Helm",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 17,rarity: "rare",sellPrice: 420,atk: 0,frostAtk: 0,fireAtk: 0,def: 9,hp: 24 },
+      shatterflame_pendant: {id: "shatterflame_pendant",name: "Shatterflame Pendant",icon: "🔥",slot: "necklace",offhandEligible: false,reqLevel: 18,rarity: "epic",sellPrice: 920,atk: 7,frostAtk: 6,fireAtk: 6,def: 7,hp: 26,critChance: 0.08,bonusNote: "(8% crit chance · 1.75x)" },
+      aegis_of_frozen_magma: {id: "aegis_of_frozen_magma",name: "Aegis of Frozen Magma",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 19,rarity: "epic",sellPrice: 960,atk: 0,frostAtk: 0,fireAtk: 0,def: 14,elemBlockChance: 0.02,hp: 38,fullBlockChance: 0.02,bonusNote: "(2% Phys & Elem block)" },
       mireglass_dirk: {id: "mireglass_dirk",name: "Mireglass Dirk",icon: "🗡️",slot: "weapon",offhandEligible: true,reqLevel: 22,rarity: "epic",sellPrice: 520,atk: 13,frostAtk: 5,fireAtk: 5,def: 0,hp: 0,critChance: 0.06,bonusNote: "(6% crit chance · 1.75x)" },
       bog_iron_pauldrons: {id: "bog_iron_pauldrons",name: "Bog-Iron Pauldrons",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 23,rarity: "epic",sellPrice: 540,atk: 0,frostAtk: 0,fireAtk: 0,def: 4,elemBlockChance: 0.02,hp: 10,fullBlockChance: 0.02,bonusNote: "(2% Phys & Elem block)" },
-      frostfire_executioner: {id: "frostfire_executioner",name: "Frostfire Executioner",icon: "🪓",slot: "mainHand",offhandEligible: false,twoHanded: true,reqLevel: 25,rarity: "legendary",sellPrice: 1150,atk: 24,frostAtk: 9,fireAtk: 9,def: 0,hp: 20,critChance: 0.12,bonusNote: "(2H · 12% crit chance · 1.75x)" },
-      sunken_sovereigns_plate: {id: "sunken_sovereigns_plate",name: "Sunken Sovereign's Plate",icon: "🦺",slot: "chest",offhandEligible: false,reqLevel: 25,rarity: "legendary",sellPrice: 1150,atk: 0,frostAtk: 0,fireAtk: 0,def: 22,elemBlockChance: 0.02,hp: 52,fullBlockChance: 0.02,critChance: 0.05,bonusNote: "(2% Phys & Elem block · 5% crit)" },
-      kuraka_chest: {id: "kuraka_chest",name: "Kuraka Warplate",icon: "🦺",slot: "chest",offhandEligible: false,reqLevel: 24,rarity: "legendary",sellPrice: 1200,atk: 0,frostAtk: 0,fireAtk: 0,def: 12,hp: 50,hpRegen: 5,fullBlockChance: 0.02,elemBlockChance: 0.02,bonusNote: "(+5 HP regen/turn · 2% Phys & Elem block)" },
-      kuraka_helm: {id: "kuraka_helm",name: "Kuraka Greathelm",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 24,rarity: "legendary",sellPrice: 900,atk: 0,frostAtk: 0,fireAtk: 0,def: 6,hp: 25,hpRegen: 3,bonusNote: "(+3 HP regen/turn)" },
-      kuraka_boots: {id: "kuraka_boots",name: "Kuraka Treads",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 24,rarity: "legendary",sellPrice: 900,atk: 0,frostAtk: 0,fireAtk: 0,def: 6,hp: 25,hpRegen: 2,bonusNote: "(+2 HP regen/turn)" },
-      kuraka_shoulders: {id: "kuraka_shoulders",name: "Kuraka Pauldrons",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 24,rarity: "legendary",sellPrice: 800,atk: 0,frostAtk: 0,fireAtk: 0,def: 3,hp: 10,hpRegen: 1,fullBlockChance: 0.02,bonusNote: "(+1 HP regen/turn · 2% Phys block)" },
-      kuraka_gloves: {id: "kuraka_gloves",name: "Kuraka Gauntlets",icon: "🧤",slot: "gloves",offhandEligible: false,reqLevel: 24,rarity: "legendary",sellPrice: 800,atk: 0,frostAtk: 0,fireAtk: 0,def: 3,hp: 10,hpRegen: 1,critChance: 0.02,bonusNote: "(+1 HP regen/turn · 2% crit)" },
+      frostfire_executioner: {id: "frostfire_executioner",name: "Frostfire Executioner",icon: "🪓",slot: "mainHand",offhandEligible: false,twoHanded: true,reqLevel: 25,rarity: "epic",sellPrice: 1150,atk: 24,frostAtk: 9,fireAtk: 9,def: 0,hp: 20,critChance: 0.12,bonusNote: "(2H · 12% crit chance · 1.75x)" },
+      sunken_sovereigns_plate: {id: "sunken_sovereigns_plate",name: "Sunken Sovereign's Plate",icon: "🦺",slot: "chest",offhandEligible: false,reqLevel: 25,rarity: "epic",sellPrice: 1150,atk: 0,frostAtk: 0,fireAtk: 0,def: 22,elemBlockChance: 0.02,hp: 52,fullBlockChance: 0.02,critChance: 0.05,bonusNote: "(2% Phys & Elem block · 5% crit)" },
+      kuraka_chest: {id: "kuraka_chest",name: "Kuraka Warplate",icon: "🦺",slot: "chest",offhandEligible: false,reqLevel: 24,rarity: "epic",sellPrice: 1200,atk: 0,frostAtk: 0,fireAtk: 0,def: 12,hp: 50,hpRegen: 5,fullBlockChance: 0.02,elemBlockChance: 0.02,bonusNote: "(+5 HP regen/turn · 2% Phys & Elem block)" },
+      kuraka_helm: {id: "kuraka_helm",name: "Kuraka Greathelm",icon: "🪖",slot: "head",offhandEligible: false,reqLevel: 24,rarity: "epic",sellPrice: 900,atk: 0,frostAtk: 0,fireAtk: 0,def: 6,hp: 25,hpRegen: 3,bonusNote: "(+3 HP regen/turn)" },
+      kuraka_boots: {id: "kuraka_boots",name: "Kuraka Treads",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 24,rarity: "epic",sellPrice: 900,atk: 0,frostAtk: 0,fireAtk: 0,def: 6,hp: 25,hpRegen: 2,bonusNote: "(+2 HP regen/turn)" },
+      kuraka_shoulders: {id: "kuraka_shoulders",name: "Kuraka Pauldrons",icon: "🦺",slot: "shoulder",offhandEligible: false,reqLevel: 24,rarity: "epic",sellPrice: 800,atk: 0,frostAtk: 0,fireAtk: 0,def: 3,hp: 10,hpRegen: 1,fullBlockChance: 0.02,bonusNote: "(+1 HP regen/turn · 2% Phys block)" },
+      kuraka_gloves: {id: "kuraka_gloves",name: "Kuraka Gauntlets",icon: "🧤",slot: "gloves",offhandEligible: false,reqLevel: 24,rarity: "epic",sellPrice: 800,atk: 0,frostAtk: 0,fireAtk: 0,def: 3,hp: 10,hpRegen: 1,critChance: 0.02,bonusNote: "(+1 HP regen/turn · 2% crit)" },
+      sandfang_sabre: {id: "sandfang_sabre",name: "Sandfang Sabre",icon: "🗡️",slot: "mainHand",offhandEligible: false,reqLevel: 30,rarity: "epic",sellPrice: 650,atk: 26,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 10,def: 0,hp: 12,critChance: 0.07,dodgeChance: 0.06,bonusNote: "(7% crit · 6% dodge)" },
+      chitinous_carapace_shield: {id: "chitinous_carapace_shield",name: "Chitinous Carapace Shield",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 32,rarity: "epic",sellPrice: 680,atk: 0,def: 22,hp: 58,poisonResistPct: 12,fullBlockChance: 0.02,elemBlockChance: 0.02,bonusNote: "(-12% Poison/Dark resist · 2% Phys & Elem block)" },
+      groffins_blightfang_cleaver: {id: "groffins_blightfang_cleaver",name: "Groffin's Blightfang Cleaver",icon: "🪓",slot: "mainHand",offhandEligible: false,reqLevel: 28,rarity: "legendary",sellPrice: 1250,atk: 30,frostAtk: 0,fireAtk: 0,holyAtk: 0,poisonAtk: 18,def: 0,hp: 24,critChance: 0.10,poisonResistPct: 16,bonusNote: "(10% crit · -16% Poison/Dark resist)" },
+      polarifs_radiant_aegis: {id: "polarifs_radiant_aegis",name: "Polarif's Radiant Aegis",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 28,rarity: "legendary",sellPrice: 1250,atk: 0,holyAtk: 14,def: 26,hp: 72,hpRegen: 4,fullBlockChance: 0.02,elemBlockChance: 0.02,bonusNote: "(+14 Holy ATK · +4 HP regen/turn · 2% Phys & Elem block)" },
+      scepter_of_buried_bahalo: {id: "scepter_of_buried_bahalo",name: "Scepter of the Buried Bahalo",icon: "☀️",slot: "mainHand",offhandEligible: false,reqLevel: 35,rarity: "mythic",sellPrice: 1600,atk: 38,frostAtk: 0,fireAtk: 0,holyAtk: 20,poisonAtk: 0,def: 0,hp: 24,doubleAttackChance: 0.10,lifestealChance: 0.10,lifestealAmt: 26,bonusNote: "(10% double atk · 10% steal 26 HP · Bring to Gonada!)" },
+      bulwark_of_sunless_tomb: {id: "bulwark_of_sunless_tomb",name: "Bulwark of the Sunless Tomb",icon: "🛡️",slot: "offHand",offhandEligible: true,reqLevel: 36,rarity: "mythic",sellPrice: 1600,atk: 0,def: 34,hp: 90,hpRegen: 5,stunChance: 0.10,fullBlockChance: 0.02,elemBlockChance: 0.02,bonusNote: "(+5 HP regen/turn · 10% counter stun · 2% Phys & Elem block)" },
       godlike_crown_dragoncrown: {id: "godlike_crown_dragoncrown",name: "Godlike Crown of Dragoncrown",icon: "👑",slot: "head",offhandEligible: false,reqLevel: 1,rarity: "godlike",sellPrice: 5000,atk: 0,frostAtk: 0,fireAtk: 0,def: 22,hp: 55,hpRegen: 5,stunChance: 0.12,dodgeChance: 0.04,bonusNote: "(Golden-White Mythic · +5 HP regen/turn · 12% stun · 4% dodge)" },
       godlike_aegis_dragoncrown: {id: "godlike_aegis_dragoncrown",name: "Godlike Aegis of Dragoncrown",icon: "🛡️",slot: "chest",offhandEligible: false,reqLevel: 1,rarity: "godlike",sellPrice: 5000,atk: 0,frostAtk: 0,fireAtk: 0,def: 44,elemBlockChance: 0.02,hp: 110,hpRegen: 10,critChance: 0.10,lifestealChance: 0.20,lifestealAmt: 44,fullBlockChance: 0.02,bonusNote: "(Golden-White Mythic · +10 HP regen/turn · 20% steal 44 HP · 10% crit · 2% Phys & Elem block)" },
       godlike_greaves_dragoncrown: {id: "godlike_greaves_dragoncrown",name: "Godlike Greaves of Dragoncrown",icon: "🥾",slot: "feet",offhandEligible: false,reqLevel: 1,rarity: "godlike",sellPrice: 5000,atk: 0,frostAtk: 0,fireAtk: 0,def: 22,hp: 55,hpRegen: 5,critChance: 0.08,crownGainPct: 24,bonusNote: "(Golden-White Mythic · +5 HP regen/turn · +24% Crowns · 8% crit)" },
@@ -541,6 +547,7 @@
       swampKills: 0,
       tunnelGhoulKills: 0,
       duneTunnelsOpen: false,
+      gonadaBahaloClaimed: false,
       mondaDancing: false,
       fardarFreeCrownPaid: false,
       glennSeenIntro: false,
@@ -1867,6 +1874,7 @@
         dugalFate: state.dugalFate || "",
         tunnelGhoulKills: state.tunnelGhoulKills || 0,
         duneTunnelsOpen: !!state.duneTunnelsOpen,
+        gonadaBahaloClaimed: !!state.gonadaBahaloClaimed,
         fardarFreeCrownPaid: !!state.fardarFreeCrownPaid,
         fardarSeenIntro: !!state.fardarSeenIntro,
         fardarFreeUpgrade: !!state.fardarFreeUpgrade,
@@ -1969,6 +1977,7 @@
       state.swampKills = 0;
       state.tunnelGhoulKills = 0;
       state.duneTunnelsOpen = false;
+      state.gonadaBahaloClaimed = false;
       state.mondaDancing = false;
       state.fardarFreeCrownPaid = false;
       state.glennSeenIntro = false;
@@ -2006,6 +2015,7 @@
       }
       if (typeof saved.tunnelGhoulKills === "number") state.tunnelGhoulKills = Math.max(0,Math.floor(saved.tunnelGhoulKills));
       if (typeof saved.duneTunnelsOpen === "boolean") state.duneTunnelsOpen = saved.duneTunnelsOpen;
+      if (typeof saved.gonadaBahaloClaimed === "boolean") state.gonadaBahaloClaimed = saved.gonadaBahaloClaimed;
       if (typeof saved.fardarFreeCrownPaid === "boolean") state.fardarFreeCrownPaid = saved.fardarFreeCrownPaid;
       if (saved.gearUpgrades && typeof saved.gearUpgrades === "object") {
         state.gearUpgrades = {...saved.gearUpgrades };
@@ -4735,6 +4745,20 @@
       }
       return false;
     }
+    function rollDunesMythicDrops(enemyName,uMult = 1.0) {
+      const eqVals = Object.values(state.equipped || {});
+      const rate = getGlaivesDropChance(uMult);
+      if (!state.ownedGear.includes("scepter_of_buried_bahalo") && !eqVals.includes("scepter_of_buried_bahalo") && Math.random() < rate) {
+        if (addGearDrop("scepter_of_buried_bahalo",false)) {
+          log(`☀️ MYTHIC DROP! ${enemyName} dropped Scepter of the Buried Bahalo! Show it to Gonada in the Dune Tunnels!`);
+        }
+      }
+      if (!state.ownedGear.includes("bulwark_of_sunless_tomb") && !eqVals.includes("bulwark_of_sunless_tomb") && Math.random() < rate) {
+        if (addGearDrop("bulwark_of_sunless_tomb",false)) {
+          log(`🛡️ MYTHIC DROP! ${enemyName} dropped Bulwark of the Sunless Tomb!`);
+        }
+      }
+    }
     function rollDunesWorldDrops(type,isUnique = false) {
       const baseName = (ENEMY_TABLE[type] && ENEMY_TABLE[type].name) || type;
       const enemyName = isUnique ? `Unique ${baseName}` : baseName;
@@ -4777,6 +4801,7 @@
         if (addGearDrop("skull_of_bones",false)) log(`${enemyName} dropped Skull of Bones`);
       }
       rollGlaivesOfAhrmatusDrop(enemyName,uMult);
+      rollDunesMythicDrops(enemyName,uMult);
     }
     function rollCrosswayWorldDrops(type,isUnique = false) {
       const baseName = (ENEMY_TABLE[type] && ENEMY_TABLE[type].name) || type;
@@ -5065,12 +5090,18 @@
           if (Math.random() < chance(0.12)) {
             if (addBagDrop("steel_scrap",1)) log(`${enemyName} dropped Steel Scrap`);
           }
+          if (!state.ownedGear.includes("sandfang_sabre") && Math.random() < chance(0.03)) {
+            if (addGearDrop("sandfang_sabre",false)) log(`${enemyName} dropped Sandfang Sabre`);
+          }
         } else if (type === "dune_worm") {
           if (Math.random() < chance(0.20)) {
             if (addBagDrop("worm_innards",1)) log(`${enemyName} dropped Worm Innards`);
           }
           if (Math.random() < chance(0.12)) {
             if (addBagDrop("steel_scrap",1)) log(`${enemyName} dropped Steel Scrap`);
+          }
+          if (!state.ownedGear.includes("chitinous_carapace_shield") && Math.random() < chance(0.03)) {
+            if (addGearDrop("chitinous_carapace_shield",false)) log(`${enemyName} dropped Chitinous Carapace Shield`);
           }
         } else if (type === "tunnel_mummy") {
           if (Math.random() < chance(0.20)) {
@@ -5093,6 +5124,7 @@
           if (addBagDrop("medium_potion",1)) log(`${enemyName} dropped Medium Potion`);
         }
         rollGlaivesOfAhrmatusDrop(enemyName,uMult);
+        rollDunesMythicDrops(enemyName,uMult);
       } else if (["giant_beetle","zombie_soldier","fiery_ooze"].includes(type)) {
         if (state.quests.lucina === "active" && (state.swampKills || 0) < 100) {
           state.swampKills = Math.min(100,(state.swampKills || 0) + 1);
@@ -5444,6 +5476,29 @@
     }
     function renderGonadaStart() {
       const q = state.quests;
+      const eqVals = Object.values(state.equipped || {});
+      const hasBahalo = state.ownedGear.includes("scepter_of_buried_bahalo") || eqVals.includes("scepter_of_buried_bahalo");
+      if (hasBahalo && !state.gonadaBahaloClaimed) {
+        setDialogue({
+            name: "Gonada",
+            text: "What do you have there stranger?... oh my, it's the scepter of our people. Praise be to Bahalo, here, take these set of gems to make the scepter shine again",
+            choices: [{
+                label: "Accept Gonada's Gift (+10 White Gems & +10 Blue Crystals)",
+                primary: true,
+                quest: true,
+                action: () => {
+                  state.gonadaBahaloClaimed = true;
+                  addBagDrop("white_gem",10,{allowOverflow: true });
+                  addBagDrop("blue_crystal",10,{allowOverflow: true });
+                  saveRpgStateLocally(true);
+                  setNotice("💎 Gonada gifted you 10 White Gems & 10 Blue Crystals in honor of Bahalo!");
+                  if (window.showDashMsg) window.showDashMsg("💎 Gonada gifted you 10 White Gems & 10 Blue Crystals!","success");
+                  closeDialogue();
+                }
+            },{label: "Maybe later",action: closeDialogue }]
+        });
+        return;
+      }
       if (q.mondaGhouls !== "completed") {
         setDialogue({
             name: "Gonada",
@@ -7938,6 +7993,7 @@
         state.swampKills = 0;
         state.tunnelGhoulKills = 0;
         state.duneTunnelsOpen = false;
+      state.gonadaBahaloClaimed = false;
         state.mondaDancing = false;
         state.fardarFreeCrownPaid = false;
         state.glennSeenIntro = false;
