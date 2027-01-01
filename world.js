@@ -1585,7 +1585,11 @@
       return rem > 0 ? rem : 0;
     }
     const UNIQUE_SPAWN_CHANCE = 0.10;
+    const UNIQUE_MIN_LEVEL = 5;
     const UNIQUE_DROP_MULT = 1.35;
+    function canSpawnUniqueEnemies() {
+      return (state.level || 1) >= UNIQUE_MIN_LEVEL;
+    }
     function rollEnemyCount(encounterType) {
       const tpl = ENEMY_TABLE[encounterType];
       if (tpl && tpl.hero) return 1;
@@ -1593,9 +1597,10 @@
     }
     function rollEnemyQueue(encounterType) {
       const count = rollEnemyCount(encounterType);
+      const allowUnique = canSpawnUniqueEnemies();
       const q = [];
       for (let i = 0;i < count;i++) {
-        q.push({unique: Math.random() < UNIQUE_SPAWN_CHANCE });
+        q.push({unique: allowUnique && Math.random() < UNIQUE_SPAWN_CHANCE });
       }
       q.sort((a,b) => (b.unique ? 1 : 0) - (a.unique ? 1 : 0));
       return q;
@@ -1648,6 +1653,8 @@
       if (!Array.isArray(state.tileEnemyQueues[key])) {
         state.tileEnemyQueues[key] = rollEnemyQueue(cur.encounter);
         state.tileEnemies[key] = state.tileEnemyQueues[key].length;
+      } else if (!canSpawnUniqueEnemies() && state.tileEnemyQueues[key].some(inst => inst.unique)) {
+        state.tileEnemyQueues[key] = state.tileEnemyQueues[key].map(inst => ({...inst,unique: false }));
       }
       return state.tileEnemyQueues[key];
     }
@@ -1655,6 +1662,7 @@
       return getTileEnemyQueue(cur,zone).length;
     }
     function isTileUniqueActive(cur,zone = state.zone) {
+      if (!canSpawnUniqueEnemies()) return false;
       const q = getTileEnemyQueue(cur,zone);
       return q.length > 0 && q.some(inst => inst.unique);
     }
@@ -3559,7 +3567,13 @@
         syncTurnsToSupabase();
         saveRpgStateLocally(true);
         syncLeaderToSupabase();
-        if (state.level === 7) {
+        if (state.level === 5) {
+          Object.keys(state.tileEnemyQueues).forEach(k => {
+              if (!state.respawnTimers[k]) delete state.tileEnemyQueues[k];
+          });
+          log(`⭐ You reached Level 5! Unique enemies can now spawn in the World!`);
+          if (window.showDashMsg) window.showDashMsg("⭐ Level 5 reached! Unique enemies can now appear in the World!","success");
+        } else if (state.level === 7) {
           log(`⛏️ You reached Level 7! The Mines have unlocked!`);
           if (window.showDashMsg) window.showDashMsg("⛏️ Level 7 reached! The Mines tab is now unlocked!","success");
         } else if (state.level === 10) {
@@ -3596,6 +3610,12 @@
         state.turns = getMaxTurns();
         state.lastTurnRegenAt = Date.now();
         leveled = true;
+        if (state.level === 5) {
+          Object.keys(state.tileEnemyQueues).forEach(k => {
+              if (!state.respawnTimers[k]) delete state.tileEnemyQueues[k];
+          });
+          if (window.showDashMsg) window.showDashMsg("⭐ Level 5 reached! Unique enemies can now appear in the World!","success");
+        }
         if (state.level === 7 && window.showDashMsg) {
           window.showDashMsg("⛏️ Level 7 reached! The Mines tab is now unlocked!","success");
         }
@@ -3986,7 +4006,7 @@
       clearAutoBattle();
       clearCombatFx();
       const tpl = ENEMY_TABLE[type] || ENEMY_TABLE.beetle;
-      const isUnique = !!(queue[0] && queue[0].unique);
+      const isUnique = canSpawnUniqueEnemies() && !!(queue[0] && queue[0].unique);
       const statMult = isUnique ? 2 : 1;
       state.activeDialogue = null;
       state.gearOpen = false;
