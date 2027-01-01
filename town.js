@@ -195,6 +195,12 @@ function getArmyHourlyCrownIncome(p) {
   + Math.max(0,Number(pl.mine_units || 0));
   return Math.floor(totalUnits / 10);
 }
+function getTotalHourlyCrownBreakdown(p) {
+  const pl = p || (lastDashboard && lastDashboard.player) || {};
+  const unitHr = getArmyHourlyCrownIncome(pl);
+  const mineHr = (typeof isMinesUnlocked === "function" && isMinesUnlocked()) ? getMineHourlyProduction() : 0;
+  return {unitHr,mineHr,totalHr: unitHr + mineHr };
+}
 function getMiningGemHourlyDesc(tier,eqMult) {
   const t = Math.max(1,Math.min(6,Number(tier || 1)));
   const m = Number(eqMult || 1);
@@ -863,11 +869,15 @@ function renderMinesTab() {
   updateCitizenAndMineProgressBars();
 }
 let _lastMineSyncTrigger = 0;
+let _lastArmySyncTrigger = 0;
 function updateCitizenAndMineProgressBars() {
   const now = Date.now();
   const hourMs = 3600000;
   const citIntervalMs = 86400000;
   const p = (lastDashboard && lastDashboard.player) || {};
+  const mainInfo = getMainBuildingInfo();
+  const citRateEl = document.getElementById("home-cit-incoming-rate");
+  if (citRateEl) citRateEl.textContent = `+${mainInfo.citizensPerHr} / day`;
   const citBase = p.last_citizen_at ? new Date(p.last_citizen_at).getTime() : (Math.floor(now / citIntervalMs) * citIntervalMs);
   const citElapsed = ((now - citBase) % citIntervalMs + citIntervalMs) % citIntervalMs;
   const citRemSec = Math.max(0,Math.ceil((citIntervalMs - citElapsed) / 1000));
@@ -881,7 +891,20 @@ function updateCitizenAndMineProgressBars() {
       if (bar) bar.style.width = citPct + "%";
       if (tm) tm.textContent = `in ${citStr}`;
   });
-  const hourlyProd = isMinesUnlocked() ? getMineHourlyProduction() : 0;
+  const inc = getTotalHourlyCrownBreakdown(p);
+  const hourlyProd = inc.mineHr;
+  const totalHourly = inc.totalHr;
+  const topRateEl = document.getElementById("home-total-hourly-rate");
+  if (topRateEl) topRateEl.textContent = totalHourly.toLocaleString();
+  const topBreakEl = document.getElementById("home-total-hourly-breakdown");
+  if (topBreakEl) {
+    const parts = [];
+    if (inc.unitHr > 0) parts.push(`Units +${inc.unitHr.toLocaleString()}`);
+    if (inc.mineHr > 0) parts.push(`Mines +${inc.mineHr.toLocaleString()}`);
+    topBreakEl.textContent = parts.length ? `(${parts.join(" · ")})` : "";
+  }
+  const legacyRateEl = document.getElementById("mines-hourly-rate");
+  if (legacyRateEl) legacyRateEl.textContent = totalHourly.toLocaleString();
   if (currentPlayerId && !window._dailySafeGemsSyncedOnce) {
     window._dailySafeGemsSyncedOnce = true;
     sb.rpc("sync_daily_safe_gems",{p_player_id: currentPlayerId }).then(({data}) => {
@@ -911,15 +934,22 @@ function updateCitizenAndMineProgressBars() {
         showDashMsg(`⛏️ The Mines produced +${payout} ♛!`,"success");
     });
   }
-  const mineElapsed = elapsedTotal % hourMs;
-  const mineRemSec = Math.max(0,Math.ceil((hourMs - mineElapsed) / 1000));
-  const minePct = hourlyProd > 0 ? Math.min(100,Math.round((mineElapsed / hourMs) * 100)) : 0;
-  const mineStr = hourlyProd > 0 ? `in ${formatMMSS(mineRemSec)}` : "--:--";
-  ["home-mine","mines-income"].forEach(prefix => {
+  const armyBase = p.last_army_income_at ? new Date(p.last_army_income_at).getTime() : (Math.floor(now / hourMs) * hourMs);
+  const armyElapsedTotal = Math.max(0,now - armyBase);
+  if (inc.unitHr > 0 && armyElapsedTotal >= hourMs && currentPlayerId && now - _lastArmySyncTrigger > 30000) {
+    _lastArmySyncTrigger = now;
+    if (p) p.last_army_income_at = new Date(now).toISOString();
+    if (typeof loadEconomyState === "function") loadEconomyState();
+  }
+  const barElapsed = (hourlyProd > 0 ? elapsedTotal : armyElapsedTotal) % hourMs;
+  const barRemSec = Math.max(0,Math.ceil((hourMs - barElapsed) / 1000));
+  const barPct = totalHourly > 0 ? Math.min(100,Math.round((barElapsed / hourMs) * 100)) : 0;
+  const barStr = totalHourly > 0 ? `in ${formatMMSS(barRemSec)}` : "--:--";
+  ["home-income","home-mine","mines-income"].forEach(prefix => {
       const bar = document.getElementById(prefix + "-bar");
       const tm = document.getElementById(prefix + "-timer");
-      if (bar) bar.style.width = minePct + "%";
-      if (tm) tm.textContent = mineStr;
+      if (bar) bar.style.width = barPct + "%";
+      if (tm) tm.textContent = barStr;
   });
 }
 function getBloodTurnState() {

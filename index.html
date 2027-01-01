@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600;700&family=MedievalSharp&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=32" />
+  <link rel="stylesheet" href="styles.css?v=33" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body data-race="human">
@@ -52,6 +52,26 @@
       </div>
       <div id="dash-msg" class="msg" style="margin-bottom:10px"></div>
       <section id="tab-home">
+        <div class="home-income-top-grid">
+          <div class="income-progress-box home-top-income-card">
+            <div class="income-progress-head">
+              <span>👑 <strong>Crowns incoming</strong> · <strong id="home-total-hourly-rate" style="color:var(--accent)">0</strong> <strong>♛/hr</strong> <span id="home-total-hourly-breakdown" class="muted" style="font-size:0.74rem"></span></span>
+              <span id="home-income-timer" class="muted">--:--</span>
+            </div>
+            <div class="army-bar-track">
+              <div id="home-income-bar" class="army-bar-fill income-bar-fill-mine" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="income-progress-box home-top-income-card">
+            <div class="income-progress-head">
+              <span>👥 <strong>Citizens incoming</strong> · <strong id="home-cit-incoming-rate" style="color:#98c379">+1 / day</strong></span>
+              <span id="home-cit-timer" class="muted">--:--</span>
+            </div>
+            <div class="army-bar-track">
+              <div id="home-cit-bar" class="army-bar-fill income-bar-fill-cit" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
         <div class="home-train-grid">
           <div class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
@@ -64,12 +84,6 @@
               <h2 style="margin:0;">⚔️ Hero and army stats</h2>
               <span id="army-race-label" class="badge">HUMAN</span></div>
             <div id="army-visual-list"></div>
-            <div class="income-progress-box">
-              <div class="income-progress-head"><span>👥 <strong>Next Citizen</strong></span><span id="home-cit-timer" class="muted">--:--</span></div>
-              <div class="army-bar-track">
-                <div id="home-cit-bar" class="army-bar-fill income-bar-fill-cit" style="width:0%"></div>
-              </div>
-            </div>
           </div>
         </div>
         <div id="home-economy-section">
@@ -101,18 +115,6 @@
                     <span id="mines-equip-badge" class="badge set">+0% Bonus</span>
                   </div>
                   <div id="mines-equip-upgrades" class="mine-equip-grid"></div>
-                </div>
-              </div>
-              <div class="income-progress-box">
-                <div class="income-progress-head"><span>👑 <strong>Crowns incoming next turn</strong> · <span id="mines-hourly-rate">0</span> ♛/hr</span><span id="mines-income-timer" class="muted">--:--</span></div>
-                <div class="army-bar-track">
-                  <div id="mines-income-bar" class="army-bar-fill income-bar-fill-mine" style="width:0%"></div>
-                </div>
-              </div>
-              <div class="income-progress-box">
-                <div class="income-progress-head"><span>👥 <strong>Next Citizen</strong></span><span id="mines-cit-timer" class="muted">--:--</span></div>
-                <div class="army-bar-track">
-                  <div id="mines-cit-bar" class="army-bar-fill income-bar-fill-cit" style="width:0%"></div>
                 </div>
               </div>
             </div>
@@ -659,7 +661,7 @@
   <script src="config.js"></script>
   <script src="assets.js?v=31"></script>
   <script src="core.js?v=29"></script>
-  <script src="town.js?v=32"></script>
+  <script src="town.js?v=33"></script>
   <script src="raids-pvp.js?v=31"></script>
   <script src="world.js?v=31"></script>
 </body>

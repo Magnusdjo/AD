@@ -6283,3 +6283,23 @@ body.raid-locked {
   padding:7px 9px !important;
   gap:4px !important;
 }
+
+.home-income-top-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:10px;
+}
+.home-top-income-card {
+  margin-top:0 !important;
+  padding:9px 12px !important;
+  background:var(--card) !important;
+  border:1px solid var(--border) !important;
+  border-radius:10px !important;
+}
+@media (max-width:720px) {
+  .home-income-top-grid {
+    grid-template-columns:1fr;
+    gap:7px;
+  }
+}
