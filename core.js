@@ -1259,11 +1259,19 @@ function onInvestTalent(talentId,amount = 1) {
   if (!rpg || !rpg.investTalent) return;
   const res = rpg.investTalent(talentId,amount);
   if (res && res.error) return showDashMsg(res.error,"error");
+  if (talentId === "mastery_stats" && res && res.added > 0) {
+    showDashMsg(`⚔️🛡️❤️ Paragon Mastery +${res.added}! (+${res.added} ATK · +${res.added} DEF · +${res.added * 5} HP)`,"success");
+  }
   syncTalentsNavAndBadge();
   renderTalentsTab();
   if (window.syncHomeAndBannerFromWorld) window.syncHomeAndBannerFromWorld();
 }
 window.onInvestTalent = onInvestTalent;
+window.updateCachedDashboardRpgState = function(rpgPayload) {
+  if (lastDashboard && lastDashboard.player && rpgPayload && typeof rpgPayload === "object") {
+    lastDashboard.player.rpg_state = {...rpgPayload };
+  }
+};
 function renderTalentsTab() {
   const ts = getMyTalentSummary();
   const body = document.getElementById("talents-body");
@@ -1326,18 +1334,30 @@ function renderTalentsTab() {
         const classSpent = Object.entries(ts.talents || {}).reduce((acc,[k,v]) => acc + (k === "mastery_stats" ? 0 : (Number(v) || 0)),0);
         const mUnlocked = classSpent >= 20 && ts.level >= 31;
         const mCanAdd = mUnlocked && mPts < 10 && ts.available > 0;
+        const mMaxAdd = Math.min(ts.available,10 - mPts);
+        const mBtnLabel = mPts >= 10
+          ? "Paragon Mastery Maxed (10 / 10)"
+          : (!mUnlocked
+            ? "Locked — Requires Lv. 31+ & 20 Class Points"
+            : (ts.available <= 0
+              ? "No Paragon Points Available (Level Up 31–40)"
+              : "Invest +1 Paragon Mastery"));
         window._masteryTierHtmlTmp = `
  <div class="talent-tier-block ${mUnlocked ? "" : "locked"}">
- <div class="talent-tier-head"><strong>Tier 5 · Paragon Mastery (Lv. 31–40)</strong><span class="muted">${mPts}/10 pts</span></div>
+ <div class="talent-tier-head"><strong>Tier 5 · Paragon Mastery (Lv. 31–40)</strong><span class="badge ${mPts >= 10 ? "on" : (mUnlocked ? "set" : "")}">${mPts} / 10 pts</span></div>
  <div class="talent-node ${mPts > 0 ? "invested" : ""} ${mPts >= 10 ? "maxed" : ""}">
  <div>
  <div class="talent-node-head"><span class="talent-node-name">⚔️🛡️❤️ Veteran's Mastery</span><span class="badge ${mPts >= 10 ? "on" : (mPts > 0 ? "set" : "")}">${mPts} / 10</span></div>
  <div class="talent-node-desc" style="margin-top:4px">Extra points earned from Levels 31–40 grant <strong>+1 ATK, +1 DEF &amp; +5 HP</strong> per point.</div>
  ${mPts > 0 ? `<div class="talent-node-cur" style="margin-top:5px">Active: +${mPts} ATK · +${mPts} DEF · +${mPts * 5} HP</div>` : ""}
  </div>
- <div class="talent-node-foot">
- <span class="muted" style="font-size:0.72rem">${mPts >= 10 ? "MAXED" : (!mUnlocked ? "Requires Lv. 31+ & 20 Class pts spent" : "Available")}</span>
- <div style="display:flex;gap:5px">${mCanAdd ? `<button type="button" style="padding:5px 10px;font-size:0.76rem" onclick="onInvestTalent('mastery_stats', 1)">+1</button>` : ""}</div>
+ <div class="paragon-btn-row">
+ <button type="button" class="paragon-invest-btn" onclick="onInvestTalent('mastery_stats', 1)" ${mCanAdd ? "" : "disabled"}>
+ <span class="paragon-invest-ico">⚔️🛡️❤️</span>
+ <span>${mBtnLabel}</span>
+ ${mCanAdd ? `<span class="paragon-invest-sub">+1 ATK · +1 DEF · +5 HP</span>` : ""}
+ </button>
+ ${mCanAdd && mMaxAdd > 1 ? `<button type="button" class="paragon-invest-all-btn" onclick="onInvestTalent('mastery_stats', ${mMaxAdd})">⚡ +${mMaxAdd} All</button>` : ""}
  </div>
  </div>
  </div>`;

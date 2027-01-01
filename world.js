@@ -1808,6 +1808,10 @@
     let _rpgLoadedForPlayer = null;
     let _rpgCloudHydratedForPlayer = null;
     let _rpgCloudSaveTimer = null;
+    function countSpentTalentsInObj(s) {
+      if (!s || !s.talents || typeof s.talents !== "object") return 0;
+      return Object.values(s.talents).reduce((a,b) => a + Math.max(0,Number(b) || 0),0);
+    }
     function rpgProgressScore(s) {
       if (!s || typeof s !== "object") return 0;
       const lv = Number(s.level || 1);
@@ -1816,7 +1820,8 @@
       const invSum = s.inventory && typeof s.inventory === "object"
       ? Object.values(s.inventory).reduce((a,b) => a + (Number(b) || 0),0)
       : 0;
-      return (lv - 1) * 10000 + xp * 10 + gear * 500 + invSum;
+      const talentSum = countSpentTalentsInObj(s);
+      return (lv - 1) * 10000 + xp * 10 + gear * 500 + talentSum * 250 + invSum;
     }
     function getRpgStateStorageKey() {
       return "pr_rpg_state_" + (state.playerId || window.currentPlayerId || "guest");
@@ -2204,15 +2209,27 @@
           return false;
         }
         if (data && data.stale && data.rpg_state && typeof data.rpg_state === "object") {
-          applySavedRpgState(data.rpg_state);
-          _lastCloudRev = Number(data.rpg_rev || data.rpg_state.rpg_rev || _lastCloudRev || 0);
-          _lastCloudTs = Number(data.rpg_state.savedAt || Date.now());
+          const srvState = data.rpg_state;
+          const srvRev = Number(data.rpg_rev || srvState.rpg_rev || _lastCloudRev || 0);
+          const localTalents = countSpentTalentsInObj(payload);
+          const srvTalents = countSpentTalentsInObj(srvState);
+          if (Number(srvState.level || 1) === state.level && localTalents > srvTalents) {
+            // Preserve newly spent local talents (e.g. Paragon Mastery) and re-sync with fresh rev!
+            _lastCloudRev = Math.max(_lastCloudRev,srvRev);
+            _rpgDirty = true;
+            scheduleCloudRetry();
+            return false;
+          }
+          applySavedRpgState(srvState);
+          _lastCloudRev = srvRev;
+          _lastCloudTs = Number(srvState.savedAt || Date.now());
           const synced = serializeRpgState();
           synced.rpg_rev = _lastCloudRev;
           synced.savedAt = _lastCloudTs;
           _lastRpgFingerprint = getRpgFingerprint(synced);
           _rpgDirty = false;
           try {localStorage.setItem(getRpgStateStorageKey(),JSON.stringify(synced));} catch (_) {}
+          if (window.updateCachedDashboardRpgState) window.updateCachedDashboardRpgState(synced);
           setCloudSyncUi("synced",`Pulled newer cloud save (Lv.${state.level}, Rev #${_lastCloudRev}).`);
           render();
           if (window.syncHomeAndBannerFromWorld) window.syncHomeAndBannerFromWorld();
@@ -2225,6 +2242,7 @@
         confirmed.rpg_rev = _lastCloudRev;
         confirmed.savedAt = _lastCloudTs;
         try {localStorage.setItem(getRpgStateStorageKey(),JSON.stringify(confirmed));} catch (_) {}
+        if (window.updateCachedDashboardRpgState) window.updateCachedDashboardRpgState(confirmed);
         setCloudSyncUi("synced",`Last synced at ${new Date().toLocaleTimeString()} (Lv.${state.level}).`);
         if (_rpgDirty) scheduleCloudRetry();
         return true;
@@ -2254,6 +2272,7 @@
       try {
         localStorage.setItem(getRpgStateStorageKey(),JSON.stringify(payload));
       } catch (_) {}
+      if (window.updateCachedDashboardRpgState) window.updateCachedDashboardRpgState(payload);
       if (_rpgCloudHydratedForPlayer !== pid) {
         loadRpgStateFromSupabase(pid).then(ok => {
             if (ok && state.playerId === pid) {
@@ -2343,10 +2362,10 @@
           const cloudRev = Number(serverRpgState.rpg_rev || 0);
           const cloudTs = Number(serverRpgState.savedAt || 0);
           _lastCloudRev = cloudRev;
+          _lastCloudTs = Math.max(_lastCloudTs,cloudTs);
           if (shouldCloudWinOverLocal(serverRpgState,localSaved)) {
             chosen = serverRpgState;
             cloudWon = true;
-            _lastCloudTs = cloudTs;
           }
         }
         state.discoveredTiles = {};
@@ -2403,12 +2422,14 @@
               }
           });
         }
-      } else if (hasCloud && !state.enemy) {
+      } else if (hasCloud && !state.enemy && !_rpgPushInFlight) {
         const cloudRev = Number(serverRpgState.rpg_rev || 0);
         const cloudTs = Number(serverRpgState.savedAt || 0);
         const curSnap = serializeRpgState();
-        const cloudIsNewer = (cloudRev > 0 && cloudRev > _lastCloudRev) || (cloudTs > _lastCloudTs && shouldCloudWinOverLocal(serverRpgState,curSnap));
-        if (cloudIsNewer && (!_rpgDirty || Number(serverRpgState.level || 1) > state.level)) {
+        const cloudLv = Number(serverRpgState.level || 1);
+        const sameOrLowerLvWithFewerTalents = (cloudLv <= state.level) && (countSpentTalentsInObj(serverRpgState) < countSpentTalentsInObj(curSnap));
+        const cloudIsNewer = !sameOrLowerLvWithFewerTalents && ((cloudRev > 0 && cloudRev > _lastCloudRev) || (cloudTs > _lastCloudTs && shouldCloudWinOverLocal(serverRpgState,curSnap)));
+        if (cloudIsNewer && (!_rpgDirty || cloudLv > state.level)) {
           applySavedRpgState(serverRpgState);
           _lastCloudRev = Math.max(_lastCloudRev,cloudRev);
           _lastCloudTs = cloudTs;
@@ -4273,7 +4294,7 @@
       if (state.enemy && state.enemy.hp > 0 && (state.enemy.poisonStack || 0) > 0) {
         const ePsnDmg = Math.max(1,Math.round(state.enemy.poisonStack * ((state.enemy.holyVulnTurns || 0) > 0 ? 1.10 : 1)));
         state.enemy.hp = Math.max(0,state.enemy.hp - ePsnDmg);
-        state.enemy.poisonStack = Math.max(0,state.enemy.poisonStack - 1);
+        state.enemy.poisonStack = Math.floor(state.enemy.poisonStack / 2);
         ePsnPop = `☠️ -${ePsnDmg}`;
         pushCombatLog(`☠️ Poison ticks on ${state.enemy.name} for ${ePsnDmg} Poison damage (Next tick: ${state.enemy.poisonStack}).`);
         if (state.enemy.hp <= 0) {
@@ -4287,7 +4308,7 @@
         // Poison Resist reduces DAMAGE, NOT the stack!
         const pPsnDmg = Math.max(1,Math.round(state.playerPoison * (1 - pRes / 100) * ((state.playerHolyVuln || 0) > 0 ? 1.10 : 1)));
         state.hp = Math.max(0,state.hp - pPsnDmg);
-        state.playerPoison = Math.max(0,state.playerPoison - 1);
+        state.playerPoison = Math.floor(state.playerPoison / 2);
         pPsnPop = `☠️ -${pPsnDmg}`;
         pushCombatLog(`☠️ Poison deals ${pPsnDmg} Poison damage to you${pRes > 0 ? ` (-${pRes}% resist)` : ""} (Next stack: ${state.playerPoison}).`);
         if (state.hp <= 0) {

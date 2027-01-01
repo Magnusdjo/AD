@@ -2073,6 +2073,9 @@ function renderHomeHeroEquipmentAndInventory() {
     if (s.bloodHunger2Active) {
       passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#49a838"><span class="rarity-set">🩸 ${formatItemNameHtml("Blood Hunger")} (${s.bloodHungerSetCount}/4)</span><strong class="rarity-set">+10% PvP dmg${s.bloodHunger4Active ? " · +20% Crowns · +100% XP" : ""}</strong></div>`);
     }
+    if ((s.masteryPts || 0) > 0) {
+      passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#eab308"><span class="rarity-legendary">⚔️🛡️❤️ Paragon Mastery (${s.masteryPts}/10)</span><strong class="rarity-legendary">+${s.masteryPts} ATK · +${s.masteryPts} DEF · +${s.masteryPts * 5} HP</strong></div>`);
+    }
     if ((snap.blockCharges || 0) > 0) {
       passiveRows.push(`<div class="inv-stat-box" style="grid-column:1/-1;border-color:#2b6cb0"><span class="rarity-rare" style="display:inline-flex;align-items:center">${renderGearIcon("block_potion","🧪","stat-icon-inline")}Block Potion</span><strong class="rarity-rare">${snap.blockCharges} left</strong></div>`);
     }
@@ -3156,7 +3159,7 @@ window.syncHomeAndBannerFromWorld = function() {
   renderHomeHeroEquipmentAndInventory();
   if (typeof syncMinesNavAndHome === "function") syncMinesNavAndHome();
   if (typeof syncTalentsNavAndBadge === "function") syncTalentsNavAndBadge();
-  if (currentTab === "talents" && typeof renderTalentsTab === "function") renderTalentsTab();
+  if ((currentTab === "talents" || currentTab === "inventory") && typeof renderTalentsTab === "function") renderTalentsTab();
   if (currentTab === "wiki" && typeof renderWikiTab === "function") renderWikiTab();
 };
 function renderAll({player,equipment,inventory,officers,quests,shop }) {
