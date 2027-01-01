@@ -9231,7 +9231,7 @@ triggerCardFx(document.getElementById("pvp-def-card"),"df-hit-enemy",popTxt,"pla
 }
 if (_activePvp.dHp <= 0) return finishLive();
 _activePvp.phase = "defender";
-} else {
+} else if (_activePvp.phase === "defender") {
 if (heroPassives.dodgeChance > 0 && Math.random() < heroPassives.dodgeChance) {
 const line = document.createElement("div");
 line.className = "log-entry log-heal";
@@ -13802,8 +13802,12 @@ state.hp = s.maxHp;
 log(`Ate a Fried Giant Beetle Leg! Restored +${healed} HP (Full HP: ${state.hp}/${s.maxHp}).`);
 if (window.showDashMsg && !inCombat) window.showDashMsg(`Fried Giant Beetle Leg restored +${healed} HP (100% HP)!`,"success");
 if (inCombat && state.enemy) {
+state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",elemPop: "",poisonPop: "",enemyPoisonPop: "",healPop: `+${healed} HP`,frostTag: "",frostMega: false,seq: state.combatFx.seq + 1 };
+if (state.awaitingPoisonTick) {
+render();
+return;
+}
 clearAutoBattle();
-state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",healPop: `+${healed} HP`,frostTag: "",frostMega: false,seq: state.combatFx.seq + 1 };
 state.combatTurn = "enemy";
 render();
 scheduleNextTurn(620);
