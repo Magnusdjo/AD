@@ -276,15 +276,15 @@ const ownedTotal = c1 + c2 + c3 + c4 + c5;
 let bonus = 0, critPct = 0, blockPct = 0, reflectPct = 0, hpBonus = 0, gemFindPct = 0;
 if (kind === "def") {
 bonus = usedT5 * 7 + usedT4 * 6 + usedT3 * 5 + usedT2 * 4 + usedT1 * 2;
-blockPct = usedT5 * 0.008 + usedT4 * 0.006 + usedT3 * 0.004 + usedT2 * 0.003 + usedT1 * 0.002;
-reflectPct = usedT5 * 0.005 + usedT4 * 0.004 + usedT3 * 0.002;
+blockPct = usedT5 * 0.0004 + usedT4 * 0.0003 + usedT3 * 0.0002 + usedT2 * 0.0002 + usedT1 * 0.0001;
+reflectPct = usedT5 * 0.00025 + usedT4 * 0.0002 + usedT3 * 0.0001;
 } else if (kind === "scry") {
 bonus = usedT3 * 3 + usedT2 * 2 + usedT1 * 1;
 hpBonus = usedT3 * 4 + usedT2 * 2 + usedT1 * 1;
 gemFindPct = (u * 0.1) + (usedTotal * 0.01);
 } else {
 bonus = usedT5 * 10 + usedT4 * 7 + usedT3 * 6 + usedT2 * 4 + usedT1 * 2;
-critPct = usedT5 * 0.015 + usedT4 * 0.012 + usedT3 * 0.008 + usedT2 * 0.005 + usedT1 * 0.003;
+critPct = usedT5 * 0.0009 + usedT4 * 0.0009 + usedT3 * 0.0003 + usedT2 * 0.0002 + usedT1 * 0.0001;
 }
 return {units: u,c1,c2,c3,c4,c5,usedT1,usedT2,usedT3,usedT4,usedT5,usedTotal,ownedTotal,unused: Math.max(0,ownedTotal - usedTotal),bonus,critPct,blockPct,reflectPct,hpBonus,gemFindPct };
 }
@@ -10920,9 +10920,9 @@ if (t.portalTo || t.placeholderPortal) {
 const _gActive = !t.portalGuardian
 ? false
 : (t.portalGuardian === "guardian_dim_forest"
-? (state.quests.arolar === "active" && !state.defeatedGuardians.guardian_dim_forest)
+? (!state.arolarOpenedPortal && state.quests.arolar !== "completed" && !state.defeatedGuardians.guardian_dim_forest)
 : (t.portalGuardian === "guardian_crossway_dunes"
-? (state.quests.tifiri2 === "active" && !state.defeatedGuardians.guardian_crossway_dunes)
+? (state.quests.tifiri2 === "active" && !state.tifiriOpenedPortal && !state.defeatedGuardians.guardian_crossway_dunes)
 : !state.defeatedGuardians[t.portalGuardian]));
 if (_gActive && PX_WORLD_SPRITES[t.portalGuardian]) {
 return {spriteId: t.portalGuardian,tileKey,respawnUntil: 0,respawnDur: 0,isUnique: true };
@@ -11524,17 +11524,6 @@ state.equipped[sl] = (id && ITEMS[id]) ? id : null;
 if (typeof saved.tunnelGhoulKills === "number") state.tunnelGhoulKills = Math.max(0,Math.floor(saved.tunnelGhoulKills));
 if (typeof saved.duneTunnelsOpen === "boolean") state.duneTunnelsOpen = saved.duneTunnelsOpen;
 if (typeof saved.fardarFreeCrownPaid === "boolean") state.fardarFreeCrownPaid = saved.fardarFreeCrownPaid;
-if (state.defeatedGuardians && state.defeatedGuardians.guardian_dim_forest && state.quests.arolar !== "completed") {
-state.quests.arolar = "completed";
-state.arolarOpenedPortal = true;
-}
-if (state.defeatedGuardians && state.defeatedGuardians.guardian_crossway_dunes && state.quests.tifiri2 !== "completed") {
-state.quests.tifiri1 = "completed";
-state.quests.tifiri2 = "completed";
-state.tifiriOpenedPortal = true;
-}
-refreshDuneTunnelsDynamicTiles();
-refreshPatch04DynamicTiles();
 if (saved.gearUpgrades && typeof saved.gearUpgrades === "object") {
 state.gearUpgrades = {...saved.gearUpgrades };
 }
@@ -11608,6 +11597,21 @@ window.saveBloodTurnState(saved.bloodTurns,true);
 if (saved.dailyMerc && typeof saved.dailyMerc === "object" && window.saveDailyMercState) {
 window.saveDailyMercState(saved.dailyMerc,true);
 }
+if (state.quests.arolar === "active" && !state.arolarOpenedPortal && (state.inventory.earth_core || 0) === 0 && state.defeatedGuardians && state.defeatedGuardians.guardian_dim_forest) {
+delete state.defeatedGuardians.guardian_dim_forest;
+} else if (state.defeatedGuardians && state.defeatedGuardians.guardian_dim_forest && state.quests.arolar === "not_started" && (state.inventory.earth_core || 0) === 0) {
+state.quests.arolar = "completed";
+state.arolarOpenedPortal = true;
+}
+if (state.quests.tifiri2 === "active" && !state.tifiriOpenedPortal && (state.inventory.air_core || 0) === 0 && state.defeatedGuardians && state.defeatedGuardians.guardian_crossway_dunes) {
+delete state.defeatedGuardians.guardian_crossway_dunes;
+} else if (state.defeatedGuardians && state.defeatedGuardians.guardian_crossway_dunes && state.quests.tifiri1 === "not_started" && state.quests.tifiri2 === "not_started" && (state.inventory.air_core || 0) === 0) {
+state.quests.tifiri1 = "completed";
+state.quests.tifiri2 = "completed";
+state.tifiriOpenedPortal = true;
+}
+refreshDuneTunnelsDynamicTiles();
+refreshPatch04DynamicTiles();
 state.grumdorSummoned = !!saved.grumdorSummoned;
 state.swampKills = typeof saved.swampKills === "number" ? Math.max(0,Math.floor(saved.swampKills)) : 0;
 const maxHp = getLeaderStats().maxHp;
@@ -12222,7 +12226,7 @@ if (q.kurakaBoots === "not_started" || q.kurakaGloves === "not_started" || q.kur
 return null;
 }
 if (npcId === "arolar") {
-if (q.arolar === "active" && (inv.earth_core || 0) >= 1) return "ready";
+if (!state.arolarOpenedPortal && q.arolar !== "completed" && (inv.earth_core || 0) >= 1) return "ready";
 if (q.arolar === "not_started" || q.arolar === "declined") return "available";
 return null;
 }
@@ -12451,16 +12455,14 @@ if (cur.portalTo) {
 if (cur.portalGuardian === "guardian_dim_forest") {
 if (state.arolarOpenedPortal || state.quests.arolar === "completed") {
 btns.push(`<button type="button" class="df-btn primary" onclick="DimForestRPG.travelToZone('${cur.portalTo.zone}', ${cur.portalTo.x}, ${cur.portalTo.y})">${cur.portalTo.label}</button>`);
-} else if (state.quests.arolar === "active" && !state.defeatedGuardians.guardian_dim_forest) {
+} else if (!state.defeatedGuardians.guardian_dim_forest) {
 const gTpl = ENEMY_TABLE.guardian_dim_forest;
+tileDesc = "A towering mechanical stone giant blocks the southern portal. Defeat it to claim its Earth Core for Arolar at (5,6).";
 btns.push(`<button type="button" class="df-btn danger" onclick="DimForestRPG.startCombat('guardian_dim_forest')">⚔️ Challenge ${gTpl.name} (Lv.${gTpl.level} · 2× Hits/Turn)</button>`);
 btns.push(`<button type="button" class="df-btn" disabled>🔒 ${cur.portalTo.label}</button>`);
-} else if (state.defeatedGuardians.guardian_dim_forest) {
+} else {
 tileDesc = "The Ironclad Stone Construct lies shattered. Bring the Earth Core back to Arolar at (5,6) to open this portal.";
 btns.push(`<button type="button" class="df-btn" disabled>🔒 Return Earth Core to Arolar (5,6)</button>`);
-} else {
-tileDesc = "A dormant stone archway stands silent at the southern edge of the trail. Speak with Arolar to the north at (5,6) to learn how to open it.";
-btns.push(`<button type="button" class="df-btn" disabled>🔒 Speak to Arolar (5,6) First</button>`);
 }
 } else if (cur.portalGuardian === "guardian_crossway_dunes") {
 if (state.tifiriOpenedPortal || state.quests.tifiri2 === "completed") {
@@ -13419,7 +13421,8 @@ return;
 }
 const curTile = getCurrentMap()[`${state.px},${state.py}`];
 const isPortalGuardian = !!(ENEMY_TABLE[type] && ENEMY_TABLE[type].portalGuardian);
-const queue = isPortalGuardian ? [{type,unique: false }] : getTileEnemyQueue(curTile);
+const isSpecialFight = isPortalGuardian || type === "dugal";
+const queue = isSpecialFight ? [{type,unique: false }] : getTileEnemyQueue(curTile);
 if (isPortalGuardian && state.defeatedGuardians[type]) {
 setNotice("The Portal Guardian here has already been defeated. The portal is open!");
 render();
@@ -14941,7 +14944,6 @@ text: "The portal to the Thorned Crossway stands open for you in perpetuity, Str
 choices: [{label: "Thanks, Arolar.",primary: true,action: closeDialogue }]
 });
 }
-if (state.quests.arolar === "active") {
 if ((state.inventory.earth_core || 0) >= 1) {
 return setDialogue({
 name: "Arolar",
@@ -14966,6 +14968,10 @@ choices: [{label: "Farewell, Arolar!",primary: true,action: closeDialogue }]
 },{label: "Not yet",action: closeDialogue }]
 });
 }
+if (state.quests.arolar === "active") {
+if (!state.arolarOpenedPortal && (state.inventory.earth_core || 0) === 0 && state.defeatedGuardians.guardian_dim_forest) {
+delete state.defeatedGuardians.guardian_dim_forest;
+}
 return setDialogue({
 name: "Arolar",
 text: "Great! Make sure you've trained yourself a bit before you attack him—as I said, they are pretty strong. You'll find the Ironclad Stone Construct guarding the southern portal at (5,9).",
@@ -14979,6 +14985,7 @@ text: "Did you change your mind, Stranger?",
 choices: [
 {label: "Yes",primary: true,quest: true,action: () => {
 state.quests.arolar = "active";
+if (!state.arolarOpenedPortal && (state.inventory.earth_core || 0) === 0) delete state.defeatedGuardians.guardian_dim_forest;
 saveRpgStateLocally(true);
 setNotice("Quest accepted: Slay the Ironclad Stone Construct at (5,9) and bring Arolar the Earth Core.");
 setDialogue({name: "Arolar",text: "Great! Make sure you've trained yourself a bit before you attack him—as I said, they are pretty strong.",choices: [{label: "Will do!",primary: true,action: closeDialogue }]});
@@ -15001,6 +15008,7 @@ text: "Because we have a common interest. We wish to travel between checkpoints 
 choices: [
 {label: "Yes, I'll slay the guardian and bring the Earth Core",primary: true,quest: true,action: () => {
 state.quests.arolar = "active";
+if (!state.arolarOpenedPortal && (state.inventory.earth_core || 0) === 0) delete state.defeatedGuardians.guardian_dim_forest;
 saveRpgStateLocally(true);
 setNotice("Quest accepted: Slay the Ironclad Stone Construct at (5,9) and bring Arolar the Earth Core.");
 setDialogue({name: "Arolar",text: "Great! Make sure you've trained yourself a bit before you attack him—as I said, they are pretty strong.",choices: [{label: "On my way!",primary: true,action: closeDialogue }]});
@@ -15140,6 +15148,9 @@ choices: [{label: "See you around, Tifiri!",primary: true,action: closeDialogue 
 },{label: "Not yet",action: closeDialogue }]
 });
 }
+if (!state.tifiriOpenedPortal && (state.inventory.air_core || 0) === 0 && state.defeatedGuardians.guardian_crossway_dunes) {
+delete state.defeatedGuardians.guardian_crossway_dunes;
+}
 return setDialogue({
 name: "Tifiri",
 text: "The Tempest Wind Construct is active just south at (3,6). Watch out—it strikes twice every turn! Bring me its Air Core once it falls.",
@@ -15153,6 +15164,7 @@ text: "Well done, Stranger! I will use these to activate the portal guardian for
 choices: [
 {label: "Accept Quest (Slay Tempest Wind Construct & Bring Air Core)",primary: true,quest: true,action: () => {
 state.quests.tifiri2 = "active";
+if (!state.tifiriOpenedPortal && (state.inventory.air_core || 0) === 0) delete state.defeatedGuardians.guardian_crossway_dunes;
 saveRpgStateLocally(true);
 setNotice("The Tempest Wind Construct has awakened at (3,6)! Slay it and bring the Air Core to Tifiri.");
 closeDialogue();
