@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600;700&family=MedievalSharp&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=32" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body data-race="human">
@@ -88,13 +88,19 @@
               <div class="mine-scene-wrap"><svg class="mine-scene-svg" viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><defs><linearGradient id="mineSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#131929"/><stop offset="100%" stop-color="#2b211a"/></linearGradient><radialGradient id="torchGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd166" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs><rect width="600" height="180" fill="url(#mineSky)"/><polygon points="0,145 95,48 210,145" fill="#2c2420"/><polygon points="150,145 310,22 490,145" fill="#3b2f28"/><polygon points="390,145 510,40 600,120 600,145" fill="#28201d"/><rect x="0" y="138" width="600" height="42" fill="#231914"/><rect x="0" y="144" width="600" height="10" fill="#3a2c22"/><rect x="275" y="64" width="110" height="82" fill="#100d0b"/><rect x="268" y="56" width="124" height="12" fill="#6b4423"/><rect x="268" y="68" width="12" height="78" fill="#59371b"/><rect x="380" y="68" width="12" height="78" fill="#59371b"/><rect x="292" y="84" width="6" height="6" fill="#ffd166"/><rect x="360" y="96" width="5" height="5" fill="#facc15"/><rect x="336" y="76" width="5" height="5" fill="#fef08a"/><circle cx="330" cy="84" r="36" fill="url(#torchGlow)"/><rect x="328" y="68" width="4" height="8" fill="#8c6b32"/><rect x="325" y="76" width="10" height="12" fill="#ffd166"/><rect x="10" y="147" width="340" height="3" fill="#7c8594"/><rect x="10" y="153" width="340" height="3" fill="#525a66"/><g class="mine-worker-anim-1" transform="translate(80,114)"><rect x="4" y="0" width="8" height="4" fill="#d9a13b"/><rect x="5" y="4" width="6" height="5" fill="#f0c29c"/><rect x="4" y="9" width="8" height="9" fill="#3e6ca8"/><rect x="4" y="18" width="3" height="8" fill="#2b211a"/><rect x="9" y="18" width="3" height="8" fill="#2b211a"/><rect x="12" y="5" width="2" height="11" fill="#7a4b25"/><rect x="10" y="3" width="7" height="2" fill="#cbd5e1"/></g><g class="mine-worker-anim-2" transform="translate(80,114)"><rect x="4" y="0" width="8" height="4" fill="#e5c07b"/><rect x="5" y="4" width="6" height="5" fill="#f4d6b8"/><rect x="4" y="9" width="8" height="9" fill="#2e8b57"/><rect x="4" y="18" width="3" height="8" fill="#2b211a"/><rect x="9" y="18" width="3" height="8" fill="#2b211a"/><rect x="12" y="5" width="2" height="11" fill="#7a4b25"/><rect x="10" y="3" width="7" height="2" fill="#cbd5e1"/></g><g class="mine-worker-anim-3" transform="translate(80,114)"><rect x="4" y="0" width="8" height="4" fill="#c9a24b"/><rect x="5" y="4" width="6" height="5" fill="#5c9e44"/><rect x="4" y="9" width="8" height="9" fill="#7d2929"/><rect x="4" y="18" width="3" height="8" fill="#2b211a"/><rect x="9" y="18" width="3" height="8" fill="#2b211a"/><rect x="12" y="5" width="2" height="11" fill="#7a4b25"/><rect x="10" y="3" width="7" height="2" fill="#cbd5e1"/></g></svg></div>
               <div class="home-train-grid" style="margin-bottom:12px">
                 <div class="panel" style="background:var(--card-2)">
-                  <h3 style="margin:0 0 8px;color:var(--accent)">👷 Train Miners</h3>
+                  <h3 style="margin:0 0 8px;color:var(--accent)">👷 Miners &amp; Intricacy</h3>
                   <div id="mines-train-controls"></div>
+                  <div class="mine-intricacy-under">
+                    <div class="muted" style="font-size:0.74rem;line-height:1.3;margin-bottom:6px">💎 <strong>Mining Intricacy:</strong> Better working conditions let miners deposit daily Gems straight into your Safe Vault (free withdrawals).</div>
+                    <div id="mines-upgrade-controls"></div>
+                  </div>
                 </div>
                 <div class="panel" style="background:var(--card-2)">
-                  <h3 style="margin:0 0 6px;color:var(--accent)">⛏️💎 Mine &amp; Intricacy Upgrades</h3>
-                  <div class="muted" style="font-size:0.74rem;line-height:1.3;margin-bottom:8px">Expand miner capacity or upgrade Intricacy so miners deposit daily Gems directly into your Safe (free withdrawals).</div>
-                  <div id="mines-upgrade-controls"></div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+                    <h3 style="margin:0;color:var(--accent)">⚒️ Mining Equipment</h3>
+                    <span id="mines-equip-badge" class="badge set">+0% Bonus</span>
+                  </div>
+                  <div id="mines-equip-upgrades" class="mine-equip-grid"></div>
                 </div>
               </div>
               <div class="income-progress-box">
@@ -102,12 +108,6 @@
                 <div class="army-bar-track">
                   <div id="mines-income-bar" class="army-bar-fill income-bar-fill-mine" style="width:0%"></div>
                 </div>
-              </div>
-              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
-                  <h3 style="margin:0;color:var(--accent)">⚒️ Mining Equipment</h3>
-                  <span id="mines-equip-badge" class="badge set">+0% Bonus</span></div>
-                <div id="mines-equip-upgrades" class="mine-equip-grid"></div>
               </div>
               <div class="income-progress-box">
                 <div class="income-progress-head"><span>👥 <strong>Next Citizen</strong></span><span id="mines-cit-timer" class="muted">--:--</span></div>
@@ -347,7 +347,7 @@
             </div>
             <div class="wiki-card">
               <h3>⛏️ Mining Intricacy, Safe Caps &amp; Market</h3>
-              <ul class="wiki-list"><li><strong>Crown Caps:</strong> Maximum <strong>100,000 ♛</strong> on hand and <strong>500,000 ♛</strong> stored in your Safe.</li><li><strong>Mines &amp; Mining Intricacy (0.3):</strong> Mines scale from <strong>Tier 1 (10 miners, 100 ♛/hr)</strong> to <strong>Tier 5 (50 miners, up to 1,165 ♛/hr with Mining Equipment)</strong>. <strong>Mining Intricacy</strong> has 3 levels giving <strong>1 / 3 / 5</strong> of each gem per day into your Safe Vault (cap 10 each, unlimited free withdrawals).</li><li><strong>Safe Gem Vault:</strong> Mined gems go straight into your Safe and can be withdrawn <strong>without triggering the daily Safe cooldown</strong>.</li><li><strong>Market Updates:</strong> Added <strong>Blood Turn Potion</strong> (+5 Blood Turns, 1,000 ♛), removed Daily Mercenaries, compacted T4/T5 Relics, and expanded Market upgrades to <strong>Tier 5</strong>.</li></ul>
+              <ul class="wiki-list"><li><strong>Crown Caps:</strong> Maximum <strong>100,000 ♛</strong> on hand and <strong>500,000 ♛</strong> stored in your Safe.</li><li><strong>Mines &amp; Mining Intricacy (0.3):</strong> Miner capacity scales with your <strong>City / Main Building</strong> (+3 miners per tier, from <strong>3 at T1</strong> up to <strong>30 miners max at T10</strong>, producing up to <strong>699 ♛/hr</strong> with Mining Equipment + <strong>500 ♛/hr</strong> City bonus). <strong>Mining Intricacy</strong> has 3 levels giving <strong>1 / 3 / 5</strong> of each gem per day into your Safe Vault (cap 10 each, unlimited free withdrawals).</li><li><strong>Safe Gem Vault:</strong> Mined gems go straight into your Safe and can be withdrawn <strong>without triggering the daily Safe cooldown</strong>.</li><li><strong>Market Updates:</strong> Added <strong>Blood Turn Potion</strong> (+5 Blood Turns, 1,000 ♛), removed Daily Mercenaries, compacted T4/T5 Relics, and expanded Market upgrades to <strong>Tier 5</strong>.</li></ul>
             </div>
             <div class="wiki-card">
               <h3>🐉 Raids, World Boss &amp; Inventory</h3>
@@ -659,7 +659,7 @@
   <script src="config.js"></script>
   <script src="assets.js?v=31"></script>
   <script src="core.js?v=29"></script>
-  <script src="town.js?v=30"></script>
+  <script src="town.js?v=32"></script>
   <script src="raids-pvp.js?v=31"></script>
   <script src="world.js?v=31"></script>
 </body>

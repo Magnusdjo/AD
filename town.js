@@ -27,16 +27,16 @@ const BUILDING_UPGRADE_COSTS = {
   6: {crowns: 3000,relics: {strength: "relic_molten_warcore",defense: "relic_cinderplate_heart",scry: "relic_emberseer_prism",mines: "relic_magma_forge_ingot" } }
 };
 const MAIN_BUILDING_TIERS = {
-  1:  {citizensPerHr: 1,  mineBonus: 0 },
-  2:  {citizensPerHr: 2,  mineBonus: 0,   crowns: 150,   relicId: null },
-  3:  {citizensPerHr: 4,  mineBonus: 0,   crowns: 350,   relicId: null },
-  4:  {citizensPerHr: 8,  mineBonus: 0,   crowns: 650,   relicId: null },
-  5:  {citizensPerHr: 16, mineBonus: 0,   crowns: 3500,  relicId: "relic_molten_warcore" },
-  6:  {citizensPerHr: 21, mineBonus: 100, crowns: 6500,  relicId: "relic_cinderplate_heart" },
-  7:  {citizensPerHr: 26, mineBonus: 200, crowns: 10000, relicId: "relic_venomcrown_signet" },
-  8:  {citizensPerHr: 31, mineBonus: 300, crowns: 15000, relicId: "relic_gilded_halo_crest" },
-  9:  {citizensPerHr: 36, mineBonus: 400, crowns: 22000, relicId: "relic_volcanic_sovereign_seal" },
-  10: {citizensPerHr: 41, mineBonus: 500, crowns: 10000, relicId: "relic_pyre_dominion_core" }
+  1:  {citizensPerHr: 1,  mineBonus: 0,   minerCap: 3  },
+  2:  {citizensPerHr: 2,  mineBonus: 0,   minerCap: 6,  crowns: 150,   relicId: null },
+  3:  {citizensPerHr: 4,  mineBonus: 0,   minerCap: 9,  crowns: 350,   relicId: null },
+  4:  {citizensPerHr: 8,  mineBonus: 0,   minerCap: 12, crowns: 650,   relicId: null },
+  5:  {citizensPerHr: 16, mineBonus: 0,   minerCap: 15, crowns: 3500,  relicId: "relic_molten_warcore" },
+  6:  {citizensPerHr: 21, mineBonus: 100, minerCap: 18, crowns: 6500,  relicId: "relic_cinderplate_heart" },
+  7:  {citizensPerHr: 26, mineBonus: 200, minerCap: 21, crowns: 10000, relicId: "relic_venomcrown_signet" },
+  8:  {citizensPerHr: 31, mineBonus: 300, minerCap: 24, crowns: 15000, relicId: "relic_gilded_halo_crest" },
+  9:  {citizensPerHr: 36, mineBonus: 400, minerCap: 27, crowns: 22000, relicId: "relic_volcanic_sovereign_seal" },
+  10: {citizensPerHr: 41, mineBonus: 500, minerCap: 30, crowns: 10000, relicId: "relic_pyre_dominion_core" }
 };
 function getMainBuildingInfo(tierOverride = null) {
   const tier = Math.min(10,Math.max(1,tierOverride != null ? Number(tierOverride) : getBuildingTierV57("main")));
@@ -96,10 +96,10 @@ function getMinerCount() {
 }
 const SAFE_UPGRADE_COSTS = {2: 1500,3: 5000 };
 const MINE_EQUIP_UPGRADES = [
-  {tier: 1,id: "copper_pickaxes",name: "Copper Pickaxes",icon: "⛏️",cost: 5000,mult: 1.40,bonusPct: 40,desc: "Sturdy copper tools speed up ore extraction (+40% Mine income)." },
-  {tier: 2,id: "steel_pickaxes",name: "Steel Pickaxes",icon: "⚒️",cost: 15000,mult: 1.85,bonusPct: 85,desc: "Tempered steel blades cut deeper crown veins (+85% Mine income)." },
-  {tier: 3,id: "mining_carts",name: "Mining Carts",icon: "🚃",cost: 36000,mult: 2.40,bonusPct: 140,desc: "Iron rail carts haul massive crown loads (+140% Mine income)." },
-  {tier: 4,id: "crown_scryers",name: "Crown-scryers",icon: "🔮",cost: 80000,mult: 3.00,bonusPct: 200,desc: "Scryers adept at locating gold within the mines (+200% Mine income · up to 1,500 ♛/hr)." }
+  {tier: 1,id: "copper_pickaxes",name: "Copper Pickaxes",icon: "⛏️",cost: 4250,mult: 1.27,bonusPct: 27,desc: "Sturdy copper tools (+27% Mine income)." },
+  {tier: 2,id: "steel_pickaxes",name: "Steel Pickaxes",icon: "⚒️",cost: 12750,mult: 1.57,bonusPct: 57,desc: "Tempered steel blades (+57% Mine income)." },
+  {tier: 3,id: "mining_carts",name: "Mining Carts",icon: "🚃",cost: 30600,mult: 1.93,bonusPct: 93,desc: "Iron rail carts (+93% Mine income)." },
+  {tier: 4,id: "crown_scryers",name: "Crown-scryers",icon: "🔮",cost: 68000,mult: 2.33,bonusPct: 133,desc: "Scryers locating gold veins (+133% Mine income · up to 699 ♛/hr at 30 miners)." }
 ];
 const MINE_INTRICACY_TIERS = [
   {tier: 1,cost: 4000,perDay: 1,desc: "1 White Gem, 1 Blue Crystal & 1 Black Orb / day" },
@@ -150,8 +150,9 @@ function getMineEquipInfo(tierOverride = null) {
   return MINE_EQUIP_UPGRADES.find(u => u.tier === t) || {tier: 0,name: "None",mult: 1.0,bonusPct: 0 };
 }
 function getMineTierInfo() {
-  const tier = Math.min(5,Math.max(1,getBuildingTierV57("mines")));
-  return {tier,...(MINE_TIERS[tier] || MINE_TIERS[1]) };
+  const main = getMainBuildingInfo();
+  const cap = Math.min(30,Number(main.minerCap || (main.tier * 3)));
+  return {tier: main.tier,cap,rate: 10 };
 }
 function getMineHourlyProduction() {
   const info = getMineTierInfo();
@@ -444,7 +445,7 @@ async function onUpgradeMineEquipment() {
   if (_marketTxInFlight) return;
   if (!isMinesUnlocked()) return showDashMsg("The Mines unlock at Hero Level 7.","error");
   const curTier = getMineEquipTier();
-  if (curTier >= 4) return showDashMsg("All Mine Income upgrades are already unlocked.","error");
+  if (curTier >= 4) return showDashMsg("All Mining Equipment upgrades are already unlocked.","error");
   const next = MINE_EQUIP_UPGRADES.find(u => u.tier === curTier + 1);
   if (!next) return;
   const p = (lastDashboard && lastDashboard.player) || {};
@@ -669,7 +670,8 @@ async function onTrainMiners() {
   const curMiners = getMinerCount();
   const cost = amt * getUnitTrainCost("mines");
   if (untrained < amt) return showDashMsg(`Need ${amt} untrained citizens (have ${untrained}).`,"error");
-  if (curMiners + amt > info.cap) return showDashMsg(`Exceeds Mine capacity (${curMiners}/${info.cap}). Upgrade The Mines first.`,"error");
+  const cityName = MAIN_BLDG_NAMES[p.race] || "City";
+  if (curMiners + amt > info.cap) return showDashMsg(`Exceeds Miner capacity (${curMiners}/${info.cap}). Upgrade your ${cityName} to raise the cap (max 30 at T10).`,"error");
   if ((p.crowns || 0) < cost) return showDashMsg(`Not enough Crowns (${cost} ♛ required).`,"error");
   let srvOk = false;
   if (currentPlayerId) {
@@ -788,16 +790,21 @@ function renderMinesTab() {
   const hourly = getMineHourlyProduction();
   const untrained = p.untrained_units || 0;
   const remCap = Math.max(0,info.cap - miners);
+  const cityBldgName = MAIN_BLDG_NAMES[p.race] || "City";
   if (tierBadge) {
     tierBadge.className = "badge set";
-    tierBadge.textContent = `T${info.tier} · ${Math.round(info.rate * eqInfo.mult)} ♛/hr per miner`;
+    tierBadge.textContent = `${cityBldgName} T${info.tier} (Cap ${info.cap}/30) · ${Math.round(info.rate * eqInfo.mult)} ♛/hr/miner`;
   }
   const rateEl = document.getElementById("mines-hourly-rate");
   if (rateEl) rateEl.textContent = hourly.toLocaleString();
   const trainEl = document.getElementById("mines-train-controls");
   if (trainEl) {
     trainEl.innerHTML = `
- <div class="muted" style="margin-bottom:6px">${miners}/${info.cap} Miners · ${untrained} Untrained · <span class="train-cost-tag">${getUnitTrainCost("mines")} ♛ to train</span></div>
+ <div class="mine-cap-banner">
+ <span class="mine-cap-main">👷 ${miners} / ${info.cap} Miners</span>
+ <span class="mine-cap-space ${remCap <= 0 ? "full" : ""}">${remCap > 0 ? `+${remCap} Space Open` : "Mine Full"}</span>
+ </div>
+ <div class="muted" style="margin-bottom:8px;font-size:0.84rem">${untrained} Untrained Citizens · <span class="train-cost-tag">${getUnitTrainCost("mines")} ♛ per miner</span>${info.tier < 10 ? ` · Upgrade <strong>${cityBldgName}</strong> for +3 cap (max 30)` : " · Max Cap Reached (30)"}</div>
  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
  <input id="mine-train-qty" class="train-input" type="number" min="1" max="${Math.max(1,Math.max(untrained,miners))}" value="1" />
  <button type="button" class="${(remCap <= 0 || untrained <= 0 || curCrowns < getUnitTrainCost("mines")) ? "btn-cant-afford" : ""}" onclick="onTrainMiners()" ${remCap <= 0 || untrained <= 0 ? "disabled" : ""}>Train Miner</button>
@@ -807,27 +814,25 @@ function renderMinesTab() {
   }
   const upgEl = document.getElementById("mines-upgrade-controls");
   if (upgEl) {
-    const req = getBuildingUpgradeReq("mines");
-    const _mineSnap = (window.DimForestRPG && window.DimForestRPG.getStateSnapshot) ? window.DimForestRPG.getStateSnapshot() : null;
-    const canMineUpg = canAffordUpgradeReq(req,curCrowns,_mineSnap);
     const intrLv = getMineIntricacyTier();
     const intrPerDay = intrLv === 1 ? 1 : (intrLv === 2 ? 3 : (intrLv >= 3 ? 5 : 0));
     const nextIntr = intrLv < 3 ? MINE_INTRICACY_TIERS[intrLv] : null;
     const canIntrUpg = !!(nextIntr && curCrowns >= nextIntr.cost);
-    upgEl.innerHTML = `
- <div style="margin-bottom:8px;padding-bottom:7px;border-bottom:1px dashed var(--border)">
- <div class="muted" style="margin-bottom:4px">⛏️ Mine Tier: <strong>T${info.tier}/5</strong> (Max ${info.cap} miners · Base ${info.cap * info.rate} ♛/hr · Max 1,500 ♛/hr w/ upgrades)</div>
- ${req ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="upgrade-btn ${canMineUpg ? "upg-ready" : "btn-cant-afford"}" onclick="onUpgradeBuilding('mines')">${canMineUpg ? UPG_ARROW_HTML : ""}Upgrade Mine → T${req.nextTier} (${req.crowns.toLocaleString()} ♛)</button></div>` : `<div class="badge on">MAX MINE TIER 5 (50 Miners)</div>`}
- </div>
- <div>
- <div class="muted" style="margin-bottom:4px">💎 Mining Intricacy <strong>Lv.${intrLv}/3</strong>: <strong style="color:#7cd4ff">${intrPerDay} of each gem / day</strong> (Safe Vault Cap: 10 each · Free unlimited withdrawals)</div>
- ${nextIntr ? `<button type="button" class="upgrade-btn ${canIntrUpg ? "upg-ready" : "btn-cant-afford"}" onclick="onUpgradeMineIntricacy()">${canIntrUpg ? UPG_ARROW_HTML : ""}Upgrade Intricacy → Lv.${nextIntr.tier} (${nextIntr.cost.toLocaleString()} ♛ · ${nextIntr.perDay}/day)</button>` : `<div class="badge on">MAX INTRICACY LV.3 (5 Gems/Day)</div>`}
- </div>`;
+    upgEl.innerHTML = nextIntr
+      ? `<button type="button" class="mine-big-upg-btn ${canIntrUpg ? "upg-ready" : "btn-cant-afford"}" onclick="onUpgradeMineIntricacy()" title="Upgrade Mining Intricacy for daily Gems in Safe Vault">
+ <span class="mine-big-upg-ico">💎</span>
+ <span class="mine-big-upg-body">
+ <span class="mine-big-upg-title">${canIntrUpg ? UPG_ARROW_HTML : ""}Upgrade Intricacy · Lv.${intrLv} → ${nextIntr.tier}</span>
+ <span class="mine-big-upg-sub">${intrPerDay} → ${nextIntr.perDay} of each gem / day (White · Blue · Black)</span>
+ <span class="mine-big-upg-cost">${nextIntr.cost.toLocaleString()} ♛</span>
+ </span>
+ </button>`
+      : `<div class="mine-max-pill"><span class="mine-big-upg-ico">💎</span><span>MAX MINING INTRICACY (LV.3)<br><small style="color:#7cd4ff">5 of each gem / day into Safe Vault</small></span></div>`;
   }
   const eqBadge = document.getElementById("mines-equip-badge");
   if (eqBadge) {
     eqBadge.className = "badge " + (eqTier > 0 ? "on" : "set");
-    eqBadge.textContent = eqTier > 0 ? `${eqInfo.icon} ${eqInfo.name} · +${eqInfo.bonusPct}% Income` : "No Income Upgrades Yet";
+    eqBadge.textContent = eqTier > 0 ? `${eqInfo.icon} ${eqInfo.name} · +${eqInfo.bonusPct}% Income` : "No Equipment Yet";
   }
   const eqWrap = document.getElementById("mines-equip-upgrades");
   if (eqWrap) {
@@ -3218,7 +3223,7 @@ function renderAll({player,equipment,inventory,officers,quests,shop }) {
   const mainUpgHtml = mainReq
   ? (() => {
       const canMainUpg = canAffordUpgradeReq(mainReq,_curCrownsBldg,_rpgSnapBldg);
-      const nextDesc = `+${mainNext.citizensPerHr} cit/day` + (mainNext.mineBonus > 0 ? ` · +${mainNext.mineBonus} ♛/hr Mines` : "");
+      const nextDesc = `+${mainNext.citizensPerHr} cit/day · ${mainNext.minerCap} Max Miners` + (mainNext.mineBonus > 0 ? ` · +${mainNext.mineBonus} ♛/hr Mines` : "");
       const tip = mainReq.relicName
       ? `Upgrade to T${mainReq.nextTier}: ${mainReq.crowns} ♛ + ${mainReq.relicName} (Hard Raid Boss drop) · ${nextDesc} (+5 citizens)`
       : `Upgrade to T${mainReq.nextTier}: ${mainReq.crowns} ♛ · ${nextDesc} (+5 citizens)`;
@@ -3229,7 +3234,7 @@ function renderAll({player,equipment,inventory,officers,quests,shop }) {
  <div class="row">
  <div>
  <strong>🏛️ ${mainBldgName}</strong> <span class="muted">T${mainInfo.tier}/10</span>
- <div class="muted">${untrained} Untrained${mainReq && mainReq.relicName ? ` · <span class="rarity-legendary">${mainReq.relicName}</span>` : ""}</div>
+ <div class="muted">${untrained} Untrained · ⛏️ Max ${mainInfo.minerCap} Miners${mainReq && mainReq.relicName ? ` · <span class="rarity-legendary">${mainReq.relicName}</span>` : ""}</div>
  </div>
  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">
  <span class="badge on">+${mainInfo.citizensPerHr}/DAY</span>

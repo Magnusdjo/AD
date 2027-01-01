@@ -6146,3 +6146,140 @@ body.raid-locked {
   background:rgba(234,179,8,0.28) !important;
   color:#ffffff !important;
 }
+
+.mine-cap-banner {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:8px 11px;
+  margin-bottom:8px;
+  border-radius:8px;
+  background:rgba(10,14,22,0.78);
+  border:1px solid #353e4d;
+}
+.mine-cap-main {
+  font-family:var(--font-heading);
+  font-size:1.38rem;
+  font-weight:800;
+  color:var(--accent);
+  line-height:1.15;
+}
+.mine-cap-space {
+  font-size:0.96rem;
+  font-weight:700;
+  color:#86efac;
+}
+.mine-cap-space.full {
+  color:#fca5a5;
+}
+.mine-upg-btn-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+@media (max-width:580px) {
+  .mine-upg-btn-grid {
+    grid-template-columns:1fr;
+  }
+}
+.mine-big-upg-btn {
+  width:100%;
+  min-height:66px;
+  padding:10px 12px !important;
+  border-radius:9px !important;
+  display:flex !important;
+  align-items:center;
+  gap:10px;
+  text-align:left;
+  background:rgba(17,22,32,0.95) !important;
+  color:var(--text) !important;
+  border:2px solid #353e4d !important;
+  transition:transform 0.12s ease,box-shadow 0.15s ease,border-color 0.15s ease,background 0.15s ease;
+}
+.mine-big-upg-btn.upg-ready {
+  border-color:#4ade80 !important;
+  background:linear-gradient(155deg,rgba(22,60,36,0.58) 0%,rgba(16,21,31,0.96) 100%) !important;
+  box-shadow:0 0 12px rgba(74,222,128,0.24) !important;
+}
+.mine-big-upg-btn.upg-ready:hover {
+  transform:translateY(-1px);
+  box-shadow:0 4px 16px rgba(74,222,128,0.38) !important;
+}
+.mine-big-upg-btn.btn-cant-afford {
+  border:2px solid #e04f5f !important;
+  background:linear-gradient(155deg,rgba(64,18,24,0.45) 0%,rgba(16,19,27,0.96) 100%) !important;
+  box-shadow:0 0 8px rgba(224,79,95,0.25) !important;
+}
+.mine-big-upg-ico {
+  font-size:1.55rem;
+  line-height:1;
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;
+  height:38px;
+  border-radius:8px;
+  background:rgba(0,0,0,0.35);
+  border:1px solid rgba(255,255,255,0.12);
+}
+.mine-big-upg-body {
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  flex:1;
+}
+.mine-big-upg-title {
+  font-size:0.9rem;
+  font-weight:800;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:4px;
+  line-height:1.15;
+}
+.mine-big-upg-sub {
+  font-size:0.74rem;
+  color:var(--muted);
+  line-height:1.2;
+}
+.mine-big-upg-cost {
+  font-size:0.8rem;
+  font-weight:800;
+  color:var(--accent);
+}
+.mine-max-pill {
+  min-height:66px;
+  padding:10px 12px;
+  border-radius:9px;
+  background:rgba(22,60,36,0.28);
+  border:1.5px solid #3c5d33;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:0.82rem;
+  font-weight:700;
+  color:#86efac;
+}
+.mine-intricacy-under {
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px dashed var(--border);
+}
+.mine-equip-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:7px !important;
+  margin-top:4px !important;
+}
+@media (max-width:520px) {
+  .mine-equip-grid {
+    grid-template-columns:1fr !important;
+  }
+}
+.mine-equip-card {
+  padding:7px 9px !important;
+  gap:4px !important;
+}
