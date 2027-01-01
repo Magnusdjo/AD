@@ -13612,8 +13612,38 @@ state.dugalFate = "killed";
 state.quests.dugal = "completed";
 awardQuestRewards("dim_forest","Dugal's Prank");
 if (window.awardPlayerCrowns) window.awardPlayerCrowns(200,{isMarket: false });
+pushCombatLog(`💰 Dugal dropped an extra 200 ♛! Here lies Dugal, a greedy goblin.`);
 refreshPatch04DynamicTiles();
 saveRpgStateLocally(true);
+} else if (dead.type === "bubble_dragon") {
+state.bubbleDragonSummoned = false;
+if (state.quests.parisin === "summoned" || state.quests.parisin === "active") state.quests.parisin = "completed";
+if (state.enemyTileKey) {
+state.tileEnemyQueues[state.enemyTileKey] = [];
+state.tileEnemies[state.enemyTileKey] = 0;
+}
+saveRpgStateLocally(true);
+} else if (dead.type === "serpent_of_sands") {
+state.serpentSummoned = false;
+state.parisinDunesCompleted = true;
+if (state.quests.parisinDunes === "summoned" || state.quests.parisinDunes === "active") state.quests.parisinDunes = "completed";
+if (state.enemyTileKey) {
+state.tileEnemyQueues[state.enemyTileKey] = [];
+state.tileEnemies[state.enemyTileKey] = 0;
+}
+saveRpgStateLocally(true);
+} else if (dead.type === "frosty_mongrel") {
+state.frostyMongrelSummoned = false;
+if (state.enemyTileKey) {
+state.tileEnemyQueues[state.enemyTileKey] = [];
+state.tileEnemies[state.enemyTileKey] = 0;
+}
+} else if (dead.type === "branded") {
+state.brandedSummoned = false;
+if (state.enemyTileKey) {
+state.tileEnemyQueues[state.enemyTileKey] = [];
+state.tileEnemies[state.enemyTileKey] = 0;
+}
 } else if (state.enemyTileKey) {
 const q = Array.isArray(state.tileEnemyQueues[state.enemyTileKey]) ? state.tileEnemyQueues[state.enemyTileKey] : [];
 if (q.length > 0) q.shift();
@@ -13625,7 +13655,34 @@ state.respawnTimers[state.enemyTileKey] = Date.now() + rDur;
 state.respawnDurations[state.enemyTileKey] = rDur;
 }
 }
+const wRagePtsP = (state.playerClass === "world" && state.talents) ? Math.max(0,Math.min(5,Number(state.talents.world_rage || 0))) : 0;
+if (wRagePtsP > 0) {
+const nowMsP = Date.now();
+const curStacksP = (state.worldRageUntil || 0) > nowMsP ? (state.worldRageStacks || 0) : 0;
+state.worldRageStacks = Math.min(3,curStacksP + 1);
+state.worldRageUntil = nowMsP + 20000;
+const pctP = state.worldRageStacks * wRagePtsP;
+pushCombatLog(`🔥 World Rage (${state.worldRageStacks}/3): +${pctP}% Crowns, HP, ATK & DEF for 20s!`);
+}
 applyDrops(dead.type,!!dead.unique);
+if (state.zone === "dunes" && dead.type !== "frosty_mongrel" && !state.frostyMongrelSummoned && Math.random() < 0.04) {
+state.frostyMongrelSummoned = true;
+delete state.tileEnemyQueues["dunes:1,1"];
+delete state.seenScryerHints.elem_frosty_mongrel;
+if ((state.scryUnits || 0) >= 2) {
+const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "Scryers" };
+pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-west`);
+}
+}
+if (state.zone === "red_mountains" && dead.type !== "branded" && !state.brandedSummoned && Math.random() < 0.04) {
+state.brandedSummoned = true;
+delete state.tileEnemyQueues["red_mountains:8,0"];
+delete state.seenScryerHints.elem_branded;
+if ((state.scryUnits || 0) >= 2) {
+const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "Scryers" };
+pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-east`);
+}
+}
 gainXp(dead.xp,dead.level);
 render();
 return;
@@ -13752,7 +13809,6 @@ clearAutoBattle();
 const dead = state.enemy;
 state.combatOutcome = "won";
 pushCombatLog(`Defeated ${dead.name}!`);
-if (dead.type === "tunnel_ghoul" && (state.tunnelGhoulKills || 0) >= 10) refreshDuneTunnelsDynamicTiles();
 if (dead.portalGuardian) {
 state.defeatedGuardians[dead.type] = true;
 if (dead.type === "guardian_dim_forest") {
@@ -14299,6 +14355,7 @@ rollDimForestWorldDrops(type,isUnique);
 if (state.quests.dugal === "active" && (state.dugalGoblinKills || 0) < 20) {
 state.dugalGoblinKills = Math.min(20,(state.dugalGoblinKills || 0) + 1);
 pushCombatLog(`Dugal's Prank: ${state.dugalGoblinKills}/20 Autumn Goblins defeated.`);
+saveRpgStateLocally(true);
 }
 if (!state.keyDroppedOnce && Math.random() < chance(0.14)) {
 if (addBagDrop("mysterious_key",1)) {
@@ -14455,29 +14512,16 @@ if (!state.ownedGear.includes("aegis_of_frozen_magma") && Math.random() < Math.m
 if (addGearDrop("aegis_of_frozen_magma",false)) log(`${enemyName} dropped Aegis of Frozen Magma`);
 }
 rollGlaivesOfAhrmatusDrop(enemyName,uMult);
-} else if (["giant_beetle","zombie_soldier","fiery_ooze"].includes(type)) {
-if (state.quests.lucina === "active" && (state.swampKills || 0) < 100) {
-state.swampKills = Math.min(100,(state.swampKills || 0) + 1);
-log(`Swamplands Invaders cleared: ${state.swampKills}/100`);
-}
-if (type === "giant_beetle") {
-if (Math.random() < chance(0.30)) {
-if (addBagDrop("giant_beetle_leg",1)) log(`${enemyName} dropped Giant Beetle Leg`);
-}
-} else if (type === "zombie_soldier") {
-if (Math.random() < chance(0.20)) {
-if (addBagDrop("linen_shirt",1)) log(`${enemyName} dropped Linen Shirt`);
-}
-if (Math.random() < chance(0.60)) {
-const zPool = ["ruined_boots","ruined_sword","empty_skull"];
-const zk = zPool[Math.floor(Math.random() * zPool.length)];
-const zm = window.WORLD_BAG_CATALOG && window.WORLD_BAG_CATALOG[zk];
-if (addBagDrop(zk,1)) log(`${enemyName} dropped ${(zm && zm.name) || zk}`);
-}
-} else if (type === "tunnel_ghoul") {
+} else if (["tunnel_ghoul","dune_worm","tunnel_mummy"].includes(type)) {
+if (type === "tunnel_ghoul") {
 if (state.quests.mondaGhouls === "active" && (state.tunnelGhoulKills || 0) < 10) {
-state.tunnelGhoulKills = (state.tunnelGhoulKills || 0) + 1;
-log(`Tunnel Ghoul slain (${state.tunnelGhoulKills}/10)`);
+state.tunnelGhoulKills = Math.min(10,(state.tunnelGhoulKills || 0) + 1);
+pushCombatLog(`🧟 Tunnel Ghoul slain (${state.tunnelGhoulKills}/10)`);
+if (state.tunnelGhoulKills >= 10) {
+refreshDuneTunnelsDynamicTiles();
+pushCombatLog(`🎉 All 10 Tunnel Ghouls slain! Report to Monda at the eastern camp (8,1).`);
+}
+saveRpgStateLocally(true);
 }
 if (Math.random() < chance(0.20)) {
 if (addBagDrop("ghoul_leather",1)) log(`${enemyName} dropped Ghoul Leather`);
@@ -14501,6 +14545,37 @@ if (addBagDrop("steel_scrap",1)) log(`${enemyName} dropped Steel Scrap`);
 }
 if (Math.random() < chance(0.08)) {
 if (addBagDrop("full_health_potion",1)) log(`${enemyName} dropped Full Health Potion`);
+}
+}
+if (Math.random() < chance(0.04)) {
+if (addBagDrop("turn_potion",1)) log(`${enemyName} dropped Turn Potion`);
+}
+if (Math.random() < chance(0.04)) {
+if (addBagDrop("block_potion",1)) log(`${enemyName} dropped Block Potion`);
+}
+if (Math.random() < chance(0.05)) {
+if (addBagDrop("medium_potion",1)) log(`${enemyName} dropped Medium Potion`);
+}
+rollGlaivesOfAhrmatusDrop(enemyName,uMult);
+} else if (["giant_beetle","zombie_soldier","fiery_ooze"].includes(type)) {
+if (state.quests.lucina === "active" && (state.swampKills || 0) < 100) {
+state.swampKills = Math.min(100,(state.swampKills || 0) + 1);
+pushCombatLog(`🌿 Swamplands Invaders cleared: ${state.swampKills}/100`);
+saveRpgStateLocally(true);
+}
+if (type === "giant_beetle") {
+if (Math.random() < chance(0.30)) {
+if (addBagDrop("giant_beetle_leg",1)) log(`${enemyName} dropped Giant Beetle Leg`);
+}
+} else if (type === "zombie_soldier") {
+if (Math.random() < chance(0.20)) {
+if (addBagDrop("linen_shirt",1)) log(`${enemyName} dropped Linen Shirt`);
+}
+if (Math.random() < chance(0.60)) {
+const zPool = ["ruined_boots","ruined_sword","empty_skull"];
+const zk = zPool[Math.floor(Math.random() * zPool.length)];
+const zm = window.WORLD_BAG_CATALOG && window.WORLD_BAG_CATALOG[zk];
+if (addBagDrop(zk,1)) log(`${enemyName} dropped ${(zm && zm.name) || zk}`);
 }
 } else if (type === "fiery_ooze") {
 if (Math.random() < chance(0.55)) {
@@ -14913,7 +14988,7 @@ action: () => {
 if (!hasAll) {setNotice(`Still need materials: ${progStr}`);renderNailoStart();return;}
 rec.reqs.forEach(r => {inv[r.k] = Math.max(0,(inv[r.k] || 0) - r.n);});
 q[rec.qKey] = "completed";
-addGearDrop(rec.itemId);
+addGearDrop(rec.itemId,false,{allowOverflow: true });
 awardQuestRewards("dune_tunnels",rec.title);
 saveRpgStateLocally(true);
 setDialogue({
@@ -15494,7 +15569,7 @@ return setDialogue({
 name: "Scout Kael",art: ART.rmNpcKael,
 text: "Ash Hounds and Basalt Imps have overrun the lower ridge. Bring me 6 Ash Cores and I'll arm you with a Cinder Fang Blade.",
 choices: [
-{label: "Accept Quest: Clear the Foothills (6 Ash Cores · +500 XP, +650 ♛)",primary: true,quest: true,action: () => {state.quests.kael = "active";setNotice("Quest accepted: Scout Kael — Clear the Foothills (+500 XP, +650 ♛).");closeDialogue();} },
+{label: "Accept Quest: Clear the Foothills (6 Ash Cores · +500 XP, +650 ♛)",primary: true,quest: true,action: () => {state.quests.kael = "active";saveRpgStateLocally(true);setNotice("Quest accepted: Scout Kael — Clear the Foothills (+500 XP, +650 ♛).");closeDialogue();} },
 {label: "Leave",action: closeDialogue }
 ]
 });
@@ -15508,7 +15583,7 @@ choices: have >= 6 ? [
 state.inventory.ash_core -= 6;
 state.quests.kael = "completed";
 awardQuestRewards("red_mountains","Scout Kael");
-addGearDrop("cinder_fang_blade",false);
+addGearDrop("cinder_fang_blade",false,{allowOverflow: true });
 saveRpgStateLocally(true);
 setNotice("Completed Scout Kael's quest! +500 XP, +650 ♛ & Cinder Fang Blade.");
 closeDialogue();
@@ -15525,7 +15600,7 @@ return setDialogue({
 name: "Pyromancer Vexa",art: ART.rmNpcVexa,
 text: "The Cinder Cultists carry forbidden Ember Tomes to feed the upper caldera. Recover 5 Ember Tomes and the Ashen Mantle is yours.",
 choices: [
-{label: "Accept Quest: Forbidden Embers (5 Ember Tomes · +500 XP, +650 ♛)",primary: true,quest: true,action: () => {state.quests.vexa = "active";setNotice("Quest accepted: Pyromancer Vexa — Forbidden Embers (+500 XP, +650 ♛).");closeDialogue();} },
+{label: "Accept Quest: Forbidden Embers (5 Ember Tomes · +500 XP, +650 ♛)",primary: true,quest: true,action: () => {state.quests.vexa = "active";saveRpgStateLocally(true);setNotice("Quest accepted: Pyromancer Vexa — Forbidden Embers (+500 XP, +650 ♛).");closeDialogue();} },
 {label: "Leave",action: closeDialogue }
 ]
 });
@@ -15539,7 +15614,7 @@ choices: have >= 5 ? [
 state.inventory.ember_tome -= 5;
 state.quests.vexa = "completed";
 awardQuestRewards("red_mountains","Pyromancer Vexa");
-addGearDrop("ashen_mantle",false);
+addGearDrop("ashen_mantle",false,{allowOverflow: true });
 saveRpgStateLocally(true);
 setNotice("Completed Pyromancer Vexa's quest! +500 XP, +650 ♛ & Ashen Mantle.");
 closeDialogue();
@@ -15556,7 +15631,7 @@ return setDialogue({
 name: "Forgemaster Dorin",art: ART.rmNpcDorin,
 text: "Need boots that won't melt on the Lava Shelf? Bring me 6 Obsidian Plate Shards from Magma Beetles or Obsidian Sentinels.",
 choices: [
-{label: "Accept Quest: Obsidian Tempering (6 Obsidian Plate Shards · +500 XP, +650 ♛)",primary: true,quest: true,action: () => {state.quests.dorin = "active";setNotice("Quest accepted: Forgemaster Dorin — Obsidian Tempering (+500 XP, +650 ♛).");closeDialogue();} },
+{label: "Accept Quest: Obsidian Tempering (6 Obsidian Plate Shards · +500 XP, +650 ♛)",primary: true,quest: true,action: () => {state.quests.dorin = "active";saveRpgStateLocally(true);setNotice("Quest accepted: Forgemaster Dorin — Obsidian Tempering (+500 XP, +650 ♛).");closeDialogue();} },
 {label: "Leave",action: closeDialogue }
 ]
 });
@@ -15570,7 +15645,7 @@ choices: have >= 6 ? [
 state.inventory.obsidian_plate_shard -= 6;
 state.quests.dorin = "completed";
 awardQuestRewards("red_mountains","Forgemaster Dorin");
-addGearDrop("volcanic_greaves",false);
+addGearDrop("volcanic_greaves",false,{allowOverflow: true });
 saveRpgStateLocally(true);
 setNotice("Completed Forgemaster Dorin's quest! +500 XP, +650 ♛ & Volcanic Greaves.");
 closeDialogue();
@@ -15614,7 +15689,7 @@ state.maataDefeated = true;
 const epics = ["vulture_chestplate","skull_of_bones"];
 const pool = epics.filter(id => !state.ownedGear.includes(id));
 const rewardId = (pool.length ? pool : epics)[Math.floor(Math.random() * (pool.length ? pool.length : epics.length))];
-const granted = addGearDrop(rewardId,false);
+const granted = addGearDrop(rewardId,false,{allowOverflow: true });
 awardQuestRewards("dunes","Khan Maata");
 saveRpgStateLocally(true);
 setNotice(`Khan Maata defeated! +350 XP, +600 ♛${granted ? ` & ${ITEMS[rewardId].name}!` : " (all Dunes Epics already owned)."}`);
@@ -15653,6 +15728,7 @@ primary: true,
 quest: true,
 action: () => {
 state.quests.maata = "active";
+saveRpgStateLocally(true);
 setNotice("Khan Maata's quest started: Defeat Mosshide Troll & Ruul the Mummy, and gather 5 Scorpion Venom (+350 XP, +600 ♛ & Dunes Epic).");
 setDialogue({
 name: "Khan Maata",
@@ -15771,6 +15847,7 @@ primary: true,
 quest: true,
 action: () => {
 state.quests.parisinDunes = "active";
+saveRpgStateLocally(true);
 setNotice("Parisin's Dunes quest started: 2 Animal Pelts, 2 Jagged Teeth, 2 Vulture Hearts (+350 XP, +600 ♛).");
 setDialogue({
 name: "Parisin",
@@ -15813,6 +15890,7 @@ primary: true,
 quest: true,
 action: () => {
 state.quests.parisinDunes = "active";
+saveRpgStateLocally(true);
 setNotice("Parisin's Dunes quest started: 2 Animal Pelts, 2 Jagged Teeth, 2 Vulture Hearts (+350 XP, +600 ♛).");
 setDialogue({
 name: "Parisin",
@@ -15889,12 +15967,12 @@ quest: true,
 action: () => {
 state.quests.lucina = "completed";
 awardQuestRewards("swamplands","Lucina");
-addBagDrop("white_gem",5);
-addBagDrop("blue_crystal",5);
-addBagDrop("black_orb",5);
-addBagDrop("full_health_potion",4);
-addBagDrop("turn_potion",4);
-addBagDrop("block_potion",4);
+addBagDrop("white_gem",5,{allowOverflow: true });
+addBagDrop("blue_crystal",5,{allowOverflow: true });
+addBagDrop("black_orb",5,{allowOverflow: true });
+addBagDrop("full_health_potion",4,{allowOverflow: true });
+addBagDrop("turn_potion",4,{allowOverflow: true });
+addBagDrop("block_potion",4,{allowOverflow: true });
 saveRpgStateLocally(true);
 setNotice("Completed Lucina's quest! +1,500 XP, +2,500 ♛, 5 White Gems, 5 Blue Crystals, 5 Black Orbs, 4 Full HP, 4 Turn & 4 Block Potions!");
 closeDialogue();
@@ -16182,6 +16260,7 @@ primary: true,
 quest: true,
 action: () => {
 state.quests.fardar1 = "active";
+saveRpgStateLocally(true);
 setNotice("Fardar's quest started: 5 Small Dolls & 3 Children's Tools (+350 XP, +600 ♛, Gems & Free Upgrade).");
 setDialogue({
 name: "Smith Fardar",
@@ -16206,8 +16285,8 @@ state.inventory.childrens_tool -= 3;
 state.quests.fardar1 = "completed";
 awardQuestRewards("dunes","Smith Fardar: Lost Toys");
 state.fardarFreeUpgrade = true;
-addBagDrop("white_gem",2);
-addBagDrop("blue_crystal",2);
+addBagDrop("white_gem",2,{allowOverflow: true });
+addBagDrop("blue_crystal",2,{allowOverflow: true });
 saveRpgStateLocally(true);
 setNotice("Completed Fardar's quest! +350 XP, +600 ♛, 2 White Gems, 2 Blue Crystals & 1 Free Upgrade.");
 setDialogue({
@@ -16255,6 +16334,7 @@ primary: true,
 quest: true,
 action: () => {
 state.quests.fardar2 = "active";
+saveRpgStateLocally(true);
 setNotice("Fardar's quest started: bring 20 Broken Weapons & Armor (+350 XP, +600 ♛ & Gems).");
 setDialogue({
 name: "Smith Fardar",
@@ -16290,8 +16370,8 @@ action: () => {
 state.inventory.thief_metal -= 20;
 state.quests.fardar2 = "completed";
 awardQuestRewards("dunes","Smith Fardar: Stolen Metal");
-addBagDrop("white_gem",2);
-addBagDrop("blue_crystal",2);
+addBagDrop("white_gem",2,{allowOverflow: true });
+addBagDrop("blue_crystal",2,{allowOverflow: true });
 saveRpgStateLocally(true);
 setNotice("Completed Fardar's metal quest! +350 XP, +600 ♛, 2 White Gems & 2 Blue Crystals.");
 setDialogue({
@@ -16547,6 +16627,7 @@ text: "Hey friend, did you change your mind about the seeds?",
 choices: [
 {label: "Of course! (Accept Quest · +250 XP, +300 ♛)",primary: true,quest: true,action: () => {
 state.quests.jom = "active";
+saveRpgStateLocally(true);
 setNotice("Jom's quest started: gather 40 Thorned Seeds (Reward: +250 XP, +300 ♛).");
 setDialogue({
 name: "Jom",
@@ -16625,6 +16706,7 @@ primary: true,
 quest: true,
 action: () => {
 state.quests.jom = "active";
+saveRpgStateLocally(true);
 let extra = "";
 if (!state.jomGaveLegs) {
 state.jomGaveLegs = true;
@@ -16692,6 +16774,7 @@ choices
 }
 function hasMarfProof() {
 if (state.inventory.dragon_wing_piece > 0 || state.inventory.mossback_hair > 0) return true;
+if ((state.raidKills && ((state.raidKills.wild_dragon || 0) > 0 || (state.raidKills.mossback_troll || 0) > 0))) return true;
 if (window.lastDashboard && Array.isArray(window.lastDashboard.inventory)) {
 return window.lastDashboard.inventory.some(i => (i.item_id === "wingskin" || i.item_id === "moss_hide") && i.quantity > 0);
 }
@@ -16776,6 +16859,7 @@ choices
 }
 function renderMarfProve() {
 state.quests.marf = "active";
+saveRpgStateLocally(true);
 setNotice("Guard Marf's quest started: bring Wild Dragon wing pieces or Mossback Troll hair (Reward: +400 XP, +500 ♛).");
 setDialogue({
 name: "Guard Marf",
@@ -16805,7 +16889,7 @@ action: () => {
 state.quests.glenn = "completed";
 awardQuestRewards("dim_forest","Glenn: Beetle Legs");
 if (!state.ownedGear.includes("wooden_sword") && state.equipped.mainHand !== "wooden_sword") {
-addGearDrop("wooden_sword");
+addGearDrop("wooden_sword",false,{allowOverflow: true });
 setNotice("Completed Glenn's quest! +150 XP, +200 ♛ & Wooden Sword added to Inventory.");
 }
 saveRpgStateLocally(true);
@@ -16869,7 +16953,7 @@ if (state.quests.glennHelm === "active" && state.inventory.moose_skin >= 10) {
 state.inventory.moose_skin -= 10;
 state.quests.glennHelm = "completed";
 awardQuestRewards("dim_forest","Glenn: Leather Helm");
-addGearDrop("leather_helm");
+addGearDrop("leather_helm",false,{allowOverflow: true });
 saveRpgStateLocally(true);
 setNotice("Completed Glenn's Leather Helm quest! +150 XP, +200 ♛ & Leather Helm (+3 HP) added to Inventory.");
 setDialogue({
@@ -17051,7 +17135,7 @@ choices: [{label: "I don't see anything.",primary: true,quest: true,action: () =
 name: "Parisin",
 text: "That's because they don't exist unless you lure them out. I've known for a while how to lure bubble dragons, but I won't tell you. Since I still need help to get it though, I'll let you help in exchange for a small sliver of it's blood. Bring me 10 antlers from the some of the large mooses at the south-eastern edge of the forest, and then I'll have what I need.",
 choices: [
-{label: "Yes (Start Quest · +150 XP, +200 ♛)",primary: true,quest: true,action: () => {state.quests.parisin = "active";setNotice("Parisin's quest started: 10 Moose Antlers (Reward: +150 XP, +200 ♛).");closeDialogue();} },
+{label: "Yes (Start Quest · +150 XP, +200 ♛)",primary: true,quest: true,action: () => {state.quests.parisin = "active";saveRpgStateLocally(true);setNotice("Parisin's quest started: 10 Moose Antlers (Reward: +150 XP, +200 ♛).");closeDialogue();} },
 {label: "No",action: renderParisinStart }
 ]
 }) }]
@@ -17079,7 +17163,7 @@ primary: true,
 action: () => {
 state.inventory.mysterious_key -= 1;
 state.chestOpened = true;
-addGearDrop("leather_tunic");
+addGearDrop("leather_tunic",false,{allowOverflow: true });
 setNotice("Leather Tunic (+3 HP) added to Inventory.");
 openChest();
 }
