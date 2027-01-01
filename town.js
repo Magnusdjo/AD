@@ -1068,75 +1068,32 @@ async function spendCrownsServerSafe(cost,reason = "purchase") {
     return {ok: false,error: (e && e.message) || "Purchase failed." };
   }
 }
+const MARKET_POTIONS = {
+  medium_potion:          {cost: 100,   msg: "🧴 Purchased Medium Potion (+50% HP heal)!" },
+  antidote_potion:        {cost: 500,   msg: "🧪 Purchased Antidote Potion (Thick goo, cures poison)!" },
+  turn_potion:            {cost: 1000,  msg: "⏳ Purchased Turn Potion (+20 World Turns)!" },
+  blood_turn_potion:      {cost: 2500,  msg: "🩸 Purchased Blood Turn Potion (+5 Blood Turns)! Drink it from your Character Bag or PvP tab." },
+  hidey_potion:           {cost: 5000,  msg: "🫥 Purchased Hidey Potion! Stored in your Inventory." },
+  pvp_potion:             {cost: 10000, msg: "🧪 Purchased PvP Potion! Stored in your Inventory." },
+  tome_of_new_beginnings: {cost: 20000, msg: "📘 Purchased Tome of New Beginnings! Bring it to Kael the Hungerer in the Red Mountains to switch class & reset talents." }
+};
 async function onBuyMarketPotion(potionKey) {
   if (_marketTxInFlight) return;
-  const costs = {medium_potion: 100,antidote_potion: 500,turn_potion: 1000,blood_turn_potion: 2500,pvp_potion: 10000,hidey_potion: 5000,tome_of_new_beginnings: 20000 };
-  const cost = costs[potionKey];
-  if (!cost) return;
+  const spec = MARKET_POTIONS[potionKey];
+  if (!spec) return;
   const p = (lastDashboard && lastDashboard.player) || {};
-  if ((p.crowns || 0) < cost) return showDashMsg(`Not enough Crowns (${cost} ♛ required).`,"error");
+  if ((p.crowns || 0) < spec.cost) return showDashMsg(`Not enough Crowns (${spec.cost} ♛ required).`,"error");
   const rpg = window.DimForestRPG;
-  if ((potionKey === "tome_of_new_beginnings" || potionKey === "medium_potion" || potionKey === "antidote_potion" || potionKey === "turn_potion" || potionKey === "blood_turn_potion" || potionKey === "pvp_potion" || potionKey === "hidey_potion") && rpg && rpg.canAddBagItem && !rpg.canAddBagItem(potionKey)) {
+  if (rpg && rpg.canAddBagItem && !rpg.canAddBagItem(potionKey)) {
     return showDashMsg("Inventory full! Free a slot or buy a Bigger Bag.","error");
   }
   _marketTxInFlight = true;
   try {
-    if (potionKey === "tome_of_new_beginnings") {
-      const sp = await spendCrownsServerSafe(cost,"tome_of_new_beginnings");
-      if (!sp.ok) return showDashMsg(sp.error,"error");
-      if (rpg && rpg.grantWorldBagItem) rpg.grantWorldBagItem("tome_of_new_beginnings",1);
-      showDashMsg("📘 Purchased Tome of New Beginnings! Bring it to Kael the Hungerer in the Red Mountains to switch class & reset talents.","success");
-      renderMarketTab();
-      return;
-    }
-    if (potionKey === "medium_potion") {
-      const sp = await spendCrownsServerSafe(cost,"medium_potion");
-      if (!sp.ok) return showDashMsg(sp.error,"error");
-      if (rpg && rpg.grantWorldBagItem) rpg.grantWorldBagItem("medium_potion",1);
-      showDashMsg("🧴 Purchased Medium Potion (+50% HP heal)!","success");
-      renderMarketTab();
-      return;
-    }
-    if (potionKey === "antidote_potion") {
-      const sp = await spendCrownsServerSafe(cost,"antidote_potion");
-      if (!sp.ok) return showDashMsg(sp.error,"error");
-      if (rpg && rpg.grantWorldBagItem) rpg.grantWorldBagItem("antidote_potion",1);
-      showDashMsg("🧪 Purchased Antidote Potion (Thick goo, cures poison)!","success");
-      renderMarketTab();
-      return;
-    }
-    if (potionKey === "turn_potion") {
-      const sp = await spendCrownsServerSafe(cost,"turn_potion");
-      if (!sp.ok) return showDashMsg(sp.error,"error");
-      if (rpg && rpg.grantWorldBagItem) rpg.grantWorldBagItem("turn_potion",1);
-      showDashMsg("⏳ Purchased Turn Potion (+20 World Turns)!","success");
-      renderMarketTab();
-      return;
-    }
-    if (potionKey === "blood_turn_potion") {
-      const sp = await spendCrownsServerSafe(cost,"blood_turn_potion");
-      if (!sp.ok) return showDashMsg(sp.error,"error");
-      if (rpg && rpg.grantWorldBagItem) rpg.grantWorldBagItem("blood_turn_potion",1);
-      showDashMsg("🩸 Purchased Blood Turn Potion (+5 Blood Turns)! Drink it from your Character Bag or PvP tab.","success");
-      renderMarketTab();
-      return;
-    }
-    if (potionKey === "pvp_potion") {
-      const sp = await spendCrownsServerSafe(cost,"pvp_potion");
-      if (!sp.ok) return showDashMsg(sp.error,"error");
-      if (rpg && rpg.grantWorldBagItem) rpg.grantWorldBagItem("pvp_potion",1);
-      showDashMsg("🧪 Purchased PvP Potion! Stored in your Inventory.","success");
-      renderMarketTab();
-      return;
-    }
-    if (potionKey === "hidey_potion") {
-      const sp = await spendCrownsServerSafe(cost,"hidey_potion");
-      if (!sp.ok) return showDashMsg(sp.error,"error");
-      if (rpg && rpg.grantWorldBagItem) rpg.grantWorldBagItem("hidey_potion",1);
-      showDashMsg("🫥 Purchased Hidey Potion! Stored in your Inventory.","success");
-      renderMarketTab();
-      return;
-    }
+    const sp = await spendCrownsServerSafe(spec.cost,potionKey);
+    if (!sp.ok) return showDashMsg(sp.error,"error");
+    if (rpg && rpg.grantWorldBagItem) rpg.grantWorldBagItem(potionKey,1);
+    showDashMsg(spec.msg,"success");
+    renderMarketTab();
   } finally {
     _marketTxInFlight = false;
   }
@@ -1803,26 +1760,16 @@ function renderInspectorEntry(entryKey) {
     const s = snap ? snap.stats : {maxHp: 10 };
     let actBtn = "";
     const atFullHp = !!(snap && snap.hp >= s.maxHp);
-    if (entry.bagKey === "beetle_leg") {
-      actBtn = `<button type="button" class="${atFullHp ? "btn-soft-disabled" : ""}" onclick="DimForestRPG.eatBeetleLeg(false)">Eat (+7 HP)</button>`;
-    } else if (entry.bagKey === "fried_beetle_leg") {
-      actBtn = `<button type="button" class="${atFullHp ? "btn-soft-disabled" : ""}" onclick="DimForestRPG.eatFriedBeetleLeg(false)">Eat (+30 HP)</button>`;
-    } else if (entry.bagKey === "giant_beetle_leg") {
-      actBtn = `<button type="button" class="${atFullHp ? "btn-soft-disabled" : ""}" onclick="DimForestRPG.eatGiantBeetleLeg(false)">Eat (+45 HP)</button>`;
-    } else if (entry.bagKey === "fried_giant_beetle_leg") {
-      actBtn = `<button type="button" class="${atFullHp ? "btn-soft-disabled" : ""}" onclick="DimForestRPG.eatFriedGiantBeetleLeg(false)">Eat (100% HP)</button>`;
+    const healMeta = window.HEAL_ITEM_META && window.HEAL_ITEM_META[entry.bagKey];
+    if (healMeta) {
+      const verb = entry.bagKey.includes("potion") ? "Drink" : "Eat";
+      actBtn = `<button type="button" class="${atFullHp ? "btn-soft-disabled" : ""}" onclick="DimForestRPG.useHealKey('${entry.bagKey}',false)">${verb} (${healMeta.desc})</button>`;
     } else if (entry.bagKey === "pouch_of_crowns") {
       actBtn = `<button type="button" onclick="onOpenCrownPouch()">Open (+50 ♛)</button>`;
     } else if (entry.bagKey === "turn_potion") {
       actBtn = `<button type="button" onclick="DimForestRPG.useTurnPotion()">Drink (+20 Turns)</button>`;
     } else if (entry.bagKey === "blood_turn_potion") {
       actBtn = `<button type="button" onclick="onUseBloodTurnPotion()">Drink (+5 Blood Turns)</button>`;
-    } else if (entry.bagKey === "small_potion") {
-      actBtn = `<button type="button" class="${atFullHp ? "btn-soft-disabled" : ""}" onclick="DimForestRPG.useSmallPotion(false)">Drink (+25% HP)</button>`;
-    } else if (entry.bagKey === "medium_potion") {
-      actBtn = `<button type="button" class="${atFullHp ? "btn-soft-disabled" : ""}" onclick="DimForestRPG.useMediumPotion(false)">Drink (+50% HP)</button>`;
-    } else if (entry.bagKey === "full_health_potion") {
-      actBtn = `<button type="button" class="${atFullHp ? "btn-soft-disabled" : ""}" onclick="DimForestRPG.useFullHealthPotion(false)">Drink (Full HP)</button>`;
     } else if (entry.bagKey === "block_potion") {
       actBtn = `<button type="button" onclick="DimForestRPG.useBlockPotion(false)">Drink (Block 2 Hits)</button>`;
     } else if (entry.bagKey === "antidote_potion") {
@@ -1945,13 +1892,7 @@ window.onInvSlotLeave = function() {
 window.onBagSlotDblClick = function(entryKey,bagKey) {
   const rpg = window.DimForestRPG;
   if (!rpg) return;
-  if (bagKey === "beetle_leg") rpg.eatBeetleLeg(false);
-  else if (bagKey === "fried_beetle_leg") rpg.eatFriedBeetleLeg(false);
-  else if (bagKey === "giant_beetle_leg") rpg.eatGiantBeetleLeg(false);
-  else if (bagKey === "fried_giant_beetle_leg") rpg.eatFriedGiantBeetleLeg(false);
-  else if (bagKey === "small_potion") rpg.useSmallPotion(false);
-  else if (bagKey === "medium_potion") rpg.useMediumPotion(false);
-  else if (bagKey === "full_health_potion") rpg.useFullHealthPotion(false);
+  if (window.HEAL_ITEM_META && window.HEAL_ITEM_META[bagKey]) rpg.useHealKey(bagKey,false);
   else if (bagKey === "turn_potion") rpg.useTurnPotion();
   else if (bagKey === "block_potion") rpg.useBlockPotion(false);
   else if (bagKey === "antidote_potion") rpg.useAntidotePotion(false);

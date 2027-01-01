@@ -921,24 +921,7 @@ function launchBattleWindow(battle) {
         const txt = document.getElementById(`raid-hp-txt-${s.id}`);
         const dmgEl = document.getElementById(`raid-dmg-txt-${s.id}`);
         if (card) card.classList.toggle("ko",s.hp <= 0);
-        if (bar && txt) {
-          const pct = Math.max(0,Math.min(100,Math.round((s.hp / Math.max(1,s.max_hp)) * 100)));
-          const isPsn = !!(s.poisoned && s.hp > 0);
-          bar.style.width = pct + "%";
-          bar.classList.toggle("poisoned",isPsn);
-          bar.style.backgroundColor = isPsn ? "#14532d" : hpColor(pct);
-          const track = bar.parentElement;
-          if (track && track.classList) {
-            track.classList.toggle("poisoned",isPsn);
-            let pLbl = track.querySelector(".hp-poison-label");
-            if (isPsn) {
-              if (!pLbl) {pLbl = document.createElement("span");pLbl.className = "hp-poison-label";pLbl.textContent = "☠️ POISONED";track.appendChild(pLbl);}
-            } else if (pLbl) {
-              pLbl.remove();
-            }
-          }
-          txt.textContent = `${s.hp} / ${s.max_hp} HP`;
-        }
+        if (bar && txt) setHpBar(bar,txt,s.hp,s.max_hp,!!s.poisoned,false);
         if (dmgEl) dmgEl.textContent = `${s.dmg} dmg`;
     });
     document.getElementById("battle-scoreboard").innerHTML = Object.values(state).map(s => `
@@ -1451,13 +1434,13 @@ function launchBattleWindow(battle) {
       const targetObj = state[ev.target_id];
       const prevHp = targetObj.hp;
       const evTxt = String(ev.text || "");
-      const isPoisonTickEv = /^☠️\s*Poison deals/i.test(evTxt);
-      const inflictsPoison = /inflicts\s*☠️|Poison\s*\(Stack:/i.test(evTxt);
-      if (inflictsPoison) {
+      const psnInfo = parsePoisonEventInfo(evTxt);
+      const isPoisonTickEv = psnInfo.isDealsTick;
+      if (psnInfo.inflictsStack) {
         targetObj.poisoned = true;
         targetObj.antidoteCured = false;
       }
-      if (isPoisonTickEv && /Next stack:\s*0\)/i.test(evTxt)) {
+      if (isPoisonTickEv && psnInfo.cleared) {
         targetObj.poisoned = false;
       }
       if (isPoisonTickEv && targetObj.id === currentPlayerId && targetObj.antidoteCured) {
@@ -3776,14 +3759,15 @@ function launchPvpBattleWindow(battle) {
     const targetEl = isAtk ? left : right;
     targetEl.appendChild(line);
     targetEl.scrollTop = targetEl.scrollHeight;
-    const isPsnTick = /^☠️\s*Poison/i.test(rawText);
-    if (!isAtk && /Poison/i.test(rawText) && !isPsnTick) {
+    const psnInfo = parsePoisonEventInfo(rawText);
+    const isPsnTick = psnInfo.isTick;
+    if (!isAtk && psnInfo.inflicts) {
       _activePvp.aPoison = (_activePvp.aPoison || 0) + 1;
       _activePvp.antidoteCured = false;
-    } else if (isAtk && /Poison/i.test(rawText) && !isPsnTick) {
+    } else if (isAtk && psnInfo.inflicts) {
       _activePvp.dPoison = (_activePvp.dPoison || 0) + 1;
     }
-    if (isPsnTick && /Next stack:\s*0|Next tick:\s*0/i.test(rawText)) {
+    if (psnInfo.cleared) {
       if (isAtk) _activePvp.dPoison = 0; else _activePvp.aPoison = 0;
     }
     if (isPsnTick && !isAtk && _activePvp.antidoteCured) {

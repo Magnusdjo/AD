@@ -1779,7 +1779,7 @@ function hpColor(pct) {
   if (pct > 25) return "#e5c07b";
   return "#e06c75";
 }
-function setHpBar(barEl,textEl,cur,max,isPoisoned = false) {
+function setHpBar(barEl,textEl,cur,max,isPoisoned = false,includePct = true) {
   const pct = Math.max(0,Math.min(100,Math.round((cur / Math.max(1,max)) * 100)));
   const poisoned = !!isPoisoned && cur > 0;
   barEl.style.width = pct + "%";
@@ -1800,8 +1800,28 @@ function setHpBar(barEl,textEl,cur,max,isPoisoned = false) {
       lbl.remove();
     }
   }
-  if (textEl) textEl.textContent = `${cur} / ${max} HP (${pct}%)`;
+  if (textEl) textEl.textContent = includePct ? `${cur} / ${max} HP (${pct}%)` : `${cur} / ${max} HP`;
 }
+function renderHpBarHtml(cur,max,isPoisoned = false) {
+  const safeCur = Math.max(0,Number(cur) || 0);
+  const pct = Math.max(0,Math.min(100,Math.round((safeCur / Math.max(1,Number(max) || 1)) * 100)));
+  const psn = !!isPoisoned && safeCur > 0;
+  return `<div class="hp-bar-bg ${psn ? "poisoned" : ""}"><div class="hp-bar-fill ${psn ? "poisoned" : ""}" style="width:${pct}%;background:${psn ? "#14532d" : hpColor(pct)}"></div>${psn ? '<span class="hp-poison-label">☠️ POISONED</span>' : ""}</div>`;
+}
+function parsePoisonEventInfo(text) {
+  const str = String(text || "");
+  const isTick = /^☠️\s*Poison/i.test(str);
+  return {
+    isTick,
+    isDealsTick: /^☠️\s*Poison deals/i.test(str),
+    inflicts: !isTick && /Poison/i.test(str),
+    inflictsStack: !isTick && /inflicts\s*☠️|Poison\s*\(Stack:/i.test(str),
+    cleared: isTick && /Next stack:\s*0|Next tick:\s*0/i.test(str)
+  };
+}
+window.setHpBar = setHpBar;
+window.renderHpBarHtml = renderHpBarHtml;
+window.parsePoisonEventInfo = parsePoisonEventInfo;
 const authView = document.getElementById("auth-view");
 const appView = document.getElementById("app-view");
 const battleView = document.getElementById("battle-view");

@@ -2530,15 +2530,51 @@
       const order = window.getEffectiveHealOrder ? window.getEffectiveHealOrder(s.maxHp) : ["full_health_potion","fried_giant_beetle_leg","medium_potion","giant_beetle_leg","fried_beetle_leg","small_potion","beetle_leg"];
       return order.find(k => (state.inventory[k] || 0) > 0) || null;
     }
+    const WORLD_HEAL_SPECS = {
+      small_potion:           {label: "Small Potion",           plural: "Small Potions",           verb: "Drank", consumesTurn: false, calc: m => Math.max(2,Math.round(m * 0.25)) },
+      medium_potion:          {label: "Medium Potion",          plural: "Medium Potions",          verb: "Drank", consumesTurn: false, calc: m => Math.max(1,Math.round(m * 0.50)) },
+      full_health_potion:     {label: "Full Health Potion",     plural: "Full Health Potions",     verb: "Drank", consumesTurn: false, full: true },
+      beetle_leg:             {label: "Beetle Leg",             plural: "Beetle Legs",             verb: "Ate",   consumesTurn: true,  calc: () => 7 },
+      fried_beetle_leg:       {label: "Fried Beetle Leg",       plural: "Fried Beetle Legs",       verb: "Ate",   consumesTurn: true,  calc: () => 30 },
+      giant_beetle_leg:       {label: "Giant Beetle Leg",       plural: "Giant Beetle Legs",       verb: "Ate",   consumesTurn: true,  calc: () => 45 },
+      fried_giant_beetle_leg: {label: "Fried Giant Beetle Leg", plural: "Fried Giant Beetle Legs", verb: "Ate",   consumesTurn: true,  full: true }
+    };
+    function useHealItem(key,inCombat = false) {
+      const spec = WORLD_HEAL_SPECS[key];
+      if (!spec) return;
+      if (state.enemy && state.combatOutcome) return;
+      if ((state.inventory[key] || 0) <= 0) {
+        if (spec.consumesTurn) {log(`No ${spec.plural} in inventory to eat.`);render();}
+        return;
+      }
+      const s = getLeaderStats();
+      if (state.hp >= s.maxHp) {
+        log("Already at full HP.");
+        if (!inCombat && window.showDashMsg) window.showDashMsg("Already at full HP.","error");
+        if (!inCombat && window.triggerItemIconShake) window.triggerItemIconShake("bag:" + key);
+        return;
+      }
+      state.inventory[key] -= 1;
+      const before = state.hp;
+      state.hp = spec.full ? s.maxHp : Math.min(s.maxHp,state.hp + spec.calc(s.maxHp));
+      const healed = state.hp - before;
+      const popAmt = (!spec.full && spec.consumesTurn) ? spec.calc(s.maxHp) : healed;
+      log(`${spec.verb} ${spec.label}! Restored +${healed} HP (${state.hp}/${s.maxHp}).`);
+      if (window.showDashMsg && !inCombat) window.showDashMsg(`${spec.label} restored +${healed} HP${spec.full ? " (100% HP)" : ""}!`,"success");
+      if (inCombat && state.enemy) {
+        state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",elemPop: "",poisonPop: "",enemyPoisonPop: "",healPop: `+${popAmt} HP`,frostTag: "",frostMega: false,seq: state.combatFx.seq + 1 };
+        if (spec.consumesTurn && !state.awaitingPoisonTick) {
+          clearAutoBattle();
+          state.combatTurn = "enemy";
+          render();
+          scheduleNextTurn(620);
+          return;
+        }
+      }
+      render();
+    }
     function useHealKey(key,inCombat = false) {
-      if (!key) return;
-      if (key === "beetle_leg") return eatBeetleLeg(inCombat);
-      if (key === "fried_beetle_leg") return eatFriedBeetleLeg(inCombat);
-      if (key === "giant_beetle_leg") return eatGiantBeetleLeg(inCombat);
-      if (key === "fried_giant_beetle_leg") return eatFriedGiantBeetleLeg(inCombat);
-      if (key === "small_potion") return useSmallPotion(inCombat);
-      if (key === "medium_potion") return useMediumPotion(inCombat);
-      if (key === "full_health_potion") return useFullHealthPotion(inCombat);
+      return useHealItem(key,inCombat);
     }
     function useTopHeal(inCombat = false) {
       const key = getTopOwnedHealKey();
@@ -2647,59 +2683,6 @@
         topAntiBtn.disabled = !isPsnHud || aq <= 0;
       }
       renderWorldBottomActionBar();
-      const eatTop = document.getElementById("df-btn-eat-top");
-      if (eatTop) {
-        eatTop.textContent = `Eat Leg (+7 HP · ${state.inventory.beetle_leg})`;
-        eatTop.disabled = state.inventory.beetle_leg <= 0 || state.hp >= s.maxHp;
-      }
-      const eatFried = document.getElementById("df-btn-eat-fried-top");
-      if (eatFried) {
-        eatFried.classList.toggle("hidden",state.inventory.fried_beetle_leg <= 0);
-        eatFried.textContent = `Fried Leg (+30 HP · ${state.inventory.fried_beetle_leg})`;
-        eatFried.disabled = state.inventory.fried_beetle_leg <= 0 || state.hp >= s.maxHp;
-      }
-      const eatGiantFried = document.getElementById("df-btn-eat-giant-fried-top");
-      if (eatGiantFried) {
-        const gfQty = state.inventory.fried_giant_beetle_leg || 0;
-        eatGiantFried.classList.toggle("hidden",gfQty <= 0);
-        eatGiantFried.textContent = `Fried Giant Leg (100% · ${gfQty})`;
-        eatGiantFried.disabled = gfQty <= 0 || state.hp >= s.maxHp;
-      }
-      const smallHpBtn = document.getElementById("df-btn-small-hp-top");
-      if (smallHpBtn) {
-        const shQty = state.inventory.small_potion || 0;
-        smallHpBtn.classList.toggle("hidden",shQty <= 0);
-        smallHpBtn.textContent = `Small Potion (25% · ${shQty})`;
-        smallHpBtn.disabled = shQty <= 0 || state.hp >= s.maxHp;
-      }
-      const medHpBtn = document.getElementById("df-btn-med-hp-top");
-      if (medHpBtn) {
-        const mhQty = state.inventory.medium_potion || 0;
-        medHpBtn.classList.toggle("hidden",mhQty <= 0);
-        medHpBtn.textContent = `Med Potion (50% · ${mhQty})`;
-        medHpBtn.disabled = mhQty <= 0 || state.hp >= s.maxHp;
-      }
-      const fullHpBtn = document.getElementById("df-btn-full-hp-top");
-      if (fullHpBtn) {
-        const fhQty = state.inventory.full_health_potion || 0;
-        fullHpBtn.classList.toggle("hidden",fhQty <= 0);
-        fullHpBtn.textContent = `Full HP Potion (${fhQty})`;
-        fullHpBtn.disabled = fhQty <= 0 || state.hp >= s.maxHp;
-      }
-      const turnPotBtn = document.getElementById("df-btn-turn-pot-top");
-      if (turnPotBtn) {
-        turnPotBtn.classList.toggle("hidden",(state.inventory.turn_potion || 0) <= 0);
-        turnPotBtn.textContent = `Turn Potion (+20T · ${state.inventory.turn_potion || 0})`;
-      }
-      const blockPotBtn = document.getElementById("df-btn-block-pot-top");
-      if (blockPotBtn) {
-        const bpQty = state.inventory.block_potion || 0;
-        blockPotBtn.classList.toggle("hidden",bpQty <= 0 && state.blockCharges <= 0);
-        blockPotBtn.textContent = state.blockCharges > 0
-        ? `Block Active (${state.blockCharges}) · Potions: ${bpQty}`
-        : `Block Potion (2 hits · ${bpQty})`;
-        blockPotBtn.disabled = bpQty <= 0;
-      }
       const popup = document.getElementById("df-scryer-popup");
       const popupText = document.getElementById("df-scryer-popup-text");
       const modal = document.getElementById("df-scryer-modal");
@@ -3249,7 +3232,7 @@
  <div style="display:flex;justify-content:space-between;font-size:0.78rem;">
  <span>HP${(state.playerPoison || 0) > 0 ? ` <span style="color:#86efac;font-weight:700">(☠️ ${state.playerPoison})</span>` : ""}</span><span>${Math.max(0,state.hp)} / ${s.maxHp}</span>
  </div>
- <div class="hp-bar-bg ${(state.playerPoison || 0) > 0 && state.hp > 0 ? "poisoned" : ""}"><div class="hp-bar-fill ${(state.playerPoison || 0) > 0 && state.hp > 0 ? "poisoned" : ""}" style="width:${pPct}%;background:${(state.playerPoison || 0) > 0 && state.hp > 0 ? "#14532d" : barColor(pPct)}"></div>${(state.playerPoison || 0) > 0 && state.hp > 0 ? '<span class="hp-poison-label">☠️ POISONED</span>' : ""}</div>
+ ${window.renderHpBarHtml ? window.renderHpBarHtml(state.hp,s.maxHp,(state.playerPoison || 0) > 0) : `<div class="hp-bar-bg"><div class="hp-bar-fill" style="width:${pPct}%;background:${barColor(pPct)}"></div></div>`}
  </div>
 
  <div id="df-enemy-card" class="df-combat-card ${e.type === "frosty_mongrel" ? "df-frost-card " : (e.unique ? "df-unique-card " : "")}${state.combatFx.enemyCls}" data-fx="${state.combatFx.seq}">
@@ -3266,7 +3249,7 @@
  <div style="display:flex;justify-content:space-between;font-size:0.78rem;">
  <span>HP${(e.poisonStack || 0) > 0 ? ` <span style="color:#86efac;font-weight:700">(☠️ ${e.poisonStack})</span>` : ""}</span><span>${Math.max(0,e.hp)} / ${e.maxHp}</span>
  </div>
- <div class="hp-bar-bg ${(e.poisonStack || 0) > 0 && e.hp > 0 ? "poisoned" : ""}"><div class="hp-bar-fill ${(e.poisonStack || 0) > 0 && e.hp > 0 ? "poisoned" : ""}" style="width:${ePct}%;background:${(e.poisonStack || 0) > 0 && e.hp > 0 ? "#14532d" : barColor(ePct)}"></div>${(e.poisonStack || 0) > 0 && e.hp > 0 ? '<span class="hp-poison-label">☠️ POISONED</span>' : ""}</div>
+ ${window.renderHpBarHtml ? window.renderHpBarHtml(e.hp,e.maxHp,(e.poisonStack || 0) > 0) : `<div class="hp-bar-bg"><div class="hp-bar-fill" style="width:${ePct}%;background:${barColor(ePct)}"></div></div>`}
  </div>
  </div>
 
@@ -3722,50 +3705,8 @@
         items: getAllEffectiveItems()
       };
     }
-    function useSmallPotion(inCombat = false) {
-      if (state.enemy && state.combatOutcome) return;
-      if ((state.inventory.small_potion || 0) <= 0) return;
-      const s = getLeaderStats();
-      if (state.hp >= s.maxHp) {
-        log("Already at full HP.");
-        if (!inCombat && window.showDashMsg) window.showDashMsg("Already at full HP.","error");
-        if (!inCombat && window.triggerItemIconShake) window.triggerItemIconShake("bag:small_potion");
-        return;
-      }
-      state.inventory.small_potion -= 1;
-      const healAmt = Math.max(2,Math.round(s.maxHp * 0.25));
-      const before = state.hp;
-      state.hp = Math.min(s.maxHp,state.hp + healAmt);
-      const healed = state.hp - before;
-      if (inCombat) {
-        state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",healPop: `+${healed} HP`,seq: state.combatFx.seq + 1 };
-      }
-      log(`Drank Small Potion! Restored +${healed} HP (${state.hp}/${s.maxHp}).`);
-      if (window.showDashMsg && !inCombat) window.showDashMsg(`Small Potion restored +${healed} HP!`,"success");
-      render();
-    }
-    function useMediumPotion(inCombat = false) {
-      if (state.enemy && state.combatOutcome) return;
-      if ((state.inventory.medium_potion || 0) <= 0) return;
-      const s = getLeaderStats();
-      if (state.hp >= s.maxHp) {
-        log("Already at full HP.");
-        if (!inCombat && window.showDashMsg) window.showDashMsg("Already at full HP.","error");
-        if (!inCombat && window.triggerItemIconShake) window.triggerItemIconShake("bag:medium_potion");
-        return;
-      }
-      state.inventory.medium_potion -= 1;
-      const healAmt = Math.max(1,Math.round(s.maxHp * 0.5));
-      const before = state.hp;
-      state.hp = Math.min(s.maxHp,state.hp + healAmt);
-      const healed = state.hp - before;
-      if (inCombat) {
-        state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",healPop: `+${healed} HP`,seq: state.combatFx.seq + 1 };
-      }
-      log(`Drank Medium Potion! Restored +${healed} HP (${state.hp}/${s.maxHp}).`);
-      if (window.showDashMsg && !inCombat) window.showDashMsg(`Medium Potion restored +${healed} HP!`,"success");
-      render();
-    }
+    function useSmallPotion(inCombat = false) { return useHealItem("small_potion",inCombat); }
+    function useMediumPotion(inCombat = false) { return useHealItem("medium_potion",inCombat); }
     function grantWorldBagItem(key,qty = 1) {
       const added = addBagDrop(key,qty,{suppressAnnounce: true });
       if (added > 0) {
@@ -3774,33 +3715,7 @@
       }
       return added;
     }
-    function useFullHealthPotion(inCombat = false) {
-      if (state.enemy && state.combatOutcome) return;
-      if ((state.inventory.full_health_potion || 0) <= 0) return;
-      const s = getLeaderStats();
-      if (state.hp >= s.maxHp) {
-        log("Already at full HP.");
-        if (!inCombat && window.showDashMsg) window.showDashMsg("Already at full HP.","error");
-        if (!inCombat && window.triggerItemIconShake) window.triggerItemIconShake("bag:full_health_potion");
-        return;
-      }
-      state.inventory.full_health_potion -= 1;
-      const healed = s.maxHp - state.hp;
-      state.hp = s.maxHp;
-      if (inCombat) {
-        state.combatFx = {
-          playerCls: "",
-          enemyCls: "",
-          playerPop: "",
-          enemyPop: "",
-          healPop: `+${healed} HP`,
-          seq: state.combatFx.seq + 1
-        };
-      }
-      log(`Drank Full Health Potion! Restored +${healed} HP (Full HP: ${state.hp}/${s.maxHp}).`);
-      if (window.showDashMsg && !inCombat) window.showDashMsg(`Full Health Potion restored +${healed} HP!`,"success");
-      render();
-    }
+    function useFullHealthPotion(inCombat = false) { return useHealItem("full_health_potion",inCombat); }
     function grantRaidLoot(lootList) {
       if (!Array.isArray(lootList)) return {changed: false,duplicateCrowns: 0,duplicates: [] };
       let changed = false;
@@ -3870,96 +3785,10 @@
       }
       render();
     }
-    function eatBeetleLeg(inCombat = false) {
-      if (state.enemy && state.combatOutcome) return;
-      if (state.inventory.beetle_leg <= 0) {log("No Beetle Legs in inventory to eat.");render();return;}
-      const s = getLeaderStats();
-      if (state.hp >= s.maxHp) {log("Leader HP is already full.");if (!inCombat && window.showDashMsg) window.showDashMsg("Already at full HP.","error");if (!inCombat && window.triggerItemIconShake) window.triggerItemIconShake("bag:beetle_leg");return;}
-      state.inventory.beetle_leg -= 1;
-      state.hp = Math.min(s.maxHp,state.hp + 7);
-      log(`Ate a Beetle Leg (+7 HP). Leader HP: ${state.hp}/${s.maxHp}.`);
-      if (inCombat && state.enemy) {
-        state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",elemPop: "",poisonPop: "",enemyPoisonPop: "",healPop: "+7 HP",frostTag: "",frostMega: false,seq: state.combatFx.seq + 1 };
-        if (state.awaitingPoisonTick) {
-          render();
-          return;
-        }
-        clearAutoBattle();
-        state.combatTurn = "enemy";
-        render();
-        scheduleNextTurn(620);
-        return;
-      }
-      render();
-    }
-    function eatFriedBeetleLeg(inCombat = false) {
-      if (state.enemy && state.combatOutcome) return;
-      if (state.inventory.fried_beetle_leg <= 0) {log("No Fried Beetle Legs in inventory to eat.");render();return;}
-      const s = getLeaderStats();
-      if (state.hp >= s.maxHp) {log("Leader HP is already full.");if (!inCombat && window.showDashMsg) window.showDashMsg("Already at full HP.","error");if (!inCombat && window.triggerItemIconShake) window.triggerItemIconShake("bag:fried_beetle_leg");return;}
-      state.inventory.fried_beetle_leg -= 1;
-      state.hp = Math.min(s.maxHp,state.hp + 30);
-      log(`Ate a Fried Beetle Leg (+30 HP). Leader HP: ${state.hp}/${s.maxHp}.`);
-      if (inCombat && state.enemy) {
-        state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",elemPop: "",poisonPop: "",enemyPoisonPop: "",healPop: "+30 HP",frostTag: "",frostMega: false,seq: state.combatFx.seq + 1 };
-        if (state.awaitingPoisonTick) {
-          render();
-          return;
-        }
-        clearAutoBattle();
-        state.combatTurn = "enemy";
-        render();
-        scheduleNextTurn(620);
-        return;
-      }
-      render();
-    }
-    function eatGiantBeetleLeg(inCombat = false) {
-      if (state.enemy && state.combatOutcome) return;
-      if ((state.inventory.giant_beetle_leg || 0) <= 0) {log("No Giant Beetle Legs in inventory to eat.");render();return;}
-      const s = getLeaderStats();
-      if (state.hp >= s.maxHp) {log("Leader HP is already full.");if (!inCombat && window.showDashMsg) window.showDashMsg("Already at full HP.","error");if (!inCombat && window.triggerItemIconShake) window.triggerItemIconShake("bag:giant_beetle_leg");return;}
-      state.inventory.giant_beetle_leg -= 1;
-      state.hp = Math.min(s.maxHp,state.hp + 45);
-      log(`Ate a Giant Beetle Leg (+45 HP). Leader HP: ${state.hp}/${s.maxHp}.`);
-      if (inCombat && state.enemy) {
-        state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",elemPop: "",poisonPop: "",enemyPoisonPop: "",healPop: "+45 HP",frostTag: "",frostMega: false,seq: state.combatFx.seq + 1 };
-        if (state.awaitingPoisonTick) {
-          render();
-          return;
-        }
-        clearAutoBattle();
-        state.combatTurn = "enemy";
-        render();
-        scheduleNextTurn(620);
-        return;
-      }
-      render();
-    }
-    function eatFriedGiantBeetleLeg(inCombat = false) {
-      if (state.enemy && state.combatOutcome) return;
-      if ((state.inventory.fried_giant_beetle_leg || 0) <= 0) {log("No Fried Giant Beetle Legs in inventory to eat.");render();return;}
-      const s = getLeaderStats();
-      if (state.hp >= s.maxHp) {log("Leader HP is already full.");if (!inCombat && window.showDashMsg) window.showDashMsg("Already at full HP.","error");if (!inCombat && window.triggerItemIconShake) window.triggerItemIconShake("bag:fried_giant_beetle_leg");return;}
-      state.inventory.fried_giant_beetle_leg -= 1;
-      const healed = s.maxHp - state.hp;
-      state.hp = s.maxHp;
-      log(`Ate a Fried Giant Beetle Leg! Restored +${healed} HP (Full HP: ${state.hp}/${s.maxHp}).`);
-      if (window.showDashMsg && !inCombat) window.showDashMsg(`Fried Giant Beetle Leg restored +${healed} HP (100% HP)!`,"success");
-      if (inCombat && state.enemy) {
-        state.combatFx = {playerCls: "",enemyCls: "",playerPop: "",enemyPop: "",elemPop: "",poisonPop: "",enemyPoisonPop: "",healPop: `+${healed} HP`,frostTag: "",frostMega: false,seq: state.combatFx.seq + 1 };
-        if (state.awaitingPoisonTick) {
-          render();
-          return;
-        }
-        clearAutoBattle();
-        state.combatTurn = "enemy";
-        render();
-        scheduleNextTurn(620);
-        return;
-      }
-      render();
-    }
+    function eatBeetleLeg(inCombat = false) { return useHealItem("beetle_leg",inCombat); }
+    function eatFriedBeetleLeg(inCombat = false) { return useHealItem("fried_beetle_leg",inCombat); }
+    function eatGiantBeetleLeg(inCombat = false) { return useHealItem("giant_beetle_leg",inCombat); }
+    function eatFriedGiantBeetleLeg(inCombat = false) { return useHealItem("fried_giant_beetle_leg",inCombat); }
     function respawnAtLastNpc() {
       const s = getLeaderStats();
       state.hp = s.maxHp;
@@ -4348,6 +4177,95 @@
       render();
       scheduleNextTurn(720);
     }
+    function handleEnemyDefeated(dead,viaPoison = false) {
+      clearAutoBattle();
+      state.combatOutcome = "won";
+      pushCombatLog(viaPoison ? `Defeated ${dead.name} via Poison!` : `Defeated ${dead.name}!`);
+      const clearTileQueue = () => {
+        if (state.enemyTileKey) {
+          state.tileEnemyQueues[state.enemyTileKey] = [];
+          state.tileEnemies[state.enemyTileKey] = 0;
+        }
+      };
+      if (dead.portalGuardian) {
+        state.defeatedGuardians[dead.type] = true;
+        if (dead.type === "guardian_dim_forest") {
+          if ((state.inventory.earth_core || 0) < 1) addBagDrop("earth_core",1,{allowOverflow: true });
+          pushCombatLog(`🪨 ${dead.name} dropped an Earth Core! Bring it back to Arolar at (5,6) to open the portal.`);
+        } else if (dead.type === "guardian_crossway_dunes") {
+          if ((state.inventory.air_core || 0) < 1) addBagDrop("air_core",1,{allowOverflow: true });
+          pushCombatLog(`🌀 ${dead.name} dropped an Air Core! Bring it back to Tifiri at (3,5) to open The Dunes portal.`);
+        } else {
+          pushCombatLog(`🌀 Portal unlocked! You may now travel through to the next area!`);
+        }
+        saveRpgStateLocally(true);
+      } else if (dead.type === "dugal") {
+        state.dugalFate = "killed";
+        state.quests.dugal = "completed";
+        awardQuestRewards("dim_forest","Dugal's Prank");
+        if (window.awardPlayerCrowns) window.awardPlayerCrowns(200,{isMarket: false });
+        pushCombatLog(`💰 Dugal dropped an extra 200 ♛! Here lies Dugal, a greedy goblin.`);
+        refreshPatch04DynamicTiles();
+        saveRpgStateLocally(true);
+      } else if (dead.type === "bubble_dragon") {
+        state.bubbleDragonSummoned = false;
+        if (state.quests.parisin === "summoned" || state.quests.parisin === "active") state.quests.parisin = "completed";
+        clearTileQueue();
+        saveRpgStateLocally(true);
+      } else if (dead.type === "serpent_of_sands") {
+        state.serpentSummoned = false;
+        state.parisinDunesCompleted = true;
+        if (state.quests.parisinDunes === "summoned" || state.quests.parisinDunes === "active") state.quests.parisinDunes = "completed";
+        clearTileQueue();
+        saveRpgStateLocally(true);
+      } else if (dead.type === "frosty_mongrel") {
+        state.frostyMongrelSummoned = false;
+        clearTileQueue();
+      } else if (dead.type === "branded") {
+        state.brandedSummoned = false;
+        clearTileQueue();
+      } else if (state.enemyTileKey) {
+        const q = Array.isArray(state.tileEnemyQueues[state.enemyTileKey]) ? state.tileEnemyQueues[state.enemyTileKey] : [];
+        if (q.length > 0) q.shift();
+        state.tileEnemyQueues[state.enemyTileKey] = q;
+        state.tileEnemies[state.enemyTileKey] = q.length;
+        if (q.length <= 0) {
+          const rDur = dead.respawnMs || RESPAWN_MS;
+          state.respawnTimers[state.enemyTileKey] = Date.now() + rDur;
+          state.respawnDurations[state.enemyTileKey] = rDur;
+        }
+      }
+      const wRagePts = (state.playerClass === "world" && state.talents) ? Math.max(0,Math.min(5,Number(state.talents.world_rage || 0))) : 0;
+      if (wRagePts > 0) {
+        const nowMs = Date.now();
+        const curStacks = (state.worldRageUntil || 0) > nowMs ? (state.worldRageStacks || 0) : 0;
+        state.worldRageStacks = Math.min(3,curStacks + 1);
+        state.worldRageUntil = nowMs + 20000;
+        const pct = state.worldRageStacks * wRagePts;
+        pushCombatLog(`🔥 World Rage (${state.worldRageStacks}/3): +${pct}% Crowns, HP, ATK & DEF for 20s!`);
+      }
+      applyDrops(dead.type,!!dead.unique);
+      if (state.zone === "dunes" && dead.type !== "frosty_mongrel" && !state.frostyMongrelSummoned && Math.random() < 0.04) {
+        state.frostyMongrelSummoned = true;
+        delete state.tileEnemyQueues["dunes:1,1"];
+        delete state.seenScryerHints.elem_frosty_mongrel;
+        if ((state.scryUnits || 0) >= 2) {
+          const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "Scryers" };
+          pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-west`);
+        }
+      }
+      if (state.zone === "red_mountains" && dead.type !== "branded" && !state.brandedSummoned && Math.random() < 0.04) {
+        state.brandedSummoned = true;
+        delete state.tileEnemyQueues["red_mountains:8,0"];
+        delete state.seenScryerHints.elem_branded;
+        if ((state.scryUnits || 0) >= 2) {
+          const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "Scryers" };
+          pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-east`);
+        }
+      }
+      gainXp(dead.xp,dead.level);
+      render();
+    }
     function resolveWorldPoisonTicks(s) {
       if (!state.enemy || state.combatOutcome) return;
       let ePsnPop = "";
@@ -4359,100 +4277,7 @@
         ePsnPop = `☠️ -${ePsnDmg}`;
         pushCombatLog(`☠️ Poison ticks on ${state.enemy.name} for ${ePsnDmg} Poison damage (Next tick: ${state.enemy.poisonStack}).`);
         if (state.enemy.hp <= 0) {
-          clearAutoBattle();
-          const dead = state.enemy;
-          state.combatOutcome = "won";
-          pushCombatLog(`Defeated ${dead.name} via Poison!`);
-          if (dead.portalGuardian) {
-            state.defeatedGuardians[dead.type] = true;
-            if (dead.type === "guardian_dim_forest") {
-              if ((state.inventory.earth_core || 0) < 1) addBagDrop("earth_core",1,{allowOverflow: true });
-              pushCombatLog(`🪨 ${dead.name} dropped an Earth Core! Bring it back to Arolar at (5,6).`);
-            } else if (dead.type === "guardian_crossway_dunes") {
-              if ((state.inventory.air_core || 0) < 1) addBagDrop("air_core",1,{allowOverflow: true });
-              pushCombatLog(`🌀 ${dead.name} dropped an Air Core! Bring it back to Tifiri at (3,5).`);
-            } else {
-              pushCombatLog(`🌀 Portal unlocked! You may now travel through to the next area!`);
-            }
-            saveRpgStateLocally(true);
-          } else if (dead.type === "dugal") {
-            state.dugalFate = "killed";
-            state.quests.dugal = "completed";
-            awardQuestRewards("dim_forest","Dugal's Prank");
-            if (window.awardPlayerCrowns) window.awardPlayerCrowns(200,{isMarket: false });
-            pushCombatLog(`💰 Dugal dropped an extra 200 ♛! Here lies Dugal, a greedy goblin.`);
-            refreshPatch04DynamicTiles();
-            saveRpgStateLocally(true);
-          } else if (dead.type === "bubble_dragon") {
-            state.bubbleDragonSummoned = false;
-            if (state.quests.parisin === "summoned" || state.quests.parisin === "active") state.quests.parisin = "completed";
-            if (state.enemyTileKey) {
-              state.tileEnemyQueues[state.enemyTileKey] = [];
-              state.tileEnemies[state.enemyTileKey] = 0;
-            }
-            saveRpgStateLocally(true);
-          } else if (dead.type === "serpent_of_sands") {
-            state.serpentSummoned = false;
-            state.parisinDunesCompleted = true;
-            if (state.quests.parisinDunes === "summoned" || state.quests.parisinDunes === "active") state.quests.parisinDunes = "completed";
-            if (state.enemyTileKey) {
-              state.tileEnemyQueues[state.enemyTileKey] = [];
-              state.tileEnemies[state.enemyTileKey] = 0;
-            }
-            saveRpgStateLocally(true);
-          } else if (dead.type === "frosty_mongrel") {
-            state.frostyMongrelSummoned = false;
-            if (state.enemyTileKey) {
-              state.tileEnemyQueues[state.enemyTileKey] = [];
-              state.tileEnemies[state.enemyTileKey] = 0;
-            }
-          } else if (dead.type === "branded") {
-            state.brandedSummoned = false;
-            if (state.enemyTileKey) {
-              state.tileEnemyQueues[state.enemyTileKey] = [];
-              state.tileEnemies[state.enemyTileKey] = 0;
-            }
-          } else if (state.enemyTileKey) {
-            const q = Array.isArray(state.tileEnemyQueues[state.enemyTileKey]) ? state.tileEnemyQueues[state.enemyTileKey] : [];
-            if (q.length > 0) q.shift();
-            state.tileEnemyQueues[state.enemyTileKey] = q;
-            state.tileEnemies[state.enemyTileKey] = q.length;
-            if (q.length <= 0) {
-              const rDur = dead.respawnMs || RESPAWN_MS;
-              state.respawnTimers[state.enemyTileKey] = Date.now() + rDur;
-              state.respawnDurations[state.enemyTileKey] = rDur;
-            }
-          }
-          const wRagePtsP = (state.playerClass === "world" && state.talents) ? Math.max(0,Math.min(5,Number(state.talents.world_rage || 0))) : 0;
-          if (wRagePtsP > 0) {
-            const nowMsP = Date.now();
-            const curStacksP = (state.worldRageUntil || 0) > nowMsP ? (state.worldRageStacks || 0) : 0;
-            state.worldRageStacks = Math.min(3,curStacksP + 1);
-            state.worldRageUntil = nowMsP + 20000;
-            const pctP = state.worldRageStacks * wRagePtsP;
-            pushCombatLog(`🔥 World Rage (${state.worldRageStacks}/3): +${pctP}% Crowns, HP, ATK & DEF for 20s!`);
-          }
-          applyDrops(dead.type,!!dead.unique);
-          if (state.zone === "dunes" && dead.type !== "frosty_mongrel" && !state.frostyMongrelSummoned && Math.random() < 0.04) {
-            state.frostyMongrelSummoned = true;
-            delete state.tileEnemyQueues["dunes:1,1"];
-            delete state.seenScryerHints.elem_frosty_mongrel;
-            if ((state.scryUnits || 0) >= 2) {
-              const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "Scryers" };
-              pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-west`);
-            }
-          }
-          if (state.zone === "red_mountains" && dead.type !== "branded" && !state.brandedSummoned && Math.random() < 0.04) {
-            state.brandedSummoned = true;
-            delete state.tileEnemyQueues["red_mountains:8,0"];
-            delete state.seenScryerHints.elem_branded;
-            if ((state.scryUnits || 0) >= 2) {
-              const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "Scryers" };
-              pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-east`);
-            }
-          }
-          gainXp(dead.xp,dead.level);
-          render();
+          handleEnemyDefeated(state.enemy,true);
           return;
         }
       }
@@ -4587,99 +4412,7 @@
         seq: state.combatFx.seq + 1
       };
       if (state.enemy.hp <= 0) {
-        clearAutoBattle();
-        const dead = state.enemy;
-        state.combatOutcome = "won";
-        pushCombatLog(`Defeated ${dead.name}!`);
-        if (dead.portalGuardian) {
-          state.defeatedGuardians[dead.type] = true;
-          if (dead.type === "guardian_dim_forest") {
-            if ((state.inventory.earth_core || 0) < 1) addBagDrop("earth_core",1,{allowOverflow: true });
-            pushCombatLog(`🪨 ${dead.name} dropped an Earth Core! Bring it back to Arolar at (5,6) to open the portal.`);
-          } else if (dead.type === "guardian_crossway_dunes") {
-            if ((state.inventory.air_core || 0) < 1) addBagDrop("air_core",1,{allowOverflow: true });
-            pushCombatLog(`🌀 ${dead.name} dropped an Air Core! Bring it back to Tifiri at (3,5) to open The Dunes portal.`);
-          } else {
-            pushCombatLog(`🌀 Portal unlocked! You may now travel through to the next area!`);
-          }
-          saveRpgStateLocally(true);
-        } else if (dead.type === "dugal") {
-          state.dugalFate = "killed";
-          state.quests.dugal = "completed";
-          awardQuestRewards("dim_forest","Dugal's Prank");
-          if (window.awardPlayerCrowns) window.awardPlayerCrowns(200,{isMarket: false });
-          pushCombatLog(`💰 Dugal dropped an extra 200 ♛! Here lies Dugal, a greedy goblin.`);
-          refreshPatch04DynamicTiles();
-          saveRpgStateLocally(true);
-        } else if (dead.type === "bubble_dragon") {
-          state.bubbleDragonSummoned = false;
-          if (state.quests.parisin === "summoned" || state.quests.parisin === "active") state.quests.parisin = "completed";
-          if (state.enemyTileKey) {
-            state.tileEnemyQueues[state.enemyTileKey] = [];
-            state.tileEnemies[state.enemyTileKey] = 0;
-          }
-        } else if (dead.type === "serpent_of_sands") {
-          state.serpentSummoned = false;
-          state.parisinDunesCompleted = true;
-          if (state.quests.parisinDunes === "summoned" || state.quests.parisinDunes === "active") state.quests.parisinDunes = "completed";
-          if (state.enemyTileKey) {
-            state.tileEnemyQueues[state.enemyTileKey] = [];
-            state.tileEnemies[state.enemyTileKey] = 0;
-          }
-        } else if (dead.type === "frosty_mongrel") {
-          state.frostyMongrelSummoned = false;
-          if (state.enemyTileKey) {
-            state.tileEnemyQueues[state.enemyTileKey] = [];
-            state.tileEnemies[state.enemyTileKey] = 0;
-          }
-        } else if (dead.type === "branded") {
-          state.brandedSummoned = false;
-          if (state.enemyTileKey) {
-            state.tileEnemyQueues[state.enemyTileKey] = [];
-            state.tileEnemies[state.enemyTileKey] = 0;
-          }
-        } else if (state.enemyTileKey) {
-          const q = Array.isArray(state.tileEnemyQueues[state.enemyTileKey]) ? state.tileEnemyQueues[state.enemyTileKey] : [];
-          if (q.length > 0) q.shift();
-          const left = q.length;
-          state.tileEnemyQueues[state.enemyTileKey] = q;
-          state.tileEnemies[state.enemyTileKey] = left;
-          if (left <= 0) {
-            const rDur = dead.respawnMs || RESPAWN_MS;
-            state.respawnTimers[state.enemyTileKey] = Date.now() + rDur;
-            state.respawnDurations[state.enemyTileKey] = rDur;
-          }
-        }
-        const wRagePts = (state.playerClass === "world" && state.talents) ? Math.max(0,Math.min(5,Number(state.talents.world_rage || 0))) : 0;
-        if (wRagePts > 0) {
-          const nowMs = Date.now();
-          const curStacks = (state.worldRageUntil || 0) > nowMs ? (state.worldRageStacks || 0) : 0;
-          state.worldRageStacks = Math.min(3,curStacks + 1);
-          state.worldRageUntil = nowMs + 20000;
-          const pct = state.worldRageStacks * wRagePts;
-          pushCombatLog(`🔥 World Rage (${state.worldRageStacks}/3): +${pct}% Crowns, HP, ATK & DEF for 20s!`);
-        }
-        applyDrops(dead.type,!!dead.unique);
-        if (state.zone === "dunes" && dead.type !== "frosty_mongrel" && !state.frostyMongrelSummoned && Math.random() < 0.04) {
-          state.frostyMongrelSummoned = true;
-          delete state.tileEnemyQueues["dunes:1,1"];
-          delete state.seenScryerHints.elem_frosty_mongrel;
-          if ((state.scryUnits || 0) >= 2) {
-            const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "Scryers" };
-            pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-west`);
-          }
-        }
-        if (state.zone === "red_mountains" && dead.type !== "branded" && !state.brandedSummoned && Math.random() < 0.04) {
-          state.brandedSummoned = true;
-          delete state.tileEnemyQueues["red_mountains:8,0"];
-          delete state.seenScryerHints.elem_branded;
-          if ((state.scryUnits || 0) >= 2) {
-            const sm = window.getScryerMeta ? window.getScryerMeta(state.race) : {plural: "Scryers" };
-            pushCombatLog(`✨ Your ${sm.plural} have sensed a powerful elemental force to the north-east`);
-          }
-        }
-        gainXp(dead.xp,dead.level);
-        render();
+        handleEnemyDefeated(state.enemy,false);
         return;
       }
       state.combatTurn = "enemy";
