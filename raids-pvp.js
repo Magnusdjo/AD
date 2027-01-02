@@ -168,17 +168,56 @@ function showRaidSyncCountdown(partyId,bossName,endsAtMs,onDone) {
   tick();
   _raidSyncTimer = setInterval(tick,120);
 }
+const _launchedRaidPartyIds = new Set();
+async function enterCompletedRaidBattle(partyId,baseBattle) {
+  const finPartyId = partyId || (baseBattle && baseBattle.party_id) || null;
+  if (finPartyId && _launchedRaidPartyIds.has(finPartyId)) return;
+  if (finPartyId) _launchedRaidPartyIds.add(finPartyId);
+  hideRaidSyncCountdown();
+  if (finPartyId) markRaidPartyChatCompleted(finPartyId);
+  stopTimers();
+  activePartyId = null;
+  setRaidLockUi(false);
+  const lp = document.getElementById("active-raid-lobby-panel");
+  if (lp) lp.classList.add("hidden");
+  let merged = Object.assign({},baseBattle || {});
+  if (finPartyId && !merged.party_id) merged.party_id = finPartyId;
+  if (!Array.isArray(merged.battle_log) || !merged.battle_log.length) {
+    for (let attempt = 0;attempt < 2;attempt++) {
+      if (!finPartyId) break;
+      try {
+        const {data: v54b,error: v54e } = await sb.rpc("get_raid_battle_v54",{p_party_id: finPartyId });
+        if (!v54e && v54b && Array.isArray(v54b.battle_log) && v54b.battle_log.length) {
+          merged = Object.assign({},merged,v54b);
+          break;
+        }
+      } catch (_) {}
+      if (attempt === 0) await new Promise(r => setTimeout(r,260));
+    }
+  }
+  const rawMembers = Array.isArray(merged.members) ? merged.members : [];
+  if (rawMembers.length) {
+    try {await fetchPlayersHeroLevels(rawMembers.map(m => m.player_id));} catch (_) {}
+  }
+  if (window.DimForestRPG && window.DimForestRPG.spendTurns) {
+    window.DimForestRPG.spendTurns(getRaidTurnCost(merged.boss_tier),true);
+  }
+  return launchBattleWindow(merged);
+}
 async function refreshLobby() {
-  if (!activePartyId) return;
+  const pollPartyId = activePartyId;
+  if (!pollPartyId || _launchedRaidPartyIds.has(pollPartyId)) return;
   const data = await callRpc("get_raid_battle",{
-      p_party_id: activePartyId,p_player_id: currentPlayerId
+      p_party_id: pollPartyId,p_player_id: currentPlayerId
     },showLobbyMsg);
-  if (!data) return;
+  if (!data || _launchedRaidPartyIds.has(pollPartyId)) return;
   const rawMembers = Array.isArray(data.members) ? data.members : [];
   if (rawMembers.length) {
     await fetchPlayersHeroLevels(rawMembers.map(m => m.player_id));
   }
+  if (_launchedRaidPartyIds.has(pollPartyId)) return;
   if (data.status === "cancelled") {
+    if (activePartyId !== pollPartyId) return;
     hideRaidSyncCountdown();
     if (lobbyPollTimer) {clearInterval(lobbyPollTimer);lobbyPollTimer = null;}
     activePartyId = null;
@@ -190,25 +229,9 @@ async function refreshLobby() {
     return;
   }
   if (data.status === "won" || data.status === "lost") {
-    hideRaidSyncCountdown();
-    const finPartyId = activePartyId;
-    markRaidPartyChatCompleted(finPartyId);
-    stopTimers();
-    activePartyId = null;
-    setRaidLockUi(false);
-    const lp = document.getElementById("active-raid-lobby-panel");
-    if (lp) lp.classList.add("hidden");
-    if (window.DimForestRPG && window.DimForestRPG.spendTurns) {
-      window.DimForestRPG.spendTurns(getRaidTurnCost(data.boss_tier),true);
-    }
-    try {
-      const {data: v54b,error: v54e } = await sb.rpc("get_raid_battle_v54",{p_party_id: finPartyId });
-      if (!v54e && v54b && Array.isArray(v54b.battle_log) && v54b.battle_log.length) {
-        return launchBattleWindow(Object.assign({},data,v54b));
-      }
-    } catch (_) {}
-    return launchBattleWindow(data);
+    return enterCompletedRaidBattle(pollPartyId,data);
   }
+  if (activePartyId !== pollPartyId) return;
   const members = Array.isArray(data.members) ? data.members : [];
   const joinedCount = members.filter(m => m.status === "joined").length;
   document.getElementById("lobby-boss-name").textContent = `⚔️ ${data.boss_name || "Raid Boss"}`;
@@ -528,12 +551,14 @@ async function onStartRaid() {
         if (btn) btn.disabled = false;
         return;
       }
+      if (lobbyPollTimer) {clearInterval(lobbyPollTimer);lobbyPollTimer = null;}
+      let launchedDirect = false;
       try {
         const joinedIds = (_lastLobbyMembers || []).filter(m => m.status === "joined").map(m => m.player_id).filter(Boolean);
         let data = null;
         try {
           const {data: r54,error: e54 } = await sb.rpc("start_raid_party_v54",{
-              p_party_id: activePartyId,
+              p_party_id: partyIdAtClick,
               p_leader_id: currentPlayerId,
               p_member_ids: joinedIds.length ? joinedIds : null
           });
@@ -541,7 +566,7 @@ async function onStartRaid() {
             data = r54;
           } else if (e54 && /start_raid_party_v54|function/i.test(e54.message || "")) {
             data = await callRpc("start_raid_party",{
-                p_party_id: activePartyId,p_leader_id: currentPlayerId
+                p_party_id: partyIdAtClick,p_leader_id: currentPlayerId
               },showLobbyMsg);
           } else if (e54) {
             showLobbyMsg(e54.message,"error");
@@ -550,11 +575,20 @@ async function onStartRaid() {
           }
         } catch (_) {
           data = await callRpc("start_raid_party",{
-              p_party_id: activePartyId,p_leader_id: currentPlayerId
+              p_party_id: partyIdAtClick,p_leader_id: currentPlayerId
             },showLobbyMsg);
         }
-        if (data) refreshLobby();
+        if (data && (data.status === "won" || data.status === "lost")) {
+          launchedDirect = true;
+          await enterCompletedRaidBattle(partyIdAtClick,data);
+        } else if (data) {
+          launchedDirect = true;
+          await refreshLobby();
+        }
       } finally {
+        if (!launchedDirect && activePartyId === partyIdAtClick && !lobbyPollTimer) {
+          lobbyPollTimer = setInterval(refreshLobby,1500);
+        }
         if (btn) btn.disabled = false;
       }
   });
@@ -851,6 +885,8 @@ function launchDragoncrownFireworks(durationMs = 8500) {
 }
 window.launchDragoncrownFireworks = launchDragoncrownFireworks;
 function launchBattleWindow(battle) {
+  if (battleReplayTimer) {clearTimeout(battleReplayTimer);clearInterval(battleReplayTimer);battleReplayTimer = null;}
+  if (raidCountdownTimer) {clearInterval(raidCountdownTimer);raidCountdownTimer = null;}
   showOnlyView(battleView);
   document.querySelectorAll(".raid-potion-bar").forEach(b => b.classList.remove("hidden"));
   const members = Array.isArray(battle.members) ? battle.members : [];
@@ -1688,7 +1724,10 @@ function launchBattleWindow(battle) {
         battleReplayTimer = setTimeout(stepP,getCombatDelay(280,120));
         return;
       }
-      if (curBossHp <= 0) return finishRaidBattle();
+      if (curBossHp <= 0) {
+        battleReplayTimer = setTimeout(finishRaidBattle,800);
+        return;
+      }
       const nextPowered = ((bossAtkCount + 1) % pwrSpec.freq === 0);
       runBossCountdown(nextPowered,pwrSpec.name,() => {
           const bEvs = buildLiveBossEvents(liveTurn);
@@ -1722,7 +1761,8 @@ function launchBattleWindow(battle) {
         return;
       }
       if (!grp.bossEvents.length || curBossHp <= 0) {
-        battleReplayTimer = setTimeout(playNextGroup,getCombatDelay(320,140));
+        const isFinalBossKill = curBossHp <= 0 && groupIdx >= turnGroups.length;
+        battleReplayTimer = setTimeout(playNextGroup,isFinalBossKill ? 800 : getCombatDelay(320,140));
         return;
       }
       runBossCountdown(grp.isPowered,grp.skillName,() => {
