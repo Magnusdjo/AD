@@ -51,9 +51,9 @@ const MINE_TIERS = {
   5: {cap: 50,rate: 10 }
 };
 const BUILDING_TIER_STATS = {
-  strength: {1: {str: 0,hp: 0 },2: {str: 10,hp: 15 },3: {str: 25,hp: 35 },4: {str: 45,hp: 60 },5: {str: 75,hp: 100 },6: {str: 115,hp: 150 } },
-  defense: {1: {def: 0,hp: 0 },2: {def: 5,hp: 70 },3: {def: 12,hp: 160 },4: {def: 22,hp: 280 },5: {def: 35,hp: 450 },6: {def: 55,hp: 670 } },
-  scry: {1: {scry: 0,hp: 0 },2: {scry: 3,hp: 10 },3: {scry: 7,hp: 25 },4: {scry: 12,hp: 45 },5: {scry: 20,hp: 75 },6: {scry: 30,hp: 120 } }
+  strength: {1: {str: 0,hp: 0 },2: {str: 8,hp: 12 },3: {str: 20,hp: 28 },4: {str: 36,hp: 48 },5: {str: 60,hp: 80 },6: {str: 92,hp: 120 } },
+  defense: {1: {def: 0,hp: 0 },2: {def: 4,hp: 56 },3: {def: 10,hp: 128 },4: {def: 18,hp: 224 },5: {def: 28,hp: 360 },6: {def: 44,hp: 536 } },
+  scry: {1: {scry: 0,hp: 0 },2: {scry: 2,hp: 8 },3: {scry: 6,hp: 20 },4: {scry: 10,hp: 36 },5: {scry: 16,hp: 60 },6: {scry: 24,hp: 96 } }
 };
 function getBuildingStatBonus(buildingKey,tierOverride = null) {
   const t = Math.max(1,Math.min(6,tierOverride != null ? Number(tierOverride) : getBuildingTierV57(buildingKey)));
@@ -1772,7 +1772,7 @@ function renderInspectorEntry(entryKey) {
  <span class="inv-insp-icon">${renderGearIcon(it)}</span>
  <div>
  <strong class="${rCls}" style="font-size:1rem">${formatItemNameHtml(it.name)}</strong>
- <div class="muted" style="font-size:0.74rem">${slotTxt}${rLabel ? ` · ${rLabel}` : ""} · ${it.sellPrice || 25} ♛</div>
+ <div class="muted" style="font-size:0.74rem">${slotTxt}${rLabel ? ` · ${rLabel}` : ""}${reqLvCheck > 1 ? ` · <span class="${unmetReq ? "rarity-mythic" : ""}" style="${unmetReq ? "color:#fca5a5;font-weight:700" : ""}">Lv.${reqLvCheck}</span>` : ""} · ${it.sellPrice || 25} ♛</div>
  </div>
  </div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${buttons}<button type="button" class="secondary inv-insp-close" onclick="clearInvSelection()" aria-label="Close item details">✕</button></div>
@@ -1880,6 +1880,10 @@ function showInvTooltip(entryKey,ev) {
   if (entry.kind === "gear" || entry.kind === "equipped") {
     const it = entry.item;
     const pills = buildReadableGearPills(it);
+    const _tipLv = (snap && snap.level) || 1;
+    const _tipDest = it.slot === "weapon" ? "mainHand" : it.slot;
+    const _tipReqLv = it.reqLevel || (_tipDest === "shoulder" ? 10 : (_tipDest === "necklace" ? 15 : 1));
+    if (_tipReqLv > 1) pills.unshift(`<span class="inv-stat-pill inv-req-pill ${_tipLv < _tipReqLv ? "unmet" : ""}">Req Lv.${_tipReqLv}</span>`);
     const deltaHtml = buildGearDeltaHtml(it,snap,entry.kind === "equipped");
     tip.className = `inv-hover-tooltip r-${it.rarity || "common"}`;
     tip.innerHTML = `

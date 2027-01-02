@@ -349,12 +349,12 @@ function getRaidTurnCost(tier) {
 }
 window.getRaidTurnCost = getRaidTurnCost;
 const RAID_BOSS_META = {
-  wild_dragon: {id: "wild_dragon",name: "Wild Dragon",tier: "easy",turnCost: 3,emoji: "🐉",hp: 460,atk: 26,def: 10,crowns: 200,requiresDiscovery: true,worldHint: "Dim Forest",loot: ["Dim Forest, Crossway & Dunes Rares (Blue)","Gems","Potions"] },
-  mossback_troll: {id: "mossback_troll",name: "Mosshide Troll",tier: "easy",turnCost: 3,emoji: "👹",hp: 420,atk: 28,def: 9,crowns: 200,requiresDiscovery: true,worldHint: "The Dunes",loot: ["Dim Forest, Crossway & Dunes Rares (Blue)","Gems","Potions"] },
-  ruul_the_mummy: {id: "ruul_the_mummy",name: "Ruul the Mummy",tier: "medium",turnCost: 8,emoji: "🤕",hp: 880,atk: 48,def: 17,crowns: 400,requiresDiscovery: true,worldHint: "The Dunes",undead: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Tier 5 Relics"] },
-  bog_hydra: {id: "bog_hydra",name: "Bog Hydra",tier: "medium",turnCost: 8,emoji: "🐍",hp: 900,atk: 34,def: 18,crowns: 400,requiresDiscovery: true,worldHint: "The Swamplands",poison: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Hydra Fang Totem"] },
-  mire_wraith: {id: "mire_wraith",name: "Mire Wraith",tier: "medium",turnCost: 8,emoji: "👻",hp: 840,atk: 48,def: 16,crowns: 400,requiresDiscovery: true,worldHint: "Thorned Crossway",undead: true,dark: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Spectral Eye"] },
-  ashen_warlord: {id: "ashen_warlord",name: "Ashen Warlord",tier: "medium",turnCost: 8,emoji: "⚔️",hp: 1050,atk: 52,def: 20,crowns: 400,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Building Relics"] },
+  wild_dragon: {id: "wild_dragon",name: "Wild Dragon",tier: "easy",turnCost: 3,emoji: "🐉",hp: 598,atk: 31,def: 12,crowns: 200,requiresDiscovery: true,worldHint: "Dim Forest",loot: ["Dim Forest, Crossway & Dunes Rares (Blue)","Gems","Potions"] },
+  mossback_troll: {id: "mossback_troll",name: "Mosshide Troll",tier: "easy",turnCost: 3,emoji: "👹",hp: 546,atk: 34,def: 11,crowns: 200,requiresDiscovery: true,worldHint: "The Dunes",loot: ["Dim Forest, Crossway & Dunes Rares (Blue)","Gems","Potions"] },
+  ruul_the_mummy: {id: "ruul_the_mummy",name: "Ruul the Mummy",tier: "medium",turnCost: 8,emoji: "🤕",hp: 1144,atk: 58,def: 19,crowns: 400,requiresDiscovery: true,worldHint: "The Dunes",undead: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Tier 5 Relics"] },
+  bog_hydra: {id: "bog_hydra",name: "Bog Hydra",tier: "medium",turnCost: 8,emoji: "🐍",hp: 1170,atk: 41,def: 20,crowns: 400,requiresDiscovery: true,worldHint: "The Swamplands",poison: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Hydra Fang Totem"] },
+  mire_wraith: {id: "mire_wraith",name: "Mire Wraith",tier: "medium",turnCost: 8,emoji: "👻",hp: 1092,atk: 58,def: 18,crowns: 400,requiresDiscovery: true,worldHint: "Thorned Crossway",undead: true,dark: true,loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Spectral Eye"] },
+  ashen_warlord: {id: "ashen_warlord",name: "Ashen Warlord",tier: "medium",turnCost: 8,emoji: "⚔️",hp: 1365,atk: 62,def: 22,crowns: 400,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Dunes & Red Mountains Rares (Blue)","Medium Epics (Purple)","Building Relics"] },
   magma_golem: {id: "magma_golem",name: "Magma Golem",tier: "hard",turnCost: 15,emoji: "🌋",hp: 3200,atk: 108,def: 36,crowns: 600,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Obsidian Greatsword (Yellow)","Heart of the Caldera (Yellow)","Red Mtns+ Rares & Epics"] },
   cinder_drake: {id: "cinder_drake",name: "Cinder Drake",tier: "hard",turnCost: 15,emoji: "🔥",hp: 3000,atk: 114,def: 32,crowns: 600,requiresDiscovery: true,worldHint: "Red Mountains",loot: ["Pyre Heart Amulet (Yellow)","Cinderclaw Blade (Yellow)","Red Mtns+ Rares & Epics"] },
   groffin_the_poisonous: {id: "groffin_the_poisonous",name: "Groffin the Poisonous",tier: "super_hard",turnCost: 22,emoji: "☠️",hp: 4667,atk: 66,def: 52,crowns: 800,poison: true,requiresDiscovery: true,worldHint: "The Swamplands",loot: ["Groffin's Blightfang Cleaver (Yellow)","Red Mtns+ Rares & Swamplands/Tunnels Epics","Venomcrown Signet"] },
@@ -938,7 +938,7 @@ function launchBattleWindow(battle) {
  </div>`;
     }).join("");
   };
-  let curWaveMaxHp = isGauntletBattle ? 460 : (battle.max_boss_hp || 1);
+  let curWaveMaxHp = isGauntletBattle ? 598 : (battle.max_boss_hp || 1);
   let curWaveName = isGauntletBattle ? "Wild Dragon" : (battle.boss_name || "Boss");
   let curWaveNum = 1;
   const maxBossHp = battle.max_boss_hp || 1;
