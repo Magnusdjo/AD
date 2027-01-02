@@ -1476,8 +1476,12 @@
       if (bossId === "sir_grumdor") {
         state.grumdorSummoned = false;
       }
+      if (bossId === "mossback_troll" || bossId === "wild_dragon") bumpTrackedQuest("marf");
+      if (bossId === "mossback_troll" || bossId === "ruul_the_mummy") bumpTrackedQuest("maata");
+      if (bossId === "magma_golem" || bossId === "cinder_drake") bumpTrackedQuest("arod");
       if (bossId === "ashen_warlord" && state.quests.mondaScroll === "active" && (state.inventory.home_scroll || 0) < 1) {
         state.inventory.home_scroll = 1;
+        bumpTrackedQuest("mondaScroll");
         saveRpgStateLocally(true);
         setNotice("📜 Ashen Warlord dropped Monda's Kuraka Home Scroll!");
       }
@@ -2680,6 +2684,162 @@
   <div class="df-action-bar-list">${healChips}${utilChips}</div>
 `;
     }
+    const ITEM_TO_QUEST_KEYS = {
+      beetle_legs_quest: ["glenn"],
+      moose_skin: ["glennHelm"],
+      earth_core: ["arolar"],
+      wolf_pelt: ["tifiri1","parisinDunes"],
+      medium_potion: ["tifiri1"],
+      air_core: ["tifiri2"],
+      moose_antler: ["parisin"],
+      thorned_seed: ["jom"],
+      dragon_wing_piece: ["marf"],
+      mossback_hair: ["marf"],
+      scorpion_venom: ["maata"],
+      hyena_pelt: ["parisinDunes"],
+      jagged_teeth: ["parisinDunes"],
+      vulture_heart: ["parisinDunes"],
+      childrens_doll: ["fardar1"],
+      childrens_tool: ["fardar1"],
+      thief_metal: ["fardar2"],
+      water_pouch: ["mondaWater"],
+      scorpion_spice: ["mondaFeed"],
+      vulture_meat: ["mondaFeed"],
+      home_scroll: ["mondaScroll"],
+      ghoul_leather: ["kurakaBoots","kurakaGloves","kurakaShoulders","kurakaHelm","kurakaChest"],
+      worm_innards: ["kurakaBoots","kurakaGloves","kurakaShoulders","kurakaHelm","kurakaChest"],
+      linen_shirt: ["kurakaBoots","kurakaChest"],
+      cultist_robe: ["kurakaGloves"],
+      animal_leather: ["kurakaShoulders"],
+      steel_scrap: ["kurakaHelm"],
+      ash_core: ["kael"],
+      pvp_blood: ["bh_club","bh_robe","bh_hood","bh_ring"],
+      black_orb: ["bh_club","bh_robe","bh_hood","bh_ring"],
+      ember_tome: ["vexa"],
+      obsidian_plate_shard: ["dorin"]
+    };
+    let _qtLoadedForPid = null;
+    let _qtOrder = [];
+    let _qtCollapsed = false;
+    let _qtLastBumpedKey = "";
+    let _qtLastBumpedAt = 0;
+    function getQuestTrackerStorageKey() {
+      return "pr_quest_tracker_" + (state.playerId || window.currentPlayerId || "guest");
+    }
+    function ensureQuestTrackerLoaded() {
+      const pid = state.playerId || window.currentPlayerId || "guest";
+      if (_qtLoadedForPid === pid) return;
+      _qtLoadedForPid = pid;
+      _qtOrder = [];
+      _qtCollapsed = false;
+      try {
+        const raw = JSON.parse(localStorage.getItem(getQuestTrackerStorageKey()) || "null");
+        if (raw && typeof raw === "object") {
+          if (Array.isArray(raw.order)) _qtOrder = raw.order.filter(k => typeof k === "string");
+          _qtCollapsed = !!raw.collapsed;
+        }
+      } catch (_) {}
+    }
+    function saveQuestTrackerPrefs() {
+      try {
+        localStorage.setItem(getQuestTrackerStorageKey(),JSON.stringify({
+          order: _qtOrder.slice(0,30),
+          collapsed: !!_qtCollapsed
+        }));
+      } catch (_) {}
+    }
+    function isQuestKeyActive(qKey) {
+      if (!qKey || !state.quests) return false;
+      const st = state.quests[qKey];
+      return st === "active" || st === "delivered" || st === "summoned";
+    }
+    function bumpTrackedQuest(qKey) {
+      if (!qKey || !isQuestKeyActive(qKey)) return;
+      ensureQuestTrackerLoaded();
+      _qtOrder = [qKey,..._qtOrder.filter(k => k !== qKey)];
+      _qtLastBumpedKey = qKey;
+      _qtLastBumpedAt = Date.now();
+      saveQuestTrackerPrefs();
+    }
+    function bumpQuestsForDrop(itemKey) {
+      const candidates = ITEM_TO_QUEST_KEYS[itemKey];
+      if (!candidates || !candidates.length) return;
+      const active = candidates.filter(isQuestKeyActive);
+      if (!active.length) return;
+      ensureQuestTrackerLoaded();
+      const ordered = [...active].sort((a,b) => {
+        const ia = _qtOrder.indexOf(a);
+        const ib = _qtOrder.indexOf(b);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+      for (let i = ordered.length - 1; i >= 0; i--) {
+        bumpTrackedQuest(ordered[i]);
+      }
+    }
+    function toggleQuestTracker() {
+      ensureQuestTrackerLoaded();
+      _qtCollapsed = !_qtCollapsed;
+      saveQuestTrackerPrefs();
+      renderWorldQuestTracker();
+    }
+    function renderWorldQuestTracker() {
+      const box = document.getElementById("df-quest-tracker");
+      const row = document.getElementById("df-world-bottom-row");
+      if (!box) return;
+      ensureQuestTrackerLoaded();
+      const allActive = getWorldQuestsSummary().filter(q => q.status === "active");
+      const inCombat = !!state.enemy;
+      if (!allActive.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        if (row) {
+          row.classList.add("no-quests");
+          row.classList.toggle("combat-only",inCombat);
+          row.classList.toggle("hidden",inCombat);
+        }
+        return;
+      }
+      if (row) {
+        row.classList.remove("hidden");
+        row.classList.remove("no-quests");
+        row.classList.toggle("combat-only",inCombat);
+      }
+      box.classList.remove("hidden");
+      const activeKeys = new Set(allActive.map(q => q.key));
+      _qtOrder = _qtOrder.filter(k => activeKeys.has(k));
+      const sorted = allActive.map((q,idx) => ({q,idx})).sort((a,b) => {
+        const oa = _qtOrder.indexOf(a.q.key);
+        const ob = _qtOrder.indexOf(b.q.key);
+        if (oa !== -1 || ob !== -1) {
+          return (oa === -1 ? 9999 : oa) - (ob === -1 ? 9999 : ob);
+        }
+        const za = a.q.zoneId === state.zone ? 0 : 1;
+        const zb = b.q.zoneId === state.zone ? 0 : 1;
+        if (za !== zb) return za - zb;
+        return a.idx - b.idx;
+      }).map(x => x.q);
+      const topThree = sorted.slice(0,3);
+      const extraCount = Math.max(0,sorted.length - topThree.length);
+      const recentlyBumped = _qtLastBumpedKey && (Date.now() - _qtLastBumpedAt) < 2500 ? _qtLastBumpedKey : "";
+      box.innerHTML = `
+ <div class="df-qt-head">
+ <span>📜 Quests</span>
+ <span class="df-qt-head-right">
+ <span class="df-qt-count">${extraCount > 0 ? `Top 3 of ${sorted.length}` : `${sorted.length} active`}</span>
+ <button type="button" class="df-qt-toggle" onclick="DimForestRPG.toggleQuestTracker()" title="${_qtCollapsed ? "Show Quest Tracker" : "Collapse Quest Tracker"}">${_qtCollapsed ? "▸" : "▾"}</button>
+ </span>
+ </div>
+ ${_qtCollapsed ? "" : `<div class="df-qt-list">${topThree.map(q => {
+          const isBumped = recentlyBumped && q.key === recentlyBumped;
+          return `<div class="df-qt-item ${q.ready ? "is-ready" : ""} ${isBumped ? "is-bumped" : ""}" title="${q.desc}">
+ <div class="df-qt-title-row">
+ <span class="df-qt-title">${q.title}</span>
+ ${q.ready ? `<span class="df-qt-ready-pill">✓ Ready</span>` : ""}
+ </div>
+ ${q.progress ? `<div class="df-qt-prog">${q.progress}</div>` : `<div class="df-qt-prog">${q.zone}</div>`}
+ </div>`;
+      }).join("")}</div>`}`;
+    }
     function renderHudAndDrawer() {
       const s = getLeaderStats();
       const heading = document.getElementById("df-zone-heading");
@@ -3254,10 +3414,19 @@
       };
       const logHtml = state.combatLog.map(line => `<div>• ${formatCombatLine(line)}</div>`).join("");
       cv.innerHTML = `
- <div class="df-combat-header">
+ ${(() => {
+          const _spdUnlocked = (state.level || 1) >= 12;
+          const _spdFast = _spdUnlocked && window.isFastCombatActive && window.isFastCombatActive();
+          const _spdLbl = _spdUnlocked ? (_spdFast ? "⚡ Speed 2× ON" : "⏩ Speed Up (1×)") : "🔒 2× Speed (Lv. 12)";
+          const _spdTitle = _spdUnlocked ? (_spdFast ? "Combat Speed: 2× (Click to switch back to 1×)" : "Speed up combat to 2×") : "Unlocks at Hero Level 12";
+          return `<div class="df-combat-header">
  <h2>Battle: ${e.name}</h2>
+ <div class="df-combat-header-right">
+ <button type="button" id="df-btn-combat-speed" class="combat-speed-btn ${_spdFast ? "is-fast" : ""} ${_spdUnlocked ? "" : "is-locked"}" onclick="toggleFastCombat()" ${_spdUnlocked ? "" : "disabled"} title="${_spdTitle}">${_spdLbl}</button>
  <span class="${badgeCls}">${badgeText}</span>
  </div>
+ </div>`;
+      })()}
 
  <div class="df-combat-cards">
  <div class="df-combat-card ${state.combatFx.playerCls}" data-fx="${state.combatFx.seq}">
@@ -3376,6 +3545,7 @@
       renderMap10();
       renderInteractionPane();
       renderCombatView();
+      renderWorldQuestTracker();
       decorateActionHotkeys();
       try {saveRpgStateLocally(false);} catch (_) {}
       try {if (window.syncHomeAndBannerFromWorld) window.syncHomeAndBannerFromWorld();} catch (_) {}
@@ -3586,6 +3756,9 @@
         } else if (state.level === 10) {
           log(`✨ You reached Level 10! The Talents tab has unlocked — choose your Class!`);
           if (window.showDashMsg) window.showDashMsg("✨ Level 10 reached! Click the glowing Talents tab to choose your Class!","success");
+        } else if (state.level === 12) {
+          log(`⏩ You reached Level 12! Speed Up Combat (2×) is now unlocked! (+1 Talent Point!)`);
+          if (window.showDashMsg) window.showDashMsg("⏩ Level 12 reached! You unlocked the 2× Combat Speed toggle!","success");
         } else {
           log(`You attain level ${state.level}, hp and turns are refilled.${(state.level > 10 && state.level <= 29) || (state.level >= 31 && state.level <= 40) ? " (+1 Talent Point!)" : ""}`);
         }
@@ -3628,6 +3801,9 @@
         }
         if (state.level === 10 && window.showDashMsg) {
           window.showDashMsg("✨ Level 10 reached! Click the glowing Talents tab to choose your Class!","success");
+        }
+        if (state.level === 12 && window.showDashMsg) {
+          window.showDashMsg("⏩ Level 12 reached! You unlocked the 2× Combat Speed toggle!","success");
         }
       }
       if (leveled) {
@@ -3970,12 +4146,13 @@
     function scheduleNextTurn(delayMs = 680) {
       clearAutoBattle();
       if (!state.enemy || state.combatOutcome) return;
+      const effDelay = window.getCombatDelay ? window.getCombatDelay(delayMs,140) : delayMs;
       state.autoBattleTimer = setTimeout(() => {
           state.autoBattleTimer = null;
           if (!state.enemy || state.combatOutcome) return;
           if (state.combatTurn === "player") playerAttack();
           else enemyTurn();
-        },delayMs);
+        },effDelay);
     }
     function startCombat(type,opts = {}) {
       const curKey = getTileKey(state.px,state.py);
@@ -4222,7 +4399,7 @@
                 return;
               }
               finishEnemyTurnPoisonStage(s);
-            },280);
+            },window.getCombatDelay ? window.getCombatDelay(280,120) : 280);
           return;
         }
       }
@@ -4240,7 +4417,7 @@
             state.awaitingPoisonTick = false;
             if (!state.enemy || state.combatOutcome) return;
             resolveWorldPoisonTicks(s);
-          },950);
+          },window.getCombatDelay ? window.getCombatDelay(950,500) : 950);
         return;
       }
       if (hasEnemyPsn) {
@@ -4249,7 +4426,7 @@
             state.poisonTickTimer = null;
             if (!state.enemy || state.combatOutcome) return;
             resolveWorldPoisonTicks(s);
-          },450);
+          },window.getCombatDelay ? window.getCombatDelay(450,200) : 450);
         return;
       }
       if (state.enemy && (state.enemy.holyVulnTurns || 0) > 0) state.enemy.holyVulnTurns -= 1;
@@ -4689,6 +4866,7 @@
         return 0;
       }
       state.inventory[key] = (state.inventory[key] || 0) + qty;
+      bumpQuestsForDrop(key);
       if (!(opts && opts.suppressAnnounce)) {
         const bm = window.WORLD_BAG_CATALOG && window.WORLD_BAG_CATALOG[key];
         if (bm && (bm.rarity === "legendary" || bm.rarity === "mythic" || bm.rarity === "set") && window.announceNotableDrop) {
@@ -4971,6 +5149,7 @@
       } else if (type === "goblin") {
         if (state.quests.dugal === "active" && (state.dugalGoblinKills || 0) < 20) {
           state.dugalGoblinKills = Math.min(20,(state.dugalGoblinKills || 0) + 1);
+          bumpTrackedQuest("dugal");
           pushCombatLog(`Dugal's Prank: ${state.dugalGoblinKills}/20 Autumn Goblins defeated.`);
           saveRpgStateLocally(true);
         }
@@ -5133,6 +5312,7 @@
         if (type === "tunnel_ghoul") {
           if (state.quests.mondaGhouls === "active" && (state.tunnelGhoulKills || 0) < 10) {
             state.tunnelGhoulKills = Math.min(10,(state.tunnelGhoulKills || 0) + 1);
+            bumpTrackedQuest("mondaGhouls");
             pushCombatLog(`🧟 Tunnel Ghoul slain (${state.tunnelGhoulKills}/10)`);
             if (state.tunnelGhoulKills >= 10) {
               refreshDuneTunnelsDynamicTiles();
@@ -5184,6 +5364,7 @@
       } else if (["giant_beetle","zombie_soldier","fiery_ooze"].includes(type)) {
         if (state.quests.lucina === "active" && (state.swampKills || 0) < 100) {
           state.swampKills = Math.min(100,(state.swampKills || 0) + 1);
+          bumpTrackedQuest("lucina");
           pushCombatLog(`🌿 Swamplands Invaders cleared: ${state.swampKills}/100`);
           saveRpgStateLocally(true);
         }
@@ -7116,43 +7297,47 @@
     }
     function getWorldQuestsSummary() {
       const out = [];
-      if (state.quests.glenn !== "not_started") out.push({title: "Glenn: Beetle Legs",zone: "Dim Forest",status: state.quests.glenn,desc: "Bring 13 unbroken beetle legs to Glenn. Reward: +150 XP, +200 ♛ & Wooden Sword.",progress: state.quests.glenn === "active" ? `${state.inventory.beetle_legs_quest}/13 Beetle Legs` : "" });
-      if (state.quests.glennDelivery && state.quests.glennDelivery !== "not_started" && state.quests.glennDelivery !== "declined") out.push({title: "Glenn: Beetle Leg Delivery",zone: "Dim Forest → Crossway",status: state.quests.glennDelivery === "delivered" ? "active" : state.quests.glennDelivery,desc: (state.quests.glennDelivery === "delivered" ? "Return to Glenn in the Dim Forest for your Leather Helm." : "Bring the 13 beetle legs to Glenn's son Jom in the Thorned Crossway.") + " Reward: +150 XP, +200 ♛.",progress: state.quests.glennDelivery === "active" ? "Deliver to Jom" : (state.quests.glennDelivery === "delivered" ? "Return to Glenn" : "") });
-      if (state.quests.glennHelm !== "not_started") out.push({title: "Glenn: Leather Helm",zone: "Dim Forest",status: state.quests.glennHelm,desc: "Bring 10 moose skins to Glenn. Reward: +150 XP, +200 ♛ & Leather Helm.",progress: state.quests.glennHelm === "active" ? `${state.inventory.moose_skin}/10 Moose Skins` : "" });
-      if (state.quests.arolar && state.quests.arolar !== "not_started" && state.quests.arolar !== "declined") out.push({title: "Arolar: The Earth Core",zone: "Dim Forest",status: state.quests.arolar,desc: "Slay the Ironclad Stone Construct at (5,9) and bring the Earth Core to Arolar at (5,6). Reward: +150 XP, +200 ♛ & Thorned Crossway Portal.",progress: state.quests.arolar === "active" ? `${state.inventory.earth_core || 0}/1 Earth Core` : "" });
-      if (state.quests.dugal && state.quests.dugal !== "not_started" && state.quests.dugal !== "declined") out.push({title: "Dugal: A Goblin Prank",zone: "Dim Forest",status: state.quests.dugal,desc: "Defeat 20 Autumn Goblins for Dugal at (7,1). Reward: +150 XP, +200 ♛ (+200 ♛ extra if you confront Dugal).",progress: state.quests.dugal === "active" ? `${state.dugalGoblinKills || 0}/20 Autumn Goblins` : "" });
-      if (state.quests.tifiri1 && state.quests.tifiri1 !== "not_started" && state.quests.tifiri1 !== "declined") out.push({title: "Tifiri: Gathering Components",zone: "Crossway",status: state.quests.tifiri1,desc: "Bring 10 Wolf Pelts and 2 Medium Potions to Tifiri at (3,5). Reward: +250 XP, +300 ♛.",progress: state.quests.tifiri1 === "active" ? `Pelts ${state.inventory.wolf_pelt || 0}/10 · Med Pots ${state.inventory.medium_potion || 0}/2` : "" });
-      if (state.quests.tifiri2 && state.quests.tifiri2 !== "not_started" && state.quests.tifiri2 !== "declined") out.push({title: "Tifiri: The Air Core",zone: "Crossway",status: state.quests.tifiri2,desc: "Slay the Tempest Wind Construct at (3,6) and bring the Air Core to Tifiri at (3,5). Reward: +400 XP, +500 ♛ & Dunes Portal.",progress: state.quests.tifiri2 === "active" ? `${state.inventory.air_core || 0}/1 Air Core` : "" });
-      if (state.quests.parisin !== "not_started") out.push({title: "Parisin: Bubble Dragon",zone: "Dim Forest",status: state.quests.parisin === "summoned" ? "active" : state.quests.parisin,desc: "Bring 10 moose antlers to Parisin to lure the Bubble Dragon. Reward: +150 XP, +200 ♛.",progress: state.quests.parisin === "active" ? `${state.inventory.moose_antler}/10 Moose Antlers` : "Bubble Dragon summoned" });
-      if (state.quests.jom !== "not_started") out.push({title: "Jom: Thorned Seeds",zone: "Crossway",status: state.quests.jom,desc: "Gather 40 Thorned Seeds for Jom. Reward: +250 XP, +300 ♛.",progress: state.quests.jom === "active" ? `${state.inventory.thorned_seed}/40 Thorned Seeds` : "" });
-      if (state.quests.marf !== "not_started") out.push({title: "Guard Marf: Prove Your Strength",zone: "Crossway",status: state.quests.marf,desc: "Bring Wild Dragon wing pieces or Mosshide Troll hair. Reward: +400 XP, +500 ♛ & Northern Passage.",progress: state.quests.marf === "active" ? (hasMarfProof() ? "Ready to turn in" : "Defeat an Easy Raid Boss") : "" });
-      if (state.quests.maata !== "not_started") out.push({title: "Khan Maata: Desert Threats",zone: "The Dunes",status: state.quests.maata,desc: "Defeat Mosshide Troll & Ruul the Mummy, and collect 5 Scorpion Venom. Reward: +350 XP, +600 ♛ & Dunes Epic.",progress: state.quests.maata === "active" ? `Troll ${state.raidKills.mossback_troll ? "1/1" : "0/1"} · Mummy ${state.raidKills.ruul_the_mummy ? "1/1" : "0/1"} · Venom ${state.inventory.scorpion_venom}/5` : "" });
-      if (state.quests.parisinDunes !== "not_started") out.push({title: "Parisin: Serpent of the Sands",zone: "The Dunes",status: state.quests.parisinDunes,desc: "Bring 2 Animal Pelts, 2 Jagged Teeth, 2 Vulture Hearts. Reward: +350 XP, +600 ♛.",progress: state.quests.parisinDunes === "active" ? `Pelts ${getAnimalPeltCount()}/2 · Teeth ${state.inventory.jagged_teeth}/2 · Hearts ${state.inventory.vulture_heart}/2` : "" });
-      if (state.quests.fardar1 !== "not_started") out.push({title: "Smith Fardar: Lost Toys",zone: "The Dunes",status: state.quests.fardar1,desc: "Recover 5 Small Dolls (Sand Goblins) and 3 Children's Tools (Centaurs). Reward: +350 XP, +600 ♛, Gems & Free Upgrade.",progress: state.quests.fardar1 === "active" ? `Dolls ${state.inventory.childrens_doll}/5 · Tools ${state.inventory.childrens_tool}/3` : "" });
-      if (state.quests.fardar2 !== "not_started") out.push({title: "Smith Fardar: Stolen Metal",zone: "The Dunes",status: state.quests.fardar2,desc: "Bring 20 Broken Weapons & Armor from Desert Thieves. Reward: +350 XP, +600 ♛ & Gems.",progress: state.quests.fardar2 === "active" ? `${state.inventory.thief_metal}/20 Metal` : "" });
-      if (state.quests.mondaWater && state.quests.mondaWater !== "not_started") out.push({title: "Monda: Find Water for the Stranger",zone: "The Dunes",status: state.quests.mondaWater,desc: "Bring 1 Water Pouch from Centaurs, Sand Goblins, or Thieves. Reward: +350 XP, +600 ♛.",progress: state.quests.mondaWater === "active" ? `${state.inventory.water_pouch || 0}/1 Water Pouch` : "" });
-      if (state.quests.mondaFeed && state.quests.mondaFeed !== "not_started") out.push({title: "Monda: Feed Monda",zone: "The Dunes",status: state.quests.mondaFeed,desc: "Bring 5 Scorpion Spice & 5 Vulture Meat to Monda. Reward: +350 XP, +600 ♛.",progress: state.quests.mondaFeed === "active" ? `Spice ${state.inventory.scorpion_spice || 0}/5 · Meat ${state.inventory.vulture_meat || 0}/5` : "" });
-      if (state.quests.mondaScroll && state.quests.mondaScroll !== "not_started") out.push({title: "Monda: Getting Back Home",zone: "The Dunes",status: state.quests.mondaScroll,desc: "Defeat the Ashen Warlord Raid Boss to recover Monda's Kuraka Home Scroll. Reward: +350 XP, +600 ♛ & Dune Tunnels.",progress: state.quests.mondaScroll === "active" ? `${state.inventory.home_scroll || 0}/1 Home Scroll` : "" });
-      if (state.quests.mondaGhouls && state.quests.mondaGhouls !== "not_started") out.push({title: "Monda: Clear the Dune Tunnels",zone: "Dune Tunnels",status: state.quests.mondaGhouls,desc: "Defeat 10 Tunnel Ghouls in the Dune Tunnels and report to Monda at (8,1). Reward: +2,000 XP, +3,000 ♛.",progress: state.quests.mondaGhouls === "active" ? `${state.tunnelGhoulKills || 0}/10 Tunnel Ghouls` : "" });
-      if (state.quests.gonadaIntro && state.quests.gonadaIntro !== "not_started") out.push({title: "Gonada: Kuraka Clan Blessing",zone: "Dune Tunnels",status: state.quests.gonadaIntro,desc: "Speak to Gonada in the northern chamber (4,0) of the Dune Tunnels. Reward: +2,000 XP, +3,000 ♛ & Kuraka Crafting.",progress: "" });
-      KURAKA_CRAFT_RECIPES.forEach(rec => {const st = state.quests[rec.qKey] || "not_started";if (st !== "not_started") out.push({title: `Nailo: ${rec.title}`,zone: "Dune Tunnels",status: st,desc: `${rec.reqs.map(r => `${r.n} ${r.lbl}`).join(", ")}. Reward: +2,000 XP, +3,000 ♛ & ${ITEMS[rec.itemId].name}.`,progress: st === "active" ? rec.reqs.map(r => `${r.lbl} ${state.inventory[r.k] || 0}/${r.n}`).join(" · ") : "" });});
-      if (state.quests.kael !== "not_started") out.push({title: "Scout Kael: Clear the Foothills",zone: "Red Mountains",status: state.quests.kael,desc: "Bring 6 Ash Cores from Ash Hounds & Basalt Imps. Reward: +500 XP, +650 ♛ & Cinder Fang Blade.",progress: state.quests.kael === "active" ? `${state.inventory.ash_core || 0}/6 Ash Cores` : "" });
+      const inv = state.inventory || {};
+      if (state.quests.glenn !== "not_started") out.push({key: "glenn",zoneId: "dim_forest",ready: (inv.beetle_legs_quest || 0) >= 13,title: "Glenn: Beetle Legs",zone: "Dim Forest",status: state.quests.glenn,desc: "Bring 13 unbroken beetle legs to Glenn. Reward: +150 XP, +200 ♛ & Wooden Sword.",progress: state.quests.glenn === "active" ? `${inv.beetle_legs_quest || 0}/13 Beetle Legs` : "" });
+      if (state.quests.glennDelivery && state.quests.glennDelivery !== "not_started" && state.quests.glennDelivery !== "declined") out.push({key: "glennDelivery",zoneId: state.quests.glennDelivery === "delivered" ? "dim_forest" : "thorned_crossway",ready: state.quests.glennDelivery === "delivered",title: "Glenn: Beetle Leg Delivery",zone: "Dim Forest → Crossway",status: state.quests.glennDelivery === "delivered" ? "active" : state.quests.glennDelivery,desc: (state.quests.glennDelivery === "delivered" ? "Return to Glenn in the Dim Forest for your Leather Helm." : "Bring the 13 beetle legs to Glenn's son Jom in the Thorned Crossway.") + " Reward: +150 XP, +200 ♛.",progress: state.quests.glennDelivery === "active" ? "Deliver to Jom" : (state.quests.glennDelivery === "delivered" ? "Return to Glenn" : "") });
+      if (state.quests.glennHelm !== "not_started") out.push({key: "glennHelm",zoneId: "dim_forest",ready: (inv.moose_skin || 0) >= 10,title: "Glenn: Leather Helm",zone: "Dim Forest",status: state.quests.glennHelm,desc: "Bring 10 moose skins to Glenn. Reward: +150 XP, +200 ♛ & Leather Helm.",progress: state.quests.glennHelm === "active" ? `${inv.moose_skin || 0}/10 Moose Skins` : "" });
+      if (state.quests.arolar && state.quests.arolar !== "not_started" && state.quests.arolar !== "declined") out.push({key: "arolar",zoneId: "dim_forest",ready: (inv.earth_core || 0) >= 1,title: "Arolar: The Earth Core",zone: "Dim Forest",status: state.quests.arolar,desc: "Slay the Ironclad Stone Construct at (5,9) and bring the Earth Core to Arolar at (5,6). Reward: +150 XP, +200 ♛ & Thorned Crossway Portal.",progress: state.quests.arolar === "active" ? `${inv.earth_core || 0}/1 Earth Core` : "" });
+      if (state.quests.dugal && state.quests.dugal !== "not_started" && state.quests.dugal !== "declined") out.push({key: "dugal",zoneId: "dim_forest",ready: (state.dugalGoblinKills || 0) >= 20,title: "Dugal: A Goblin Prank",zone: "Dim Forest",status: state.quests.dugal,desc: "Defeat 20 Autumn Goblins for Dugal at (7,1). Reward: +150 XP, +200 ♛ (+200 ♛ extra if you confront Dugal).",progress: state.quests.dugal === "active" ? `${state.dugalGoblinKills || 0}/20 Autumn Goblins` : "" });
+      if (state.quests.tifiri1 && state.quests.tifiri1 !== "not_started" && state.quests.tifiri1 !== "declined") out.push({key: "tifiri1",zoneId: "thorned_crossway",ready: (inv.wolf_pelt || 0) >= 10 && (inv.medium_potion || 0) >= 2,title: "Tifiri: Gathering Components",zone: "Crossway",status: state.quests.tifiri1,desc: "Bring 10 Wolf Pelts and 2 Medium Potions to Tifiri at (3,5). Reward: +250 XP, +300 ♛.",progress: state.quests.tifiri1 === "active" ? `Pelts ${inv.wolf_pelt || 0}/10 · Med Pots ${inv.medium_potion || 0}/2` : "" });
+      if (state.quests.tifiri2 && state.quests.tifiri2 !== "not_started" && state.quests.tifiri2 !== "declined") out.push({key: "tifiri2",zoneId: "thorned_crossway",ready: (inv.air_core || 0) >= 1,title: "Tifiri: The Air Core",zone: "Crossway",status: state.quests.tifiri2,desc: "Slay the Tempest Wind Construct at (3,6) and bring the Air Core to Tifiri at (3,5). Reward: +400 XP, +500 ♛ & Dunes Portal.",progress: state.quests.tifiri2 === "active" ? `${inv.air_core || 0}/1 Air Core` : "" });
+      if (state.quests.parisin !== "not_started") out.push({key: "parisin",zoneId: "dim_forest",ready: (inv.moose_antler || 0) >= 10 && state.quests.parisin === "active",title: "Parisin: Bubble Dragon",zone: "Dim Forest",status: state.quests.parisin === "summoned" ? "active" : state.quests.parisin,desc: "Bring 10 moose antlers to Parisin to lure the Bubble Dragon. Reward: +150 XP, +200 ♛.",progress: state.quests.parisin === "active" ? `${inv.moose_antler || 0}/10 Moose Antlers` : "Bubble Dragon summoned" });
+      if (state.quests.jom !== "not_started") out.push({key: "jom",zoneId: "thorned_crossway",ready: (inv.thorned_seed || 0) >= 40,title: "Jom: Thorned Seeds",zone: "Crossway",status: state.quests.jom,desc: "Gather 40 Thorned Seeds for Jom. Reward: +250 XP, +300 ♛.",progress: state.quests.jom === "active" ? `${inv.thorned_seed || 0}/40 Thorned Seeds` : "" });
+      if (state.quests.marf !== "not_started") out.push({key: "marf",zoneId: "thorned_crossway",ready: hasMarfProof(),title: "Guard Marf: Prove Your Strength",zone: "Crossway",status: state.quests.marf,desc: "Bring Wild Dragon wing pieces or Mosshide Troll hair. Reward: +400 XP, +500 ♛ & Northern Passage.",progress: state.quests.marf === "active" ? (hasMarfProof() ? "Ready to turn in" : "Defeat an Easy Raid Boss") : "" });
+      if (state.quests.maata !== "not_started") out.push({key: "maata",zoneId: "dunes",ready: !!(state.raidKills.mossback_troll && state.raidKills.ruul_the_mummy && (inv.scorpion_venom || 0) >= 5),title: "Khan Maata: Desert Threats",zone: "The Dunes",status: state.quests.maata,desc: "Defeat Mosshide Troll & Ruul the Mummy, and collect 5 Scorpion Venom. Reward: +350 XP, +600 ♛ & Dunes Epic.",progress: state.quests.maata === "active" ? `Troll ${state.raidKills.mossback_troll ? "1/1" : "0/1"} · Mummy ${state.raidKills.ruul_the_mummy ? "1/1" : "0/1"} · Venom ${inv.scorpion_venom || 0}/5` : "" });
+      if (state.quests.parisinDunes !== "not_started") out.push({key: "parisinDunes",zoneId: "dunes",ready: getAnimalPeltCount() >= 2 && (inv.jagged_teeth || 0) >= 2 && (inv.vulture_heart || 0) >= 2,title: "Parisin: Serpent of the Sands",zone: "The Dunes",status: state.quests.parisinDunes,desc: "Bring 2 Animal Pelts, 2 Jagged Teeth, 2 Vulture Hearts. Reward: +350 XP, +600 ♛.",progress: state.quests.parisinDunes === "active" ? `Pelts ${getAnimalPeltCount()}/2 · Teeth ${inv.jagged_teeth || 0}/2 · Hearts ${inv.vulture_heart || 0}/2` : "" });
+      if (state.quests.fardar1 !== "not_started") out.push({key: "fardar1",zoneId: "dunes",ready: (inv.childrens_doll || 0) >= 5 && (inv.childrens_tool || 0) >= 3,title: "Smith Fardar: Lost Toys",zone: "The Dunes",status: state.quests.fardar1,desc: "Recover 5 Small Dolls (Sand Goblins) and 3 Children's Tools (Centaurs). Reward: +350 XP, +600 ♛, Gems & Free Upgrade.",progress: state.quests.fardar1 === "active" ? `Dolls ${inv.childrens_doll || 0}/5 · Tools ${inv.childrens_tool || 0}/3` : "" });
+      if (state.quests.fardar2 !== "not_started") out.push({key: "fardar2",zoneId: "dunes",ready: (inv.thief_metal || 0) >= 20,title: "Smith Fardar: Stolen Metal",zone: "The Dunes",status: state.quests.fardar2,desc: "Bring 20 Broken Weapons & Armor from Desert Thieves. Reward: +350 XP, +600 ♛ & Gems.",progress: state.quests.fardar2 === "active" ? `${inv.thief_metal || 0}/20 Metal` : "" });
+      if (state.quests.mondaWater && state.quests.mondaWater !== "not_started") out.push({key: "mondaWater",zoneId: "dunes",ready: (inv.water_pouch || 0) >= 1,title: "Monda: Find Water for the Stranger",zone: "The Dunes",status: state.quests.mondaWater,desc: "Bring 1 Water Pouch from Centaurs, Sand Goblins, or Thieves. Reward: +350 XP, +600 ♛.",progress: state.quests.mondaWater === "active" ? `${inv.water_pouch || 0}/1 Water Pouch` : "" });
+      if (state.quests.mondaFeed && state.quests.mondaFeed !== "not_started") out.push({key: "mondaFeed",zoneId: "dunes",ready: (inv.scorpion_spice || 0) >= 5 && (inv.vulture_meat || 0) >= 5,title: "Monda: Feed Monda",zone: "The Dunes",status: state.quests.mondaFeed,desc: "Bring 5 Scorpion Spice & 5 Vulture Meat to Monda. Reward: +350 XP, +600 ♛.",progress: state.quests.mondaFeed === "active" ? `Spice ${inv.scorpion_spice || 0}/5 · Meat ${inv.vulture_meat || 0}/5` : "" });
+      if (state.quests.mondaScroll && state.quests.mondaScroll !== "not_started") out.push({key: "mondaScroll",zoneId: "dunes",ready: (inv.home_scroll || 0) >= 1,title: "Monda: Getting Back Home",zone: "The Dunes",status: state.quests.mondaScroll,desc: "Defeat the Ashen Warlord Raid Boss to recover Monda's Kuraka Home Scroll. Reward: +350 XP, +600 ♛ & Dune Tunnels.",progress: state.quests.mondaScroll === "active" ? `${inv.home_scroll || 0}/1 Home Scroll` : "" });
+      if (state.quests.mondaGhouls && state.quests.mondaGhouls !== "not_started") out.push({key: "mondaGhouls",zoneId: "dune_tunnels",ready: (state.tunnelGhoulKills || 0) >= 10,title: "Monda: Clear the Dune Tunnels",zone: "Dune Tunnels",status: state.quests.mondaGhouls,desc: "Defeat 10 Tunnel Ghouls in the Dune Tunnels and report to Monda at (8,1). Reward: +2,000 XP, +3,000 ♛.",progress: state.quests.mondaGhouls === "active" ? `${state.tunnelGhoulKills || 0}/10 Tunnel Ghouls` : "" });
+      if (state.quests.gonadaIntro && state.quests.gonadaIntro !== "not_started") out.push({key: "gonadaIntro",zoneId: "dune_tunnels",ready: true,title: "Gonada: Kuraka Clan Blessing",zone: "Dune Tunnels",status: state.quests.gonadaIntro,desc: "Speak to Gonada in the northern chamber (4,0) of the Dune Tunnels. Reward: +2,000 XP, +3,000 ♛ & Kuraka Crafting.",progress: "Speak to Gonada (4,0)" });
+      KURAKA_CRAFT_RECIPES.forEach(rec => {const st = state.quests[rec.qKey] || "not_started";if (st !== "not_started") out.push({key: rec.qKey,zoneId: "dune_tunnels",ready: rec.reqs.every(r => (inv[r.k] || 0) >= r.n),title: `Nailo: ${rec.title}`,zone: "Dune Tunnels",status: st,desc: `${rec.reqs.map(r => `${r.n} ${r.lbl}`).join(", ")}. Reward: +2,000 XP, +3,000 ♛ & ${ITEMS[rec.itemId].name}.`,progress: st === "active" ? rec.reqs.map(r => `${r.lbl} ${inv[r.k] || 0}/${r.n}`).join(" · ") : "" });});
+      if (state.quests.kael !== "not_started") out.push({key: "kael",zoneId: "red_mountains",ready: (inv.ash_core || 0) >= 6,title: "Scout Kael: Clear the Foothills",zone: "Red Mountains",status: state.quests.kael,desc: "Bring 6 Ash Cores from Ash Hounds & Basalt Imps. Reward: +500 XP, +650 ♛ & Cinder Fang Blade.",progress: state.quests.kael === "active" ? `${inv.ash_core || 0}/6 Ash Cores` : "" });
       BLOOD_HUNGER_PIECES.forEach(p => {
           const st = state.quests[p.questKey] || "not_started";
           if (st !== "not_started") {
             out.push({
+                key: p.questKey,
+                zoneId: "red_mountains",
+                ready: (inv.pvp_blood || 0) >= 100 && (inv.black_orb || 0) >= 1,
                 title: `Kael the Hungerer: ${p.upgName}`,
                 zone: "Red Mountains",
                 status: st,
                 desc: `Collect 100 Blood from PvP matches and 1 Black Orb to awaken ${p.baseName} into ${p.upgName}. Reward: +500 XP, +650 ♛ & ${p.upgName}.`,
-                progress: st === "active" ? `${state.inventory.pvp_blood || 0}/100 Blood · ${state.inventory.black_orb || 0}/1 Black Orb` : ""
+                progress: st === "active" ? `${inv.pvp_blood || 0}/100 Blood · ${inv.black_orb || 0}/1 Black Orb` : ""
             });
           }
       });
-      if (state.quests.vexa !== "not_started") out.push({title: "Pyromancer Vexa: Forbidden Embers",zone: "Red Mountains",status: state.quests.vexa,desc: "Recover 5 Ember Tomes from Cinder Cultists. Reward: +500 XP, +650 ♛ & Ashen Mantle.",progress: state.quests.vexa === "active" ? `${state.inventory.ember_tome || 0}/5 Ember Tomes` : "" });
-      if (state.quests.dorin !== "not_started") out.push({title: "Forgemaster Dorin: Obsidian Tempering",zone: "Red Mountains",status: state.quests.dorin,desc: "Bring 6 Obsidian Plate Shards from Magma Beetles & Obsidian Sentinels. Reward: +500 XP, +650 ♛ & Volcanic Greaves.",progress: state.quests.dorin === "active" ? `${state.inventory.obsidian_plate_shard || 0}/6 Shards` : "" });
-      if (state.quests.lucina && state.quests.lucina !== "not_started") out.push({title: "Lucina the Dryad: Clear the Swamplands",zone: "The Swamplands",status: state.quests.lucina,desc: "Defeat 100 invading enemies in The Swamplands. Reward: +1,500 XP, +2,500 ♛, 15 Gems & 12 Potions.",progress: state.quests.lucina === "active" ? `${state.swampKills || 0}/100 Defeated` : "" });
-      if (state.quests.arod && state.quests.arod !== "not_started") out.push({title: "Arod the Grey: Challenge of the Everflame",zone: "The Swamplands",status: state.quests.arod,desc: "Defeat Magma Golem & Cinder Drake to unlock summoning Sir Grumdor the Everflame. Reward: +1,500 XP, +2,500 ♛.",progress: state.quests.arod === "active" ? `Magma Golem ${(state.raidKills.magma_golem || 0) > 0 ? "✓" : "0/1"} · Cinder Drake ${(state.raidKills.cinder_drake || 0) > 0 ? "✓" : "0/1"}` : "" });
+      if (state.quests.vexa !== "not_started") out.push({key: "vexa",zoneId: "red_mountains",ready: (inv.ember_tome || 0) >= 5,title: "Pyromancer Vexa: Forbidden Embers",zone: "Red Mountains",status: state.quests.vexa,desc: "Recover 5 Ember Tomes from Cinder Cultists. Reward: +500 XP, +650 ♛ & Ashen Mantle.",progress: state.quests.vexa === "active" ? `${inv.ember_tome || 0}/5 Ember Tomes` : "" });
+      if (state.quests.dorin !== "not_started") out.push({key: "dorin",zoneId: "red_mountains",ready: (inv.obsidian_plate_shard || 0) >= 6,title: "Forgemaster Dorin: Obsidian Tempering",zone: "Red Mountains",status: state.quests.dorin,desc: "Bring 6 Obsidian Plate Shards from Magma Beetles & Obsidian Sentinels. Reward: +500 XP, +650 ♛ & Volcanic Greaves.",progress: state.quests.dorin === "active" ? `${inv.obsidian_plate_shard || 0}/6 Shards` : "" });
+      if (state.quests.lucina && state.quests.lucina !== "not_started") out.push({key: "lucina",zoneId: "swamplands",ready: (state.swampKills || 0) >= 100,title: "Lucina the Dryad: Clear the Swamplands",zone: "The Swamplands",status: state.quests.lucina,desc: "Defeat 100 invading enemies in The Swamplands. Reward: +1,500 XP, +2,500 ♛, 15 Gems & 12 Potions.",progress: state.quests.lucina === "active" ? `${state.swampKills || 0}/100 Defeated` : "" });
+      if (state.quests.arod && state.quests.arod !== "not_started") out.push({key: "arod",zoneId: "swamplands",ready: (state.raidKills.magma_golem || 0) > 0 && (state.raidKills.cinder_drake || 0) > 0,title: "Arod the Grey: Challenge of the Everflame",zone: "The Swamplands",status: state.quests.arod,desc: "Defeat Magma Golem & Cinder Drake to unlock summoning Sir Grumdor the Everflame. Reward: +1,500 XP, +2,500 ♛.",progress: state.quests.arod === "active" ? `Magma Golem ${(state.raidKills.magma_golem || 0) > 0 ? "✓" : "0/1"} · Cinder Drake ${(state.raidKills.cinder_drake || 0) > 0 ? "✓" : "0/1"}` : "" });
       return out;
     }
     function renderJomStart() {
@@ -7962,6 +8147,7 @@
       },
       getWorldQuestsSummary,
       getWikiProgress,
+      toggleQuestTracker,
       travelToZone,
       moveTo,
       moveDir,

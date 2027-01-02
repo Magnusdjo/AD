@@ -1450,14 +1450,16 @@ function getSortedHealKeysByMode(mode, maxHp) {
   });
   return arr;
 }
+const COMBAT_SPEED_UNLOCK_LEVEL = 12;
 function getCombatPrefs() {
-  let prefs = {healMode: "highest", hotkeySwap: false, spaceHeal: false, healOrder: [...ALL_HEAL_KEYS]};
+  let prefs = {healMode: "highest", hotkeySwap: false, spaceHeal: false, fastCombat: false, healOrder: [...ALL_HEAL_KEYS]};
   try {
     const raw = JSON.parse(localStorage.getItem(getCombatPrefsKey()) || "null");
     if (raw && typeof raw === "object") {
       if (["highest","lowest","custom"].includes(raw.healMode)) prefs.healMode = raw.healMode;
       prefs.hotkeySwap = !!raw.hotkeySwap;
       prefs.spaceHeal = !!raw.spaceHeal;
+      prefs.fastCombat = !!raw.fastCombat;
       if (Array.isArray(raw.healOrder) && raw.healOrder.length) {
         const cleaned = raw.healOrder.filter(k => !!HEAL_ITEM_META[k]);
         ALL_HEAL_KEYS.forEach(k => { if (!cleaned.includes(k)) cleaned.push(k); });
@@ -1493,11 +1495,67 @@ window.onChangeCombatSetting = function(field, val) {
     prefs.hotkeySwap = !!val;
   } else if (field === "spaceHeal") {
     prefs.spaceHeal = !!val;
+  } else if (field === "fastCombat") {
+    if (val && !isCombatSpeedUnlocked()) {
+      showDashMsg(`⏩ Speed Up Combat (2×) unlocks at Hero Level ${COMBAT_SPEED_UNLOCK_LEVEL}.`,"error");
+      syncCombatSettingsUi();
+      return;
+    }
+    prefs.fastCombat = !!val;
   }
   saveCombatPrefs(prefs);
   syncCombatSettingsUi();
   if (rpg && rpg.renderMap10) rpg.renderMap10();
 };
+function isCombatSpeedUnlocked() {
+  const rpg = window.DimForestRPG;
+  const snap = (rpg && rpg.getStateSnapshot) ? rpg.getStateSnapshot() : null;
+  const lv = snap ? Number(snap.level || 1) : Number((lastDashboard && lastDashboard.player && lastDashboard.player.hero_level) || 1);
+  return lv >= COMBAT_SPEED_UNLOCK_LEVEL;
+}
+function isFastCombatActive() {
+  return isCombatSpeedUnlocked() && !!getCombatPrefs().fastCombat;
+}
+function getCombatDelay(ms,minMs = 120) {
+  const base = Math.max(0,Number(ms) || 0);
+  if (!isFastCombatActive()) return base;
+  return Math.max(minMs,Math.round(base * 0.5));
+}
+function syncCombatSpeedButtons() {
+  const unlocked = isCombatSpeedUnlocked();
+  const fast = unlocked && !!getCombatPrefs().fastCombat;
+  ["df-btn-combat-speed","pvp-btn-speed","raid-btn-speed"].forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn || !btn.classList) return;
+    btn.classList.toggle("is-fast",fast);
+    btn.classList.toggle("is-locked",!unlocked);
+    btn.disabled = !unlocked;
+    btn.title = unlocked
+      ? (fast ? "Combat Speed: 2× (Click to switch back to 1×)" : "Speed up combat animations & turns to 2×")
+      : `Unlocks at Hero Level ${COMBAT_SPEED_UNLOCK_LEVEL}`;
+    btn.textContent = unlocked
+      ? (fast ? "⚡ Speed 2× ON" : "⏩ Speed Up (1×)")
+      : `🔒 2× Speed (Lv. ${COMBAT_SPEED_UNLOCK_LEVEL})`;
+  });
+}
+function toggleFastCombat() {
+  if (!isCombatSpeedUnlocked()) {
+    showDashMsg(`⏩ Speed Up Combat (2×) unlocks at Hero Level ${COMBAT_SPEED_UNLOCK_LEVEL}.`,"error");
+    syncCombatSpeedButtons();
+    return;
+  }
+  const prefs = getCombatPrefs();
+  prefs.fastCombat = !prefs.fastCombat;
+  saveCombatPrefs(prefs);
+  syncCombatSettingsUi();
+  syncCombatSpeedButtons();
+}
+window.COMBAT_SPEED_UNLOCK_LEVEL = COMBAT_SPEED_UNLOCK_LEVEL;
+window.isCombatSpeedUnlocked = isCombatSpeedUnlocked;
+window.isFastCombatActive = isFastCombatActive;
+window.getCombatDelay = getCombatDelay;
+window.syncCombatSpeedButtons = syncCombatSpeedButtons;
+window.toggleFastCombat = toggleFastCombat;
 window.moveHealOrderItem = function(itemKey, delta) {
   const rpg = window.DimForestRPG;
   const snap = (rpg && rpg.getStateSnapshot) ? rpg.getStateSnapshot() : null;
@@ -1540,9 +1598,20 @@ function syncCombatSettingsUi() {
   const hm = document.getElementById("setting-heal-mode");
   const hs = document.getElementById("setting-hotkey-swap");
   const sh = document.getElementById("setting-space-heal");
+  const fc = document.getElementById("setting-fast-combat");
+  const fcLbl = document.getElementById("setting-fast-combat-label");
+  const unlocked = isCombatSpeedUnlocked();
   if (hm) hm.value = prefs.healMode;
   if (hs) hs.value = prefs.hotkeySwap ? "true" : "false";
   if (sh) sh.checked = !!prefs.spaceHeal;
+  if (fc) {
+    fc.disabled = !unlocked;
+    fc.checked = unlocked && !!prefs.fastCombat;
+  }
+  if (fcLbl) {
+    fcLbl.textContent = unlocked ? "Enable 2× Combat Speed" : `Locked (Unlocks at Lv. ${COMBAT_SPEED_UNLOCK_LEVEL})`;
+  }
+  syncCombatSpeedButtons();
 }
 window.syncCombatSettingsUi = syncCombatSettingsUi;
 window.renderConsumableEquipBar = function() {

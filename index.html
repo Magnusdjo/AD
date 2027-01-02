@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600;700&family=MedievalSharp&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=38" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body data-race="human">
@@ -152,8 +152,11 @@
             </div>
             <div id="df-interaction-pane" class="df-split-right"></div>
           </div>
-          <div id="df-bottom-action-bar" class="df-action-bar"></div>
           <div id="df-combat-view" class="df-combat-view hidden"></div>
+          <div id="df-world-bottom-row" class="df-world-bottom-row no-quests">
+            <div id="df-bottom-action-bar" class="df-action-bar"></div>
+            <aside id="df-quest-tracker" class="df-quest-tracker hidden" aria-label="Active Quests"></aside>
+          </div>
         </div>
       </section>
       <section id="tab-inventory" class="hidden mob-inv-bag">
@@ -427,6 +430,11 @@
               <div class="muted">When enabled, pressing <strong>Space</strong> triggers your top healing food or potion (World, Raids &amp; PvP).</div>
             </div>
             <label style="margin:0;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-size:0.86rem"><input id="setting-space-heal" type="checkbox" style="width:18px;height:18px;margin:0;cursor:pointer" onchange="onChangeCombatSetting('spaceHeal', this.checked)" /><span>Enable Spacebar Heal</span></label></div>
+          <div class="row" style="flex-wrap:wrap">
+            <div><strong>Speed Up Combat (2×)</strong>
+              <div class="muted">Doubles combat turn pacing across World, PvP, and Raids. Unlocks at <strong>Hero Level 12</strong>.</div>
+            </div>
+            <label style="margin:0;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-size:0.86rem"><input id="setting-fast-combat" type="checkbox" style="width:18px;height:18px;margin:0;cursor:pointer" onchange="onChangeCombatSetting('fastCombat', this.checked)" /><span id="setting-fast-combat-label">Enable 2× Combat Speed</span></label></div>
         </div>
         <div id="player-bug-report-panel" class="panel">
           <h2>🐛 Report a Bug / Feedback</h2>
@@ -554,7 +562,7 @@
     <div class="panel">
       <div class="battle-toolbar">
         <h2 style="margin:0">Combat Log</h2>
-        <div id="pvp-combat-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="pvp-btn-eat-leg" class="secondary" onclick="onPvpUseHeal('beetle_leg')">🪲 Eat Leg (+7 HP)</button><button type="button" id="pvp-btn-eat-fried" class="secondary hidden" onclick="onPvpUseHeal('fried_beetle_leg')">🍗 Fried Leg (+30 HP)</button><button type="button" id="pvp-btn-antidote" class="secondary hidden" onclick="onPvpUseAntidote()" title="Thick goo, cures poison">🧪 Antidote (0)</button><button type="button" id="pvp-btn-skip" class="secondary" onclick="onSkipPvpBattle()">Skip ⏭</button></div>
+        <div id="pvp-combat-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="pvp-btn-eat-leg" class="secondary" onclick="onPvpUseHeal('beetle_leg')">🪲 Eat Leg (+7 HP)</button><button type="button" id="pvp-btn-eat-fried" class="secondary hidden" onclick="onPvpUseHeal('fried_beetle_leg')">🍗 Fried Leg (+30 HP)</button><button type="button" id="pvp-btn-antidote" class="secondary hidden" onclick="onPvpUseAntidote()" title="Thick goo, cures poison">🧪 Antidote (0)</button><button type="button" id="pvp-btn-speed" class="combat-speed-btn" onclick="toggleFastCombat()">⏩ Speed Up (1×)</button><button type="button" id="pvp-btn-skip" class="secondary" onclick="onSkipPvpBattle()">Skip ⏭</button></div>
       </div>
       <div class="outwar-cols">
         <div>
@@ -599,7 +607,7 @@
     <div class="panel">
       <div class="battle-toolbar">
         <h2 style="margin:0">Combat Log</h2>
-        <div class="raid-potion-bar"><span id="raid-potion-count" class="badge set">🧪 Potions: 2/2</span><button type="button" id="raid-btn-med-pot" class="secondary" onclick="onRaidDrinkPotion('medium_potion')"><span class="df-hotkey">1</span>🧴 Med (+50% HP · 0)</button><button type="button" id="raid-btn-full-pot" class="secondary" onclick="onRaidDrinkPotion('full_health_potion')"><span class="df-hotkey">2</span>❤️ Full HP (0)</button><button type="button" id="raid-btn-antidote" class="secondary" onclick="onRaidDrinkAntidote()" title="Thick goo, cures poison"><span class="df-hotkey">3</span>🧪 Antidote (0)</button><button type="button" id="raid-btn-skip" class="secondary" onclick="onSkipRaidReplay()"><span class="df-hotkey">4</span>Skip ⏭</button></div>
+        <div class="raid-potion-bar"><span id="raid-potion-count" class="badge set">🧪 Potions: 2/2</span><button type="button" id="raid-btn-med-pot" class="secondary" onclick="onRaidDrinkPotion('medium_potion')"><span class="df-hotkey">1</span>🧴 Med (+50% HP · 0)</button><button type="button" id="raid-btn-full-pot" class="secondary" onclick="onRaidDrinkPotion('full_health_potion')"><span class="df-hotkey">2</span>❤️ Full HP (0)</button><button type="button" id="raid-btn-antidote" class="secondary" onclick="onRaidDrinkAntidote()" title="Thick goo, cures poison"><span class="df-hotkey">3</span>🧪 Antidote (0)</button><button type="button" id="raid-btn-speed" class="combat-speed-btn" onclick="toggleFastCombat()">⏩ Speed Up (1×)</button><button type="button" id="raid-btn-skip" class="secondary" onclick="onSkipRaidReplay()"><span class="df-hotkey">4</span>Skip ⏭</button></div>
       </div>
       <div class="outwar-cols">
         <div>
@@ -660,9 +668,9 @@
   <!-- Scripts (Load Order Matters) -->
   <script src="config.js"></script>
   <script src="assets.js?v=31"></script>
-  <script src="core.js?v=29"></script>
+  <script src="core.js?v=37"></script>
   <script src="town.js?v=33"></script>
-  <script src="raids-pvp.js?v=36"></script>
-  <script src="world.js?v=36"></script>
+  <script src="raids-pvp.js?v=37"></script>
+  <script src="world.js?v=38"></script>
 </body>
 </html>

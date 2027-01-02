@@ -698,6 +698,7 @@ function updateRaidPotionUi() {
   if (skipBtn) {
     skipBtn.innerHTML = `<span class="df-hotkey">4</span>Skip ⏭`;
   }
+  if (typeof syncCombatSpeedButtons === "function") syncCombatSpeedButtons();
 }
 function onRaidDrinkAntidote() {
   const ctx = _activeRaidCtx;
@@ -912,6 +913,7 @@ function launchBattleWindow(battle) {
   document.getElementById("battle-result").classList.add("hidden");
   const skipBtn = document.getElementById("raid-btn-skip");
   if (skipBtn) skipBtn.classList.remove("hidden");
+  if (typeof syncCombatSpeedButtons === "function") syncCombatSpeedButtons();
   const partyWrap = document.getElementById("battle-party-cards");
   if (partyWrap) {
     partyWrap.innerHTML = Object.values(state).map(s => {
@@ -1629,7 +1631,7 @@ function launchBattleWindow(battle) {
     return out;
   };
   const runBossCountdown = (isPowered,skillName,onReady) => {
-    const totalMs = 2000;
+    const totalMs = (typeof getCombatDelay === "function") ? getCombatDelay(2000,1000) : 2000;
     const started = Date.now();
     if (timerWrap) {
       timerWrap.classList.remove("hidden");
@@ -1641,7 +1643,7 @@ function launchBattleWindow(battle) {
       ? `⚡ ${skillName || pwrSpec.name} (${tgtLabel}) incoming`
       : `⏳ ${curWaveName || battle.boss_name} attacks (${tgtLabel}) in`;
     }
-    if (timerVal) timerVal.textContent = "2.0s";
+    if (timerVal) timerVal.textContent = (totalMs / 1000).toFixed(1) + "s";
     if (timerFill) timerFill.style.width = "100%";
     if (raidCountdownTimer) clearInterval(raidCountdownTimer);
     raidCountdownTimer = setInterval(() => {
@@ -1683,7 +1685,7 @@ function launchBattleWindow(battle) {
     const stepP = () => {
       if (pi < pEvents.length) {
         applyEvent(pEvents[pi++],true);
-        battleReplayTimer = setTimeout(stepP,280);
+        battleReplayTimer = setTimeout(stepP,getCombatDelay(280,120));
         return;
       }
       if (curBossHp <= 0) return finishRaidBattle();
@@ -1693,7 +1695,7 @@ function launchBattleWindow(battle) {
           bEvs.forEach(ev => applyEvent(ev,true));
           liveTurn += 1;
           const allDeadLive = !Object.values(state).some(s => s.hp > 0);
-          battleReplayTimer = setTimeout(() => runLiveTurn(true),allDeadLive ? 800 : 420);
+          battleReplayTimer = setTimeout(() => runLiveTurn(true),allDeadLive ? 800 : getCombatDelay(420,180));
       });
     };
     stepP();
@@ -1716,11 +1718,11 @@ function launchBattleWindow(battle) {
     const stepPlayer = () => {
       if (pi < grp.playerEvents.length) {
         applyEvent(grp.playerEvents[pi++],true);
-        battleReplayTimer = setTimeout(stepPlayer,280);
+        battleReplayTimer = setTimeout(stepPlayer,getCombatDelay(280,120));
         return;
       }
       if (!grp.bossEvents.length || curBossHp <= 0) {
-        battleReplayTimer = setTimeout(playNextGroup,320);
+        battleReplayTimer = setTimeout(playNextGroup,getCombatDelay(320,140));
         return;
       }
       runBossCountdown(grp.isPowered,grp.skillName,() => {
@@ -1730,7 +1732,7 @@ function launchBattleWindow(battle) {
           hitEvs.forEach(ev => applyEvent(ev,true));
           const nextStep = () => {
             const allDeadNow = !Object.values(state).some(s => s.hp > 0);
-            const waitMs = allDeadNow ? 800 : 450;
+            const waitMs = allDeadNow ? 800 : getCombatDelay(450,180);
             if (divergedLive) {
               battleReplayTimer = setTimeout(() => runLiveTurn(true),waitMs);
             } else {
@@ -1740,8 +1742,8 @@ function launchBattleWindow(battle) {
           if (psnEvs.length) {
             battleReplayTimer = setTimeout(() => {
                 psnEvs.forEach(ev => applyEvent(ev,true));
-                battleReplayTimer = setTimeout(nextStep,650);
-              },950);
+                battleReplayTimer = setTimeout(nextStep,getCombatDelay(650,280));
+              },getCombatDelay(950,450));
           } else {
             nextStep();
           }
@@ -1771,7 +1773,7 @@ function launchBattleWindow(battle) {
     finishRaidBattle();
   };
   if (!events.length) return finishRaidBattle();
-  battleReplayTimer = setTimeout(playNextGroup,750);
+  battleReplayTimer = setTimeout(playNextGroup,getCombatDelay(750,350));
 }
 
 function triggerSwiftHitterHpBarFx() {
@@ -2057,6 +2059,7 @@ function launchWorldBossReplay(res) {
   document.getElementById("battle-result").classList.add("hidden");
   const timerWrap = document.getElementById("raid-boss-timer-wrap");
   if (timerWrap) timerWrap.classList.add("hidden");
+  document.querySelectorAll(".raid-potion-bar").forEach(b => b.classList.remove("hidden"));
   const potCount = document.getElementById("raid-potion-count");
   if (potCount) potCount.textContent = "👑 Solo World Boss Assault";
   ["raid-btn-med-pot","raid-btn-full-pot"].forEach(id => {
@@ -2065,6 +2068,7 @@ function launchWorldBossReplay(res) {
   });
   const skipBtn = document.getElementById("raid-btn-skip");
   if (skipBtn) skipBtn.classList.remove("hidden");
+  if (typeof syncCombatSpeedButtons === "function") syncCombatSpeedButtons();
   const partyWrap = document.getElementById("battle-party-cards");
   if (partyWrap) {
     const s = stateMap[me.player_id];
@@ -2175,12 +2179,12 @@ function launchWorldBossReplay(res) {
     applyEv(log[idx++],true);
     if (idx >= log.length) {
       const meKo = stateMap[me.player_id].hp <= 0;
-      battleReplayTimer = setTimeout(finishWb,meKo ? 800 : 340);
+      battleReplayTimer = setTimeout(finishWb,meKo ? 800 : getCombatDelay(340,160));
       return;
     }
-    battleReplayTimer = setTimeout(tick,340);
+    battleReplayTimer = setTimeout(tick,getCombatDelay(340,160));
   };
-  battleReplayTimer = setTimeout(tick,750);
+  battleReplayTimer = setTimeout(tick,getCombatDelay(750,350));
 }
 
 async function onClaimWorldBossReward() {
@@ -3147,6 +3151,7 @@ function updatePvpHealButtons() {
     antiBtn.textContent = `🧪 Antidote (${antiQty})`;
     antiBtn.disabled = done || !isPsn || antiQty <= 0;
   }
+  if (typeof syncCombatSpeedButtons === "function") syncCombatSpeedButtons();
 }
 function onPvpUseHeal(itemKey) {
   if (!_activePvp || _activePvp.finished) return;
@@ -3491,7 +3496,7 @@ function launchInteractivePvpBattle(cfg) {
   const scheduleLivePvp = (isFirst = false) => {
     if (!_activePvp || _activePvp.finished) return;
     const hasPsnPending = _activePvp.phase === "poison" && ((_activePvp.aPoison || 0) > 0 || (_activePvp.dPoison || 0) > 0);
-    const delay = isFirst ? 750 : (hasPsnPending ? 950 : 750);
+    const delay = getCombatDelay(isFirst ? 750 : (hasPsnPending ? 950 : 750),320);
     pvpBattleTimer = setTimeout(() => {
         stepRound(true);
         if (_activePvp && !_activePvp.finished) {
@@ -3910,7 +3915,7 @@ function launchPvpBattleWindow(battle) {
     }
     const nextEv = events[idx];
     const nextIsPsn = nextEv && /^☠️\s*Poison/i.test(String(nextEv.text || ""));
-    const delay = isFirst ? 750 : (nextIsPsn ? 950 : 750);
+    const delay = getCombatDelay(isFirst ? 750 : (nextIsPsn ? 950 : 750),320);
     pvpBattleTimer = setTimeout(() => {
         applyEv(events[idx++],true);
         schedulePvpReplay(false);
