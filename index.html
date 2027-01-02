@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600;700&family=MedievalSharp&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <link rel="stylesheet" href="styles.css?v=36" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body data-race="human">
@@ -528,7 +528,7 @@
         <span id="pvp-battle-status" class="badge set">FIGHTING</span></div>
       <div class="df-combat-cards">
         <div id="pvp-atk-card" class="df-combat-card">
-          <div class="df-combat-card-top"><img id="pvp-atk-avatar" class="topbar-avatar" src="" alt="Attacker" />
+          <div class="df-combat-card-top"><div id="pvp-atk-portrait-wrap" class="ko-portrait-wrap"><img id="pvp-atk-avatar" class="topbar-avatar" src="" alt="Attacker" /></div>
             <div><strong id="pvp-atk-name" style="color:var(--accent);font-size:1.05rem">You</strong>
               <div id="pvp-atk-meta" class="muted">STR 0 · DEF 0</div>
             </div>
@@ -539,7 +539,7 @@
           <div id="pvp-atk-hp-text" class="muted" style="font-weight:700">0 / 0 HP</div>
         </div>
         <div id="pvp-def-card" class="df-combat-card">
-          <div class="df-combat-card-top"><img id="pvp-def-avatar" class="topbar-avatar" src="" alt="Defender" />
+          <div class="df-combat-card-top"><div id="pvp-def-portrait-wrap" class="ko-portrait-wrap"><img id="pvp-def-avatar" class="topbar-avatar" src="" alt="Defender" /></div>
             <div><strong id="pvp-def-name" style="color:var(--error);font-size:1.05rem">Opponent</strong>
               <div id="pvp-def-meta" class="muted">STR 0 · DEF 0</div>
             </div>
@@ -662,7 +662,7 @@
   <script src="assets.js?v=31"></script>
   <script src="core.js?v=29"></script>
   <script src="town.js?v=33"></script>
-  <script src="raids-pvp.js?v=35"></script>
-  <script src="world.js?v=35"></script>
+  <script src="raids-pvp.js?v=36"></script>
+  <script src="world.js?v=36"></script>
 </body>
 </html>

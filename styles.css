@@ -1236,6 +1236,7 @@ body.tab-hidden * {
   gap:12px
 }
 .df-combat-emblem {
+  position:relative;
   width:64px;
   height:64px;
   border-radius:8px;
@@ -2193,9 +2194,9 @@ body[data-race="orc"] .nav-btn.active {
   transition:border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.25s ease
 }
 .raid-member-card.ko {
-  opacity:0.5;
-  filter:grayscale(0.6);
-  border-color:#5d3338
+  opacity:0.82;
+  border-color:#991b1b;
+  box-shadow:inset 0 0 14px rgba(153,27,27,0.22)
 }
 .raid-member-top {
   display:flex;
@@ -6301,5 +6302,85 @@ body.raid-locked {
   .home-income-top-grid {
     grid-template-columns:1fr;
     gap:7px;
+  }
+}
+
+.ko-portrait-wrap {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  border-radius:8px;
+  overflow:hidden;
+}
+.ko-portrait-wrap.is-ko img,
+.df-combat-emblem.is-ko img {
+  filter:grayscale(0.85) brightness(0.45);
+  transition:filter 0.25s ease;
+}
+.ko-portrait-overlay {
+  position:absolute;
+  inset:0;
+  z-index:6;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle,rgba(153,27,27,0.16) 0%,rgba(127,29,29,0.55) 100%);
+  animation:koCrossImpact 0.8s ease-out forwards;
+}
+.ko-portrait-overlay svg {
+  width:84%;
+  height:84%;
+  display:block;
+  overflow:visible;
+  filter:drop-shadow(0 0 6px rgba(239,68,68,0.92)) drop-shadow(0 2px 3px #000);
+}
+.ko-cross-line {
+  fill:none;
+  stroke:#ef4444;
+  stroke-width:9;
+  stroke-linecap:round;
+  stroke-dasharray:100;
+  stroke-dashoffset:100;
+}
+.ko-cross-line.l1 {
+  animation:koCrossDraw 0.34s cubic-bezier(0.22,1,0.36,1) 0s forwards;
+}
+.ko-cross-line.l2 {
+  animation:koCrossDraw 0.34s cubic-bezier(0.22,1,0.36,1) 0.24s forwards;
+}
+.ko-portrait-overlay.settled {
+  animation:none;
+}
+.ko-portrait-overlay.settled .ko-cross-line {
+  animation:none;
+  stroke-dashoffset:0;
+}
+@keyframes koCrossDraw {
+  0% {
+    stroke-dashoffset:100;
+  }
+  100% {
+    stroke-dashoffset:0;
+  }
+}
+@keyframes koCrossImpact {
+  0% {
+    opacity:0;
+    transform:scale(1.18);
+  }
+  20% {
+    opacity:1;
+    transform:scale(1.0);
+  }
+  72% {
+    opacity:1;
+    transform:scale(1.08);
+  }
+  100% {
+    opacity:1;
+    transform:scale(1.0);
   }
 }

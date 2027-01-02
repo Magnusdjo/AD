@@ -3266,7 +3266,7 @@
  ${state.combatFx.poisonPop ? `<div class="df-float-pop poison-pop">${state.combatFx.poisonPop}</div>` : ""}
  ${state.combatFx.healPop ? `<div class="df-float-pop heal-pop">${state.combatFx.healPop}</div>` : ""}
  <div class="df-combat-card-top">
- <div class="df-combat-emblem"><img src="${window.getPortraitSrc ? window.getPortraitSrc(state.portrait,state.race) : ART.leader}" alt="Leader" style="width:100%;height:100%;object-fit:cover;" /></div>
+ <div class="df-combat-emblem ${(state.hp <= 0 || isDying || state.combatOutcome === "lost") ? "is-ko" : ""}"><img src="${window.getPortraitSrc ? window.getPortraitSrc(state.portrait,state.race) : ART.leader}" alt="Leader" style="width:100%;height:100%;object-fit:cover;" />${(state.hp <= 0 || isDying || state.combatOutcome === "lost") ? `<div class="ko-portrait-overlay ${state.combatOutcome === "lost" ? "settled" : ""}"><svg viewBox="0 0 64 64" aria-hidden="true"><line class="ko-cross-line l1" x1="12" y1="12" x2="52" y2="52"/><line class="ko-cross-line l2" x1="52" y1="12" x2="12" y2="52"/></svg></div>` : ""}</div>
  <div style="flex:1;">
  <strong style="color:var(--accent);">Your Leader (Lv.${state.level})</strong>
  <div class="muted">ATK ${window.formatAtkRange ? window.formatAtkRange(s.atk) : s.atk}${s.frostAtk ? " (+" + s.frostAtk + " Frost)" : ""} · DEF ${s.def} (${window.calcDefPct ? window.calcDefPct(s.def) : 0}% DR)</div>
@@ -3283,7 +3283,7 @@
  ${state.combatFx.enemyPoisonPop ? `<div class="df-float-pop poison-pop">${state.combatFx.enemyPoisonPop}</div>` : ""}
  ${state.combatFx.frostTag ? `<div class="df-frost-badge ${state.combatFx.frostMega ? "mega" : ""}">${state.combatFx.frostTag}</div>` : ""}
  <div class="df-combat-card-top">
- <div class="df-combat-emblem"><img src="${e.art}" alt="${e.name}" style="width:100%;height:100%;object-fit:cover;" /></div>
+ <div class="df-combat-emblem ${(e.hp <= 0 || state.combatOutcome === "won") ? "is-ko" : ""}"><img src="${e.art}" alt="${e.name}" style="width:100%;height:100%;object-fit:cover;" />${(e.hp <= 0 || state.combatOutcome === "won") ? `<div class="ko-portrait-overlay"><svg viewBox="0 0 64 64" aria-hidden="true"><line class="ko-cross-line l1" x1="12" y1="12" x2="52" y2="52"/><line class="ko-cross-line l2" x1="52" y1="12" x2="12" y2="52"/></svg></div>` : ""}</div>
  <div style="flex:1;">
  <strong style="color:var(--error);">${e.name} (Lv.${e.level || 1}${e.unique ? " · UNIQUE" : ""}${e.hero ? " · HERO" : ""})</strong>
  <div class="muted">ATK ${window.formatAtkRange ? window.formatAtkRange(e.atk) : e.atk} · DEF ${e.def} (${window.calcDefPct ? window.calcDefPct(e.def) : 0}% DR)</div>
@@ -3857,7 +3857,7 @@
         state.defeatLingerTimer = null;
         if (!state.enemy || state.combatOutcome !== "dying") return;
         respawnAtLastNpc();
-      },1600);
+      },800);
     }
     function respawnAtLastNpc() {
       const spawns = {
@@ -4071,7 +4071,7 @@
       ];
       render();
       scrollWorldFocus("combat");
-      scheduleNextTurn(1150);
+      scheduleNextTurn(750);
     }
     function enemyTurn() {
       if (!state.enemy || state.combatOutcome) return;
