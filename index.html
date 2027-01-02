@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600;700&family=MedievalSharp&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=38" />
+  <link rel="stylesheet" href="styles.css?v=41" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body data-race="human">
@@ -177,6 +177,14 @@
             <div id="inv-inspector" class="inv-inspector">
               <div class="muted">Tap or click an item to view stats.</div>
             </div>
+          </div>
+          <div class="panel inv-relics-panel">
+            <div class="inv-relics-panel-head" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+              <h2 style="margin:0;">🏺 Relics</h2>
+              <span id="inv-relics-badge" class="badge set">0 / 16</span>
+            </div>
+            <div id="relic-inventory-list" class="inv-grid-wrap inv-relic-grid"></div>
+            <div class="muted" style="font-size:0.72rem;margin-top:8px;line-height:1.35">Relics are stored separately and do not use Inventory slots. Hover or click a relic to inspect its building tier.</div>
           </div>
         </div>
         <div id="character-talents-section" class="inv-talents-panel" style="margin-top:12px">
@@ -669,8 +677,8 @@
   <script src="config.js"></script>
   <script src="assets.js?v=31"></script>
   <script src="core.js?v=37"></script>
-  <script src="town.js?v=33"></script>
-  <script src="raids-pvp.js?v=39"></script>
-  <script src="world.js?v=38"></script>
+  <script src="town.js?v=41"></script>
+  <script src="raids-pvp.js?v=41"></script>
+  <script src="world.js?v=41"></script>
 </body>
 </html>

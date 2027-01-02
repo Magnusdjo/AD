@@ -1498,7 +1498,9 @@ function launchBattleWindow(battle) {
     const isPlayer = ev.actor_type === "player";
     const line = document.createElement("div");
     const isPowered = !isPlayer && !!ev.powered;
-    line.className = "log-entry " + (isPlayer ? "log-player" : ("log-boss" + (isPowered ? " log-powered" : "")));
+    const evRawTxt = String(ev.text || "");
+    const evStyleCls = (/CRIT!|CRITICAL HIT!/i.test(evRawTxt) ? " log-crit" : "") + (/Double Attack!|Swift Hitter!/i.test(evRawTxt) ? " log-double" : "") + (ev.special === "dodge" || /\bdodges?\b|\bdodged\b/i.test(evRawTxt) ? " log-dodge" : "");
+    line.className = "log-entry " + (isPlayer ? "log-player" : ("log-boss" + (isPowered ? " log-powered" : ""))) + evStyleCls;
     const popClass = isPlayer ? "dmg-glow-player" : "dmg-glow-enemy";
     const highlighted = highlightElemLogText(ev.text || "",popClass);
     const el = document.getElementById(isPlayer ? "log-left" : "log-right");
@@ -2154,7 +2156,9 @@ function launchWorldBossReplay(res) {
     const isPlayer = ev.actor_type === "player";
     const line = document.createElement("div");
     const isPowered = !isPlayer && !!ev.powered;
-    line.className = "log-entry " + (isPlayer ? "log-player" : ("log-boss" + (isPowered ? " log-powered" : "")));
+    const evRawTxt = String(ev.text || "");
+    const evStyleCls = (/CRIT!|CRITICAL HIT!/i.test(evRawTxt) ? " log-crit" : "") + (/Double Attack!|Swift Hitter!/i.test(evRawTxt) ? " log-double" : "") + (ev.special === "dodge" || /\bdodges?\b|\bdodged\b/i.test(evRawTxt) ? " log-dodge" : "");
+    line.className = "log-entry " + (isPlayer ? "log-player" : ("log-boss" + (isPowered ? " log-powered" : ""))) + evStyleCls;
     const popClass = isPlayer ? "dmg-glow-player" : "dmg-glow-enemy";
     const pwrTag = !isPlayer && ev.skill_name ? `<span class="raid-powered-tag">${ev.skill_name}</span>` : "";
     line.innerHTML = `<span class="badge turn">T${ev.turn}</span> ${pwrTag}${highlightElemLogText(ev.text || "",popClass)}`;
@@ -3437,8 +3441,8 @@ function launchInteractivePvpBattle(cfg) {
       _activePvp.dHp = Math.max(0,_activePvp.dHp - dmg);
       if ((heroPassives.poisonAtk || 0) > 0) _activePvp.dPoison = (_activePvp.dPoison || 0) + heroPassives.poisonAtk;
       const line = document.createElement("div");
-      line.className = "log-entry log-player";
-      line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> ${strike1.isCrit ? "<strong>💥 CRIT!</strong> " : ""}${highlightElemLogText(`Your army deals ${dmg} damage${strike1.suffix} to ${defName}`,"dmg-glow-player")}`;
+      line.className = "log-entry log-player" + (strike1.isCrit ? " log-crit" : "");
+      line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> ${highlightElemLogText(`${strike1.isCrit ? "💥 CRIT! " : ""}Your army deals ${dmg} damage${strike1.suffix} to ${defName}`,"dmg-glow-player")}`;
       left.appendChild(line);
       let popTxt = strike1.isCrit ? `-${dmg} CRIT!` : `-${dmg}`;
       if (_activePvp.dHp > 0 && heroPassives.doubleAttackChance > 0 && Math.random() < heroPassives.doubleAttackChance) {
@@ -3446,8 +3450,8 @@ function launchInteractivePvpBattle(cfg) {
         const dmg2 = strike2.total;
         _activePvp.dHp = Math.max(0,_activePvp.dHp - dmg2);
         const line2 = document.createElement("div");
-        line2.className = "log-entry log-player";
-        line2.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> <strong>Double Attack!</strong> ${strike2.isCrit ? "<strong>💥 CRIT!</strong> " : ""}${highlightElemLogText(`Extra ${dmg2} damage${strike2.suffix} to ${defName}`,"dmg-glow-player")}`;
+        line2.className = "log-entry log-player log-double" + (strike2.isCrit ? " log-crit" : "");
+        line2.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> ${highlightElemLogText(`Double Attack! ${strike2.isCrit ? "💥 CRIT! " : ""}You deal an extra ${dmg2} damage${strike2.suffix} to ${defName}`,"dmg-glow-player")}`;
         left.appendChild(line2);
         popTxt = `-${dmg + dmg2} ×2`;
       }
@@ -3462,8 +3466,8 @@ function launchInteractivePvpBattle(cfg) {
     } else if (_activePvp.phase === "defender") {
       if (heroPassives.dodgeChance > 0 && Math.random() < heroPassives.dodgeChance) {
         const line = document.createElement("div");
-        line.className = "log-entry log-heal";
-        line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> You dodged ${defName}'s attack!`;
+        line.className = "log-entry log-dodge";
+        line.innerHTML = `<span class="badge turn">T${_activePvp.turn}</span> ${highlightElemLogText(`You dodged ${defName}'s attack!`,"dmg-glow-player")}`;
         right.appendChild(line);
         right.scrollTop = right.scrollHeight;
         if (animate) {
@@ -3887,9 +3891,10 @@ function launchPvpBattleWindow(battle) {
   const applyEv = (ev,animate) => {
     const isAtk = ev.actor_type === "attacker" || ev.actor_type === "player";
     const line = document.createElement("div");
-    line.className = "log-entry " + (isAtk ? "log-player" : "log-boss");
     const popClass = isAtk ? "dmg-glow-player" : "dmg-glow-enemy";
     const rawText = String(ev.text || (isAtk ? `Your army does ${ev.damage ?? 0} damage to ${defName}` : `${defName}'s army does ${ev.damage ?? 0} damage to you`));
+    const pvpEvCls = (/CRIT!|CRITICAL HIT!/i.test(rawText) ? " log-crit" : "") + (/Double Attack!|Swift Hitter!/i.test(rawText) ? " log-double" : "") + (ev.special === "dodge" || /\bdodged?\b|\bdodges\b/i.test(rawText) ? " log-dodge" : "");
+    line.className = "log-entry " + (isAtk ? "log-player" : "log-boss") + pvpEvCls;
     const highlighted = highlightElemLogText(rawText,popClass);
     line.innerHTML = `<span class="badge turn">T${ev.turn}</span> ${highlighted}`;
     const targetEl = isAtk ? left : right;

@@ -1608,13 +1608,37 @@ function buildSetInfoHtml(item,equippedObj) {
  </div>`;
 }
 window.buildSetInfoHtml = buildSetInfoHtml;
+const DOUBLE_SLASH_SVG = '<svg class="df-double-slashes" viewBox="0 0 20 18" aria-hidden="true"><path d="M9.5 1.5 L3.2 16.5 L6.3 16.5 L12.4 1.5 Z" fill="#fb923c"/><path d="M15.8 1.5 L9.5 16.5 L12.6 16.5 L18.7 1.5 Z" fill="#fdba74"/></svg>';
+window.DOUBLE_SLASH_SVG = DOUBLE_SLASH_SVG;
+function boldYouInCombatHtml(html) {
+  return String(html || "").replace(/(<[^>]+>)|\b(You|Your)\b/g,(m,tag,word) => tag ? tag : `<strong class="df-log-you">${word}</strong>`);
+}
+window.boldYouInCombatHtml = boldYouInCombatHtml;
 function highlightElemLogText(rawText,popClass) {
   let out = String(rawText || "");
-  out = out.replace(/(\d+\s*(?:damage|dmg))/i,`<span class="${popClass}">$1</span>`);
+  const isCrit = /CRITICAL HIT!|CRIT!/i.test(out);
+  const isDouble = /Double Attack!|Swift Hitter!|Swift Strike!/i.test(out);
+  const isDodge = /\bdodged?\b|\bdodges\b/i.test(out);
+  if (isDodge) {
+    out = `<span class="df-log-dodge">${boldYouInCombatHtml(out)}</span>`;
+    return out;
+  }
+  const dmgCls = isCrit ? "df-dmg-crit" : (isDouble ? "df-dmg-double" : popClass);
+  const dmgPost = (isDouble && !isCrit) ? DOUBLE_SLASH_SVG : "";
+  out = out.replace(/(\d+)(\s*(?:damage|dmg))/i,`<span class="${dmgCls}">$1${dmgPost}</span>$2`);
   out = out.replace(/(\d+\s+Frost)/gi,'<span class="df-dmg-frost" style="font-size:1.05rem">$1</span>');
   out = out.replace(/(\d+\s+Fire)/gi,'<span class="df-dmg-fire" style="font-size:1.05rem">$1</span>');
   out = out.replace(/(\d+\s+Holy)/gi,'<span class="df-dmg-holy" style="font-size:1.05rem">$1</span>');
   out = out.replace(/(\d+\s+Poison)/gi,'<span class="df-dmg-poison" style="font-size:1.05rem">$1</span>');
+  if (isCrit) {
+    out = out.replace(/(💥\s*(?:CRITICAL HIT!|CRIT!))/gi,'<span class="df-crit-tag">$1</span>');
+  }
+  if (isDouble) {
+    out = out.replace(/((?:⚡\s*)?(?:Double Attack!|Swift Hitter!|Swift Strike!))/gi,`<span class="df-double-tag">$1${DOUBLE_SLASH_SVG}</span>`);
+  }
+  if (popClass === "dmg-glow-player") {
+    out = boldYouInCombatHtml(out);
+  }
   return out;
 }
 window.highlightElemLogText = highlightElemLogText;
@@ -2311,6 +2335,78 @@ function renderHomeHeroEquipmentAndInventory() {
     }
   }
   invEl.innerHTML = cellsHtml;
+  const relicEl = document.getElementById("relic-inventory-list");
+  const relicBadge = document.getElementById("inv-relics-badge");
+  if (relicEl) {
+    const relicTierTags = {
+      relic_hydra_fang_totem: "T4",
+      relic_mirebound_crest: "T4",
+      relic_spectral_eye: "T4",
+      relic_sunken_vein_crystal: "T4",
+      relic_cursed_war_ankh: "T5",
+      relic_pharaoh_aegis_seal: "T5",
+      relic_sandglass_relic: "T5",
+      relic_gilded_scarab_key: "T5",
+      relic_molten_warcore: "T6",
+      relic_cinderplate_heart: "T6",
+      relic_emberseer_prism: "T6",
+      relic_magma_forge_ingot: "T6",
+      relic_venomcrown_signet: "T7",
+      relic_gilded_halo_crest: "T8",
+      relic_volcanic_sovereign_seal: "T9",
+      relic_pyre_dominion_core: "T10"
+    };
+    const allRelicKeys = Object.keys(WORLD_BAG_CATALOG).filter(k => isRelicBagKey(k));
+    const relicEntries = [];
+    let totalRelicCount = 0;
+    allRelicKeys.forEach(bagKey => {
+      const qty = Number((snap.inventory && snap.inventory[bagKey]) || 0);
+      if (qty <= 0) return;
+      totalRelicCount += qty;
+      const meta = WORLD_BAG_CATALOG[bagKey];
+      if (!meta) return;
+      const key = `bag:${bagKey}`;
+      _invRenderedItems[key] = {kind: "bag",bagKey,meta,qty,rarity: meta.rarity || "epic" };
+      relicEntries.push({
+        key,
+        bagKey,
+        icon: renderGearIcon(bagKey,meta.icon),
+        rarity: meta.rarity || "epic",
+        qty,
+        tag: relicTierTags[bagKey] || "RELIC"
+      });
+    });
+    if (relicBadge) {
+      relicBadge.className = "badge " + (relicEntries.length > 0 ? "on" : "set");
+      relicBadge.textContent = totalRelicCount > relicEntries.length
+        ? `${relicEntries.length} / ${allRelicKeys.length} · ${totalRelicCount} total`
+        : `${relicEntries.length} / ${allRelicKeys.length}`;
+    }
+    const relicSlotsCount = Math.max(allRelicKeys.length,relicEntries.length);
+    const touchUi = isTouchInventoryUi();
+    let relicHtml = "";
+    for (let rIdx = 0;rIdx < relicSlotsCount;rIdx++) {
+      const cell = relicEntries[rIdx];
+      if (!cell) {
+        relicHtml += `<div class="inv-slot empty" aria-label="Empty relic slot"></div>`;
+      } else {
+        const isSel = _invSelectedKey === cell.key;
+        const hoverAttrs = touchUi
+          ? ""
+          : `onmouseenter="onInvSlotHover('${cell.key}', event)" onmousemove="onInvSlotMove(event)" onmouseleave="onInvSlotLeave()"`;
+        relicHtml += `
+ <div class="inv-slot filled r-${cell.rarity} ${isSel ? "selected" : ""}"
+ data-inv-key="${cell.key}"
+ onclick="onInvSlotClick('${cell.key}')"
+ ${hoverAttrs}>
+ <span class="inv-slot-icon">${cell.icon}</span>
+ <span class="inv-slot-tag">${cell.tag}</span>
+ ${cell.qty > 1 ? `<span class="inv-slot-qty">×${cell.qty}</span>` : ""}
+ </div>`;
+      }
+    }
+    relicEl.innerHTML = relicHtml;
+  }
   if (_invSelectedKey && !_invRenderedItems[_invSelectedKey]) {
     _invSelectedKey = null;
   }

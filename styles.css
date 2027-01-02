@@ -1252,14 +1252,61 @@ body.tab-hidden * {
   background:#0a0c10;
   border:1px solid var(--border);
   border-radius:8px;
-  padding:12px;
-  height:185px;
+  padding:10px 12px;
+  height:205px;
   overflow-y:auto;
-  font-size:0.96rem;
-  line-height:1.65
+  font-size:0.94rem;
+  line-height:1.5;
+  display:flex;
+  flex-direction:column;
+  gap:6px
 }
-.df-combat-log div {
-  margin-bottom:5px
+.df-combat-log .df-log-row {
+  max-width:86%;
+  padding:5px 10px;
+  border-radius:7px;
+  margin-bottom:0;
+  word-break:break-word
+}
+.df-combat-log .df-log-row.df-log-player {
+  align-self:flex-start;
+  text-align:left;
+  background:rgba(255,209,102,0.055);
+  border:1px solid rgba(255,209,102,0.14);
+  border-left:3px solid rgba(255,209,102,0.68)
+}
+.df-combat-log .df-log-row.df-log-enemy {
+  align-self:flex-end;
+  text-align:right;
+  background:rgba(255,92,114,0.09);
+  border:1px solid rgba(255,92,114,0.22);
+  border-right:3px solid #ff5c72
+}
+.df-combat-log .df-log-row.df-log-sys {
+  align-self:flex-start;
+  text-align:left;
+  background:rgba(255,255,255,0.025);
+  border:1px solid rgba(255,255,255,0.06);
+  border-left:2px solid rgba(154,163,178,0.45)
+}
+.df-combat-log .df-log-row.is-crit,
+.combat-log-v32 .log-entry.log-crit {
+  background:rgba(239,68,68,0.12);
+  border-color:rgba(239,68,68,0.42);
+  border-left-color:#ef4444
+}
+.df-combat-log .df-log-row.is-double,
+.combat-log-v32 .log-entry.log-double {
+  background:rgba(251,146,60,0.11);
+  border-color:rgba(251,146,60,0.34);
+  border-left-color:#fb923c
+}
+.df-combat-log .df-log-row.is-dodge,
+.combat-log-v32 .log-entry.log-dodge {
+  background:rgba(56,189,248,0.11);
+  border-color:rgba(56,189,248,0.35);
+  border-left-color:#38bdf8;
+  color:#bae6fd
 }
 .df-dmg-player {
   font-size:1.5rem;
@@ -1892,16 +1939,27 @@ body[data-race="orc"] .nav-btn.active {
 }
 .inv-page-grid {
   display:grid;
-  grid-template-columns:minmax(300px,0.9fr) minmax(360px,1.35fr);
-  gap:18px;
+  grid-template-columns:minmax(265px,0.92fr) minmax(300px,1.25fr) minmax(205px,0.78fr);
+  gap:14px;
   align-items:start
 }
 .inv-page-grid .panel {
   margin-bottom:0
 }
+@media (max-width:1180px) {
+  .inv-page-grid {
+    grid-template-columns:minmax(280px,0.95fr) minmax(320px,1.25fr)
+  }
+  .inv-relics-panel {
+    grid-column:1 / -1
+  }
+}
 @media (max-width:960px) {
   .inv-page-grid {
     grid-template-columns:1fr
+  }
+  .inv-relics-panel {
+    grid-column:auto
   }
 }
 .inv-stats-strip {
@@ -6554,4 +6612,118 @@ body.raid-locked {
   .df-world-bottom-row.combat-only .df-quest-tracker {
     max-width:none;
   }
+}
+
+.inv-relic-grid {
+  grid-template-columns:repeat(3,minmax(48px,1fr)) !important;
+  gap:7px !important;
+  padding:7px !important;
+}
+.inv-relic-grid .inv-slot {
+  min-height:58px;
+}
+.inv-relic-grid .inv-slot.empty {
+  border-color:rgba(201,162,75,0.18);
+  background:rgba(13,15,22,0.55);
+}
+.inv-relic-grid .inv-slot.empty::after {
+  content:"🏺";
+  font-size:0.85rem;
+  opacity:0.14;
+  filter:grayscale(1);
+}
+@media (max-width:1180px) {
+  .inv-relic-grid {
+    grid-template-columns:repeat(auto-fill,minmax(58px,1fr)) !important;
+  }
+}
+@media (max-width:768px) {
+  #tab-inventory.mob-inv-equip .inv-relics-panel,
+  #tab-inventory.mob-inv-talents .inv-relics-panel {
+    display:none !important;
+  }
+  .inv-relic-grid {
+    grid-template-columns:repeat(4,minmax(48px,1fr)) !important;
+  }
+}
+
+.df-log-you {
+  font-weight:900;
+  color:#ffffff;
+  letter-spacing:0.015em;
+  text-shadow:0 0 6px rgba(255,255,255,0.22);
+}
+.df-dmg-crit {
+  display:inline-block;
+  font-family:var(--font-heading);
+  font-size:1.78rem;
+  font-weight:900;
+  color:#ff2a46;
+  text-shadow:0 0 12px rgba(255,42,70,0.85),0 0 22px rgba(220,38,38,0.45),0 2px 3px rgba(0,0,0,0.85);
+  padding:0 3px;
+  line-height:1.05;
+  vertical-align:baseline;
+  animation:dfCritQuiver 0.16s linear infinite;
+}
+.df-crit-tag {
+  display:inline-block;
+  font-family:var(--font-heading);
+  font-size:1.12rem;
+  font-weight:900;
+  color:#ff3b52;
+  letter-spacing:0.03em;
+  text-shadow:0 0 10px rgba(255,42,70,0.75);
+  margin-right:3px;
+  animation:dfCritQuiver 0.18s linear infinite;
+}
+@keyframes dfCritQuiver {
+  0% { transform:translate(0px,0px) rotate(0deg); }
+  20% { transform:translate(-1.2px,0.7px) rotate(-1.2deg); }
+  40% { transform:translate(1.2px,-0.7px) rotate(1.1deg); }
+  60% { transform:translate(-0.9px,-0.6px) rotate(-0.8deg); }
+  80% { transform:translate(1.0px,0.7px) rotate(0.9deg); }
+  100% { transform:translate(0px,0px) rotate(0deg); }
+}
+.df-log-dodge {
+  font-weight:800;
+  color:#38bdf8;
+  text-shadow:0 0 9px rgba(56,189,248,0.48);
+}
+.df-dmg-double {
+  display:inline-flex;
+  align-items:baseline;
+  gap:2px;
+  font-family:var(--font-heading);
+  font-size:1.48rem;
+  font-weight:800;
+  color:#fb923c;
+  text-shadow:0 0 10px rgba(251,146,60,0.58);
+  padding:0 2px;
+}
+.df-double-tag {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  font-weight:900;
+  color:#fb923c;
+  text-shadow:0 0 8px rgba(249,115,22,0.52);
+  margin-right:3px;
+}
+.df-double-slashes {
+  display:inline-block;
+  width:15px;
+  height:14px;
+  vertical-align:-2px;
+  flex-shrink:0;
+  filter:drop-shadow(0 0 5px rgba(251,146,60,0.8));
+}
+.mobile-unified-log-wrap .log-entry.log-boss {
+  text-align:right;
+  border-left:none;
+  border-right:3px solid #ff5c72;
+  margin-left:auto;
+  max-width:90%;
+}
+.mobile-unified-log-wrap .log-entry.log-player {
+  max-width:90%;
 }

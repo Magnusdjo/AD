@@ -3377,42 +3377,74 @@
       else if (state.combatOutcome === "lost" || isDying) {badgeText = "DEFEATED";badgeCls = "badge off";}
       else if (state.combatOutcome === "fled") {badgeText = "FLED";badgeCls = "badge";}
       const finished = !!state.combatOutcome && !isDying;
-      const formatCombatLine = (line) => {
-        let out = String(line);
-        if (/^☠️ Poison/i.test(out)) {
+      const _slashSvg = window.DOUBLE_SLASH_SVG || '<svg class="df-double-slashes" viewBox="0 0 20 18" aria-hidden="true"><path d="M9.5 1.5 L3.2 16.5 L6.3 16.5 L12.4 1.5 Z" fill="#fb923c"/><path d="M15.8 1.5 L9.5 16.5 L12.6 16.5 L18.7 1.5 Z" fill="#fdba74"/></svg>';
+      const _boldYou = html => String(html || "").replace(/(<[^>]+>)|\b(You)\b/g,(m,tag,w) => tag ? tag : `<strong class="df-log-you">${w}</strong>`);
+      const renderCombatLogRow = (line) => {
+        const raw = String(line);
+        let out = raw;
+        const isCrit = /CRITICAL HIT!|CRIT!/i.test(raw);
+        const isDouble = /^(?:Double Attack!|⚡\s*Swift Strike!)/i.test(raw);
+        const isDodge = /\bdodged?\b/i.test(raw);
+        const isEnemyHit = /hits you for/i.test(raw) || /^☠️\s*Poison deals .* to you/i.test(raw) || /ambushes you!/i.test(raw) || /is stunned and cannot attack/i.test(raw);
+        const isPlayerAct = !isEnemyHit && (
+          isDouble || isDodge || /You strike/i.test(raw) || /^☠️\s*Poison ticks on/i.test(raw)
+          || /^Counter Stun!/i.test(raw) || /steals \d+ HP/i.test(raw) || /^You (?:successfully )?(?:fled|tried to flee)/i.test(raw)
+          || /^(?:Drank|Ate|🧪|💚)/i.test(raw)
+        );
+        const sideCls = isEnemyHit ? "df-log-enemy" : (isPlayerAct ? "df-log-player" : "df-log-sys");
+        const extraCls = [isCrit ? "is-crit" : "",isDouble ? "is-double" : "",isDodge ? "is-dodge" : ""].filter(Boolean).join(" ");
+        if (/^☠️ Poison/i.test(raw)) {
           out = out.replace(/(\d+\s+Poison)/gi,'<span class="df-dmg-poison">$1</span>');
-        } else if (/^You strike/i.test(out)) {
-          out = out.replace(/(\d+)(\s+damage)/i,'<span class="df-dmg-player">$1</span>$2');
+        } else if (isDouble) {
+          if (isCrit) {
+            out = out.replace(/(💥\s*(?:CRITICAL HIT!|CRIT!))/gi,'<span class="df-crit-tag">$1</span>');
+            out = out.replace(/(\d+)(\s+damage)/i,'<span class="df-dmg-crit">$1</span>$2');
+          } else {
+            out = out.replace(/(\d+)(\s+damage)/i,`<span class="df-dmg-double">$1${_slashSvg}</span>$2`);
+            out = out.replace(/(double damage \()(\d+)(\))/i,`$1<span class="df-dmg-double">$2${_slashSvg}</span>$3`);
+          }
+          out = out.replace(/^(Double Attack!|⚡\s*Swift Strike!)/i,`<span class="df-double-tag">$1${_slashSvg}</span>`);
+          out = out.replace(/(\+\d+\s+Poison)/gi,'<span class="df-dmg-poison">$1</span>');
+          out = _boldYou(out);
+        } else if (/You strike/i.test(raw)) {
+          if (isCrit) {
+            out = out.replace(/(💥\s*CRITICAL HIT!)/gi,'<span class="df-crit-tag">$1</span>');
+            out = out.replace(/(\d+)(\s+damage)/i,'<span class="df-dmg-crit">$1</span>$2');
+          } else {
+            out = out.replace(/(\d+)(\s+damage)/i,'<span class="df-dmg-player">$1</span>$2');
+          }
           out = out.replace(/(\d+)(\s+Frost)/i,'<span class="df-dmg-frost">$1</span>$2');
           out = out.replace(/(\d+)(\s+Fire)/i,'<span class="df-dmg-fire">$1</span>$2');
           out = out.replace(/(\d+)(\s+Holy)/i,'<span class="df-dmg-holy">$1</span>$2');
-          out = out.replace(/(\d+)(\s+Poison)/i,'<span class="df-dmg-poison">$1</span>$2');
-        } else if (/hits you for/i.test(out)) {
+          out = out.replace(/(\+?\d+)(\s+Poison)/i,'<span class="df-dmg-poison">$1</span>$2');
+          out = _boldYou(out);
+        } else if (/hits you for/i.test(raw)) {
           out = out.replace(/(\d+)(\s+damage)/i,'<span class="df-dmg-enemy">$1</span>$2');
-        } else if (/^You attain level/i.test(out)) {
+          out = out.replace(/(\+?\d+\s+Poison)/gi,'<span class="df-dmg-poison">$1</span>');
+        } else if (isDodge) {
+          out = `<span class="df-log-dodge">${_boldYou(out)}</span>`;
+        } else if (/^You attain level/i.test(raw)) {
           out = `<span class="df-lvlup-line">${out}</span>`;
-        } else if (/^Double Attack!/i.test(out)) {
-          out = out.replace(/(\d+)(\s+damage)/i,'<span class="df-dmg-player">$1</span>$2');
-        } else if (/dodged|blocked/i.test(out)) {
+        } else if (/blocked/i.test(raw)) {
           out = `<span class="df-heal-num">${out}</span>`;
-        } else if (/dropped (?:Cold Embrace|Slippery Sandals|Frostbite|Cinder Shroud|Scorched Mantle|Emberbrand Buckler|Club of Blood Hunger|Robe of Blood Hunger|Hood of Blood Hunger|Toe Ring of Blood Hunger)/i.test(out)) {
+        } else if (/dropped (?:Cold Embrace|Slippery Sandals|Frostbite|Cinder Shroud|Scorched Mantle|Emberbrand Buckler|Club of Blood Hunger|Robe of Blood Hunger|Hood of Blood Hunger|Toe Ring of Blood Hunger)/i.test(raw)) {
           out = `<span class="df-drop-set">${out}</span>`;
-        } else if (/dropped (?:Obsidian Greatsword|Heart of the Caldera|Pyre Heart Amulet|Cinderclaw Blade|The Glaives of Ahrmatus)/i.test(out)) {
+        } else if (/dropped (?:The Glaives of Ahrmatus|Scepter of the Buried Bahalo|Bulwark of the Sunless Tomb)/i.test(raw)) {
           out = `<span class="df-drop-mythic">${out}</span>`;
-        } else if (/dropped (?:Frostfang, Blade of the Sovereign|Aegis of the Dawn|Emberheart Cuirass|Medallion of the Pale Viper|Heartwood Bastion|Thornfrost Cleaver|Shatterflame Pendant|Aegis of Frozen Magma|Frostfire Executioner|Sunken Sovereign's Plate)/i.test(out)) {
+        } else if (/dropped (?:Obsidian Greatsword|Heart of the Caldera|Pyre Heart Amulet|Cinderclaw Blade|Groffin's Blightfang Cleaver|Polarif's Radiant Aegis)/i.test(raw)) {
           out = `<span class="df-drop-legendary">${out}</span>`;
-        } else if (/dropped (?:The Goblin Lord's Helm|The Goblin Lord's Boots|Thornbark's Sword|Thornbark's Shield|Vulture Chestplate|Skull of Bones|Magmaforged Pauldrons|Caldera Stompers|Drakewing Visor|Ashen Scale Buckler|Briarfang Stiletto|Rimebranch Guard|Glacier-Cinder Treads|Obsidian Bulwark Helm|Mireglass Dirk|Bog-Iron Pauldrons)/i.test(out)) {
+        } else if (/dropped (?:Frostfang, Blade of the Sovereign|Aegis of the Dawn|Emberheart Cuirass|Medallion of the Pale Viper|Heartwood Bastion|Thornfrost Cleaver|Shatterflame Pendant|Aegis of Frozen Magma|Frostfire Executioner|Sunken Sovereign's Plate|Mireglass Dirk|Bog-Iron Pauldrons|Sandfang Sabre|Chitinous Carapace Shield)/i.test(raw)) {
           out = `<span class="df-drop-rare">${out}</span>`;
-        } else if (/dropped (?:Chest of Dim Courage|Boots of Evergreen|Frost Shield|Frost Armor|Frost Dagger|Dragon Whip|Mossweave Hood|Bramblehide Helm|Vineweave Jerkin|Pouch of Crowns|Turn Potion|Block Potion|Medium Potion|Small Potion|The Dune Burden|Sandfire)/i.test(out)) {
+        } else if (/dropped (?:The Goblin Lord's Helm|The Goblin Lord's Boots|Thornbark's Sword|Thornbark's Shield|Vulture Chestplate|Skull of Bones|Magmaforged Pauldrons|Caldera Stompers|Drakewing Visor|Ashen Scale Buckler|Briarfang Stiletto|Rimebranch Guard|Glacier-Cinder Treads|Obsidian Bulwark Helm|Chest of Dim Courage|Boots of Evergreen|Frost Shield|Frost Armor|Frost Dagger|Dragon Whip|Mossweave Hood|Bramblehide Helm|Vineweave Jerkin|Pouch of Crowns|Turn Potion|Block Potion|Medium Potion|Small Potion|The Dune Burden|Sandfire)/i.test(raw)) {
           out = `<span class="df-drop-med">${out}</span>`;
-        } else if (/dropped/i.test(out)) {
+        } else if (/dropped/i.test(raw)) {
           out = `<span class="df-drop-item">${out}</span>`;
-        } else if (/\+\d+\s+HP/i.test(out)) {
+        } else if (/\+\d+\s+HP/i.test(raw)) {
           out = out.replace(/(\+\d+\s+HP)/i,'<span class="df-heal-num">$1</span>');
         }
-        return out;
+        return `<div class="df-log-row ${sideCls} ${extraCls}">${out}</div>`;
       };
-      const logHtml = state.combatLog.map(line => `<div>• ${formatCombatLine(line)}</div>`).join("");
+      const logHtml = state.combatLog.map(renderCombatLogRow).join("");
       cv.innerHTML = `
  ${(() => {
           const _spdUnlocked = (state.level || 1) >= 12;
